@@ -61,7 +61,7 @@ Basis: open domains from `tools/registry_unknown_sources.py` on the production D
 | Field     | Value |
 |-----------|-------|
 | Scope     | 6 new entries (888 → **894**), 1 reclassification, blacklist +1 (new category) |
-| Commit    | the commit that adds this entry ("Registry Batch G: …"); hash to be filled in afterwards |
+| Commit    | `506e0ee` |
 
 ### 1. New entries
 
