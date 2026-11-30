@@ -61,12 +61,22 @@ def test_three_sources_only_secondary_tertiary_no_indep_count_returns_speculativ
 
 
 def test_three_sources_two_indep_secondary_returns_verified():
-    # THE RULE secondary path: ≥3 verifying AND ≥2 independent secondary → VERIFIED
+    # THE RULE secondary path: ≥3 verifying (primary/secondary) AND ≥2 independent secondary → VERIFIED
+    assert derive_rating(EvidenceSummary(
+        verifying_tiers=[SourceTier.SECONDARY, SourceTier.SECONDARY, SourceTier.SECONDARY],
+        has_independent_qualifying_source=True,
+        independent_secondary_verifying_count=2,
+    )) == EpistemicRating.VERIFIED
+
+
+def test_tertiary_does_not_fill_the_three_source_minimum():
+    # Changed 2026-11-30 (Marc decision 2026-11-23): this exact input used to return
+    # VERIFIED because the tertiary source counted toward ≥3. Tertiary never counts.
     assert derive_rating(EvidenceSummary(
         verifying_tiers=[SourceTier.SECONDARY, SourceTier.SECONDARY, SourceTier.TERTIARY],
         has_independent_qualifying_source=True,
         independent_secondary_verifying_count=2,
-    )) == EpistemicRating.VERIFIED
+    )) == EpistemicRating.SPECULATIVE
 
 
 def test_three_sources_only_one_indep_secondary_stays_speculative():

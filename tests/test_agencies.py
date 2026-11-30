@@ -61,6 +61,20 @@ def _sec(url: str, title: str, excerpt: str = "") -> dict:
     }
 
 
+def _nonindep_sec(url: str) -> dict:
+    """Non-independent secondary verifying source: counts toward the ≥3 requirement,
+    but toward NO independence path. Used as neutral filler so agency-dedup tests keep
+    their meaning after tertiary sources stopped counting (2026-11-30)."""
+    return {
+        "url": url,
+        "title": "Some context",
+        "tier": "secondary",
+        "is_independent": False,
+        "relevance_score": 0.9,
+        "supports_claim": True,
+    }
+
+
 def _ter(url: str) -> dict:
     """Build an independent tertiary verifying source dict."""
     return {
@@ -188,15 +202,15 @@ class TestAgencyDedupThreshold:
         Two independent secondary sources both attributed to dpa must collapse to
         ONE independent secondary toward the VERIFIED threshold.
 
-        Without agency dedup: indep_secondary=2, verifying_tiers=[S,S,T] → VERIFIED.
-        With agency dedup: indep_secondary=1, verifying_tiers=[S,T] → SPECULATIVE.
+        Without agency dedup: indep_secondary=2, verifying_tiers=[S,S,S(ni)] → VERIFIED.
+        With agency dedup: indep_secondary=1, verifying_tiers=[S,S(ni)] → SPECULATIVE.
 
         Uses .example TLD to bypass source registry tier overrides.
         """
         sources = [
             _sec("https://paper-one.example/a1", "Bericht (dpa)"),
             _sec("https://paper-two.example/a1", "Meldung (dpa)"),
-            _ter("https://context.example/c"),
+            _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
         assert j.rating == EpistemicRating.SPECULATIVE
@@ -211,10 +225,10 @@ class TestAgencyDedupThreshold:
         sources = [
             _sec("https://paper-alpha.example/a1", "Bericht (dpa)"),
             _sec("https://paper-beta.example/a1", "Report (Reuters)"),
-            _ter("https://context.example/c"),
+            _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
-        # indep_secondary=2, verifying_tiers=[S,S,T] (≥3) → VERIFIED
+        # indep_secondary=2, verifying_tiers=[S,S,S(ni)] (≥3) → VERIFIED
         assert j.rating == EpistemicRating.VERIFIED
 
     def test_agency_without_attribution_not_deduped(self):
@@ -225,7 +239,7 @@ class TestAgencyDedupThreshold:
         sources = [
             _sec("https://alpha-news.example/a1", "Independent analysis of the claim"),
             _sec("https://beta-news.example/a1", "Investigation report"),
-            _ter("https://context.example/c"),
+            _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
         # Both secondaries count: indep_secondary=2 → VERIFIED
@@ -265,8 +279,8 @@ class TestDedupComposition:
             _sec("https://beta.example/article1", "Meldung (dpa)"),
             # Source 4: gamma.example, Reuters — different agency → counted
             _sec("https://gamma.example/article1", "By Reuters – Bericht"),
-            # Source 5: tertiary for minimum total
-            _ter("https://delta.example/c"),
+            # Source 5: non-independent secondary for minimum total
+            _nonindep_sec("https://delta.example/c"),
         ]
         j = _run_engine(sources)
         # After both dedups:
@@ -274,7 +288,7 @@ class TestDedupComposition:
         #   source 2 (alpha dup)    → domain-deduped: skipped
         #   source 3 (beta/dpa)     → agency-deduped: skipped
         #   source 4 (gamma/Reuters)→ counted: verifying=[S,S], indep_secondary=2
-        #   source 5 (tertiary)     → counted: verifying=[S,S,T]
+        #   source 5 (non-indep S)  → counted: verifying=[S,S,S(ni)]
         # → 3 in verifying_tiers, indep_secondary=2 → VERIFIED
         assert j.rating == EpistemicRating.VERIFIED
 
@@ -301,13 +315,13 @@ class TestDedupComposition:
             _sec("https://paper-a.example/a", "laut AFP"),
             # Second AFP secondary — should be skipped by agency dedup
             _sec("https://paper-b.example/a", "Quelle: AFP"),
-            _ter("https://context.example/c"),
+            _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
         # primary (no agency tracking) → verifying=[P], indep_secondary=0
         # paper-a AFP secondary (first AFP) → verifying=[P,S], indep_secondary=1
         # paper-b AFP secondary (AFP already seen) → AGENCY-DEDUPED: skipped
-        # tertiary → verifying=[P,S,T]
+        # non-indep secondary → verifying=[P,S,S(ni)]
         # VERIFIED: ≥3 verifying AND ≥1 independent primary → VERIFIED
         assert j.rating == EpistemicRating.VERIFIED
 
@@ -319,7 +333,7 @@ class TestVerifiedRegressionSameAgency:
     def test_claim_with_two_dpa_reprints_caps_to_speculative(self):
         """
         Regression guard: a claim that previously could reach VERIFIED solely via
-        two dpa-attributed secondary sources (+ 1 tertiary) must now be capped at
+        two dpa-attributed secondary sources (+ 1 non-independent secondary) must now be capped at
         SPECULATIVE because both secondaries collapse to one independent secondary.
 
         This is the canonical test for the spec's requirement:
@@ -328,13 +342,13 @@ class TestVerifiedRegressionSameAgency:
 
         Uses .example TLD to bypass source registry tier overrides.
         """
-        # Two dpa reprints + one tertiary = 3 sources total.
-        # Without agency dedup: indep_secondary=2, verifying=[S,S,T] → VERIFIED
-        # With agency dedup:    indep_secondary=1, verifying=[S,T]   → SPECULATIVE
+        # Two dpa reprints + one non-independent secondary = 3 sources total.
+        # Without agency dedup: indep_secondary=2, verifying=[S,S,S(ni)] → VERIFIED
+        # With agency dedup:    indep_secondary=1, verifying=[S,S(ni)]   → SPECULATIVE
         sources = [
             _sec("https://localpress-a.example/a", "Polizei warnt vor Betrug (dpa)"),
             _sec("https://localpress-b.example/a", "Betrugsmasche im Umlauf (dpa)"),
-            _ter("https://ratgeber.example/context"),
+            _nonindep_sec("https://ratgeber.example/context"),
         ]
         j = _run_engine(sources)
         assert j.rating == EpistemicRating.SPECULATIVE
@@ -349,9 +363,9 @@ class TestVerifiedRegressionSameAgency:
             _sec("https://outlet-a.example/a", "Bericht (dpa)"),
             _sec("https://outlet-b.example/a", "Meldung (dpa)"),
             _sec("https://outlet-c.example/a", "Eigene Recherche — independent reporting"),
-            _ter("https://context.example/c"),
+            _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
         # dpa counted once (indep_secondary=1), dpa skipped, outlet-c counted (indep_secondary=2)
-        # verifying=[S, S, T], indep_secondary=2, total=3 → VERIFIED
+        # verifying=[S, S, S(ni)], indep_secondary=2, total=3 → VERIFIED
         assert j.rating == EpistemicRating.VERIFIED

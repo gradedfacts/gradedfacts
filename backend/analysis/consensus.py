@@ -45,6 +45,7 @@ from backend.analysis.engine import (
     _phase1_search,
     _phase2_judgment,
     _sources_unusable,
+    _strong_source_domains,
     _coerce_sources,
     _get_no_search_results_message,
     _log_source_parse_failure,
@@ -56,7 +57,7 @@ from sqlalchemy import func, select as _sa_select, update
 
 from backend.analysis.rating import (
     EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier,
-    derive_rating, verified_threshold_met,
+    counted_verifying, derive_rating, verified_threshold_met,
 )
 from backend.analysis.engine import independence_bool, independence_label
 from backend.config import settings
@@ -483,6 +484,7 @@ def _process_sources(
 
     # Domain dedup and agency cascade dedup compose independently — see engine.py comments.
     seen_domains: set[str] = set()
+    strong_domains = _strong_source_domains(sources_data)
     seen_agencies: set[str] = set()
     agency_skip_count: dict[str, int] = {}
     verifying_tiers: list[SourceTier] = []
@@ -494,14 +496,21 @@ def _process_sources(
         if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
             continue
         domain = extract_domain(src.get("url", ""))
-        if domain:
-            if domain in seen_domains:
-                continue
-            seen_domains.add(domain)
         try:
             tier = SourceTier(src["tier"])
         except (KeyError, ValueError):
             tier = SourceTier.TERTIARY
+        # Tertiary source of a domain that also has a primary/secondary source → ignored.
+        if tier is SourceTier.TERTIARY and domain and domain in strong_domains:
+            logger.warning(
+                "[TERTIARY-SKIP] url=%r: tertiary; domain '%s' has a primary/secondary source — ignored.",
+                src.get("url", ""), domain,
+            )
+            continue
+        if domain:
+            if domain in seen_domains:
+                continue
+            seen_domains.add(domain)
         is_indep = independence_bool(src.get("is_independent", True))
         if not is_indep and tier is SourceTier.PRIMARY:
             tier = SourceTier.SECONDARY
@@ -850,8 +859,9 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     ):
         logger.warning(
             "[THRESHOLD-CAP] claim %s (Claude): model said VERIFIED but threshold not met "
-            "(verifying=%d indep_secondary=%d) → SPECULATIVE.",
-            claim_id, len(claude_verifying_tiers), claude_indep_secondary_verifying,
+            "(verifying=%d counted_non_tertiary=%d indep_secondary=%d) → SPECULATIVE.",
+            claim_id, len(claude_verifying_tiers), counted_verifying(claude_verifying_tiers),
+            claude_indep_secondary_verifying,
         )
         if len(claude_verifying_tiers) == 0:
             _raw_claude = claude_data.get("sources") or []
@@ -903,8 +913,9 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         ):
             logger.warning(
                 "[THRESHOLD-CAP] claim %s (Mistral): model said VERIFIED but threshold not met "
-                "(verifying=%d indep_secondary=%d) → SPECULATIVE.",
-                claim_id, len(mistral_verifying_tiers), mistral_indep_secondary,
+                "(verifying=%d counted_non_tertiary=%d indep_secondary=%d) → SPECULATIVE.",
+                claim_id, len(mistral_verifying_tiers), counted_verifying(mistral_verifying_tiers),
+                mistral_indep_secondary,
             )
             if len(mistral_verifying_tiers) == 0:
                 _raw_mistral = mistral_data.get("sources") or []

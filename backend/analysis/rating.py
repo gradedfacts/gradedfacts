@@ -51,16 +51,27 @@ class EvidenceSummary:
     independent_secondary_verifying_count: int = 0
 
 
+def counted_verifying(verifying_tiers: list[SourceTier]) -> int:
+    """Number of verifying sources that count toward the ≥3 requirement.
+
+    Tertiary sources (aggregators, Wikipedia, unregistered domains) are listed for
+    transparency but never count toward the rating threshold (Marc decision 2026-11-23).
+    """
+    return sum(1 for t in verifying_tiers if t is not SourceTier.TERTIARY)
+
+
 def verified_threshold_met(
     verifying_tiers: list[SourceTier],
     independent_secondary_verifying_count: int,
 ) -> bool:
-    """THE RULE: VERIFIED requires ≥3 verifying AND (≥1 indep primary OR ≥2 indep secondary).
+    """THE RULE: VERIFIED requires ≥3 verifying primary/secondary sources
+    AND (≥1 indep primary OR ≥2 indep secondary).
 
+    Tertiary entries in verifying_tiers are ignored for the ≥3 count.
     Non-independent primaries appear as SECONDARY in verifying_tiers (downgraded upstream),
     so any PRIMARY entry already implies independence.
     """
-    if len(verifying_tiers) < MIN_VERIFIED_SOURCES:
+    if counted_verifying(verifying_tiers) < MIN_VERIFIED_SOURCES:
         return False
     return (
         any(t is SourceTier.PRIMARY for t in verifying_tiers)
@@ -76,8 +87,10 @@ def derive_rating(evidence: EvidenceSummary) -> EpistemicRating:
     analysis engine are included in the EvidenceSummary; this function sees only
     the already-filtered tiers.
 
-    THE RULE for VERIFIED: ≥3 relevant verifying sources AND (≥1 independent Primary
-    OR ≥2 independent Secondary). Non-independent primaries are downgraded to secondary
+    THE RULE for VERIFIED: ≥3 relevant verifying primary/secondary sources AND
+    (≥1 independent Primary OR ≥2 independent Secondary). Tertiary sources never
+    count toward the ≥3 (see counted_verifying / verified_threshold_met).
+    Non-independent primaries are downgraded to secondary
     upstream, so PRIMARY entries in verifying_tiers always imply independence.
 
     Rules applied in priority order:

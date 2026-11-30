@@ -17,7 +17,7 @@ except ImportError:
 
 from backend.analysis.rating import (
     EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier,
-    derive_rating, verified_threshold_met,
+    counted_verifying, derive_rating, verified_threshold_met,
 )
 from backend.config import settings
 from backend.db.models import Claim, EvaluatedSource, Judgment
@@ -191,6 +191,25 @@ def independence_label(val) -> str:
 
 # Hard cap on sources collected per claim.
 MAX_SOURCES = 8
+
+
+def _strong_source_domains(sources: list[dict]) -> set[str]:
+    """Domains that have at least one relevant primary/secondary source.
+
+    Shared by engine.py and consensus.py (same function object) so that domain dedup
+    treats tertiary sources identically in both pipelines: a tertiary source whose
+    domain appears here is ignored and never takes the domain slot.
+    """
+    domains: set[str] = set()
+    for src in sources:
+        if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
+            continue
+        if src.get("tier") not in ("primary", "secondary"):
+            continue
+        d = extract_domain(src.get("url", ""))
+        if d:
+            domains.add(d)
+    return domains
 
 # Sources below this relevance score are stored but excluded from rating derivation.
 MIN_RELEVANCE_SCORE = 0.6
@@ -1496,6 +1515,9 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     # as ONE independent secondary toward the VERIFIED threshold — exactly like
     # domain dedup.  Domain dedup and agency dedup compose independently.
     seen_domains: set[str] = set()
+    # A tertiary source never blocks a primary/secondary source of the same domain
+    # (e.g. geschichtewiki.wien.gv.at vs wien.gv.at): it is ignored instead. Order-independent.
+    strong_domains = _strong_source_domains(sources_data)
     seen_agencies: set[str] = set()        # first occurrence per wire agency
     agency_skip_count: dict[str, int] = {}  # tracks skips for audit logging
     verifying_tiers: list[SourceTier] = []
@@ -1525,6 +1547,8 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
         skip_reason = None
         if relevance < MIN_RELEVANCE_SCORE:
             skip_reason = f"relevance {relevance:.2f} < {MIN_RELEVANCE_SCORE}"
+        elif effective_tier is SourceTier.TERTIARY and domain and domain in strong_domains:
+            skip_reason = f"tertiary; domain '{domain}' has a primary/secondary source"
         elif domain and domain in seen_domains:
             skip_reason = f"domain '{domain}' already counted"
         elif _src_agency and _src_agency in seen_agencies:
@@ -1593,9 +1617,10 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     ):
         logger.warning(
             "[THRESHOLD-CAP] claim %s: model said VERIFIED but threshold not met "
-            "(verifying=%d indep_primary=%d indep_secondary=%d) → SPECULATIVE.",
+            "(verifying=%d counted_non_tertiary=%d indep_primary=%d indep_secondary=%d) → SPECULATIVE.",
             claim_id,
             len(verifying_tiers),
+            counted_verifying(verifying_tiers),
             sum(1 for t in verifying_tiers if t is SourceTier.PRIMARY),
             independent_secondary_verifying_count,
         )
