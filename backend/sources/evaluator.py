@@ -70,12 +70,38 @@ def _track_unregistered_source(domain: str, url: str) -> None:
         logger.debug("_track_unregistered_source: skipped for %s", domain, exc_info=True)
 
 
-# Multi-part TLDs where the registrable domain is three labels, not two.
-# e.g. ris.bka.gv.at → registrable domain is bka.gv.at, not gv.at.
+# Multi-part public suffixes: the registrable domain is three labels, not two.
+# e.g. ris.bka.gv.at → bka.gv.at, stat.go.jp → stat.go.jp (not go.jp).
+# Without an entry here, unrelated institutions under the same suffix
+# (stat.go.jp / courts.go.jp, ons.gov.uk / nationalarchives.gov.uk) share one
+# domain slot in dedup and one group in the UI.
+#
+# Rule: ONLY entries of the Public Suffix List (ICANN section). Every entry was
+# verified against the PSL snapshot bundled with tldextract 5.4.0 (2026-11-30).
+# Deliberately NOT listed — they are ordinary registrable domains owned by ONE
+# government, structurally like admin.ch / europa.eu, so all their subdomains
+# share one slot: gov.ro, gov.ru, fgov.be, lrv.lt, public.lu (see
+# tests/test_tld_registrable_domain.py::_NON_PSL_GOVERNMENT_DOMAINS).
 _MULTI_PART_TLDS: frozenset[str] = frozenset({
+    # pre-existing
     "ac.at", "ac.il", "co.il", "co.nz", "co.uk", "co.za", "com.au",
     "com.tr", "edu.tr", "gov.il", "gov.tr", "gv.at", "muni.il",
     "net.tr", "org.il", "org.tr", "org.uk",
+    # used by registry.json entries (2026-11-30)
+    "ac.uk", "co.kr", "gc.ca", "go.jp", "go.kr", "gob.ar", "gob.es",
+    "gouv.fr", "gov.ae", "gov.au", "gov.br", "gov.cn", "gov.gr", "gov.it",
+    "gov.lv", "gov.pl", "gov.pt", "gov.sa", "gov.ua", "gov.uk", "govt.nz",
+    "or.jp", "or.kr", "org.ua", "re.kr",
+    # common suffixes likely to appear in search results
+    "ac.in", "ac.jp", "ac.kr", "ac.nz", "ac.za", "co.id", "co.in", "co.jp",
+    "co.th", "com.ar", "com.br", "com.cn", "com.eg", "com.hk", "com.mx",
+    "com.my", "com.pk", "com.pl", "com.sa", "com.sg", "com.tw", "com.ua",
+    "edu.au", "edu.cn", "edu.pl", "edu.sg", "go.id", "go.th", "gob.mx",
+    "gov.by", "gov.cy", "gov.ee", "gov.eg", "gov.ge", "gov.hk", "gov.ie",
+    "gov.in", "gov.kz", "gov.lt", "gov.my", "gov.pk", "gov.rs", "gov.sg",
+    "gov.tw", "gov.za", "ltd.uk", "ne.jp", "net.au", "nhs.uk", "nic.in",
+    "org.au", "org.br", "org.cn", "org.nz", "org.pl", "org.za", "plc.uk",
+    "police.uk",
 })
 
 _VALID_HOSTNAME_RE = re.compile(r"^[a-z0-9.\-]+$")
