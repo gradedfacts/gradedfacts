@@ -63,7 +63,7 @@ Governance: new REGISTRY_GOVERNANCE.md §3.6 (v1.2), including the review duty o
 | Field     | Value |
 |-----------|-------|
 | Scope     | 21 reclassifications (parliaments I → NI), new field `political_pressure_documented` on 212 state entries (173 soft / 39 hard), 6 Hungarian notes updated, 4 institution_type changes, 5 intelligence notes. Entries 894 (unchanged). |
-| Commit    | *(filled in by follow-up commit)* |
+| Commit    | `c88f9be` |
 
 **Q3 (symmetry):** every rule below is applied by institution type and documented condition, never by country preference;
 the same parliament rule applies to every legislature, the same conflict rule to every party to an armed conflict.
