@@ -76,7 +76,8 @@
     "reason_unreviewed": "Pas encore vérifiée — non prise en compte",
     "reason_low_relevance": "Pertinence inférieure à 60 % — non prise en compte",
     "no_counted_sources": "Aucune source n'entre dans cette évaluation. Toutes les sources trouvées sont listées ci-dessous par souci de transparence.",
-    "reason_not_independent": "Pas indépendant — non prise en compte"
+    "reason_not_independent": "Pas indépendant — non prise en compte",
+    "old_rule_note": "Évalué selon une règle antérieure (avant le 30 novembre 2026). Le décompte des sources affiché suit la règle actuelle. Analysez à nouveau l'affirmation pour obtenir une évaluation à jour."
   },
   "tier": {
     "primary": "Primaire",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Les modèles ont abouti à des verdicts opposés. Le verdict suit l'analyse soutenue par des sources indépendantes nettement plus solides.",
     "polarity_margin_not_met": "Les modèles ont abouti à des verdicts opposés avec une qualité de sources comparable. Le verdict par défaut est Spéculatif.",
     "single_model_claude": "Jugement basé sur Claude seul — Mistral n'a trouvé aucune source ou n'a pas répondu.",
-    "single_model_mistral": "Jugement basé sur Mistral seul — Claude n'a trouvé aucune source ou n'a pas répondu."
+    "single_model_mistral": "Jugement basé sur Mistral seul — Claude n'a trouvé aucune source ou n'a pas répondu.",
+    "debunked_beats_speculative": "Les modèles étaient en désaccord. RÉFUTÉ (≥3 sources indépendantes contraires) prévaut sur SPÉCULATIF.",
+    "debunked_conflict_missing": "Les modèles étaient en désaccord. Des sources indépendantes confirment et contredisent à la fois l'affirmation. Jugement suspendu (MANQUANT)."
   }
 }

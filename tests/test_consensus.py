@@ -60,9 +60,23 @@ class TestResolveConsensus:
         assert agree is False
 
     def test_disagree_debunked_vs_speculative(self):
-        rating, agree = self._fn(EpistemicRating.DEBUNKED, EpistemicRating.SPECULATIVE)
-        assert rating == EpistemicRating.SPECULATIVE
-        assert agree is False
+        # Changed 2026-11-30 (Marc decision): a surviving DEBUNKED met the ≥3-independent
+        # counter-evidence threshold → DEBUNKED wins over SPECULATIVE (never "plausible").
+        for r1, r2 in ((EpistemicRating.DEBUNKED, EpistemicRating.SPECULATIVE),
+                       (EpistemicRating.SPECULATIVE, EpistemicRating.DEBUNKED)):
+            rating, agree = self._fn(r1, r2)
+            assert rating == EpistemicRating.DEBUNKED
+            assert agree is False
+
+    def test_debunked_vs_speculative_with_strong_support_on_the_other_leg_is_missing(self):
+        # The SPECULATIVE leg's own sources meet the VERIFIED threshold → strong evidence both ways → MISSING.
+        rating, agree = self._fn(EpistemicRating.DEBUNKED, EpistemicRating.SPECULATIVE, mistral_verifying_met=True)
+        assert rating == EpistemicRating.MISSING and agree is False
+        rating, agree = self._fn(EpistemicRating.SPECULATIVE, EpistemicRating.DEBUNKED, claude_verifying_met=True)
+        assert rating == EpistemicRating.MISSING and agree is False
+        # the DEBUNKED leg's own verifying count is irrelevant
+        rating, _ = self._fn(EpistemicRating.DEBUNKED, EpistemicRating.SPECULATIVE, claude_verifying_met=True)
+        assert rating == EpistemicRating.DEBUNKED
 
     def test_no_secondary_passes_through_claude_rating(self):
         for r in EpistemicRating:
@@ -192,8 +206,8 @@ class TestResolveConsensus:
             (EpistemicRating.DEBUNKED, EpistemicRating.VERIFIED),
             (EpistemicRating.VERIFIED, EpistemicRating.SPECULATIVE),
             (EpistemicRating.SPECULATIVE, EpistemicRating.VERIFIED),
-            (EpistemicRating.DEBUNKED, EpistemicRating.SPECULATIVE),
-            (EpistemicRating.SPECULATIVE, EpistemicRating.DEBUNKED),
+            # DEBUNKED+SPECULATIVE no longer resolves to SPECULATIVE (2026-11-30), see
+            # test_disagree_debunked_vs_speculative.
             (EpistemicRating.SPECULATIVE, EpistemicRating.MISSING),
             (EpistemicRating.MISSING, EpistemicRating.SPECULATIVE),
         ]

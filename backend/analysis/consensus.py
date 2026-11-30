@@ -58,7 +58,7 @@ from sqlalchemy import func, select as _sa_select, update
 
 from backend.analysis.rating import (
     EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier, ThresholdCount,
-    apply_threshold_caps, counted_sources, derive_rating,
+    RULE_VERSION, apply_threshold_caps, counted_sources, derive_rating, threshold_met,
 )
 from backend.analysis.engine import independence_bool, independence_label
 from backend.config import settings
@@ -350,6 +350,8 @@ def _resolve_consensus(
     *,
     claude_source_quality: tuple[int, int] = (0, 0),
     mistral_source_quality: tuple[int, int] = (0, 0),
+    claude_verifying_met: bool = False,
+    mistral_verifying_met: bool = False,
 ) -> tuple[EpistemicRating, bool | None]:
     """
     Returns (consensus_rating, models_agree).
@@ -359,6 +361,10 @@ def _resolve_consensus(
       1. mistral_rating is None                    → pass through Claude's rating; models_agree=None.
       2. Both identical                             → that shared rating; models_agree=True.
       3. DEBUNKED + MISSING (either order)          → DEBUNKED (stronger signal wins); models_agree=False.
+      3b. DEBUNKED + SPECULATIVE (Marc decision 2026-11-30): a surviving DEBUNKED already met the
+          ≥3-independent counter-evidence threshold (apply_threshold_caps). If the SPECULATIVE leg's
+          own sources meet the VERIFIED threshold too → MISSING (strong evidence both ways);
+          otherwise → DEBUNKED. Never SPECULATIVE: a contradicted claim must not look plausible.
       4. VERIFIED + DEBUNKED (polarity conflict)    → quality tiebreaker with clear-margin requirement:
            - stronger side wins only if it has ≥1 more independent primary, OR equal primaries
              AND ≥2 more independent secondaries; logs [CONSENSUS-POLARITY]; models_agree=False.
@@ -378,6 +384,14 @@ def _resolve_consensus(
     pair = {claude_rating, mistral_rating}
     if pair == {EpistemicRating.DEBUNKED, EpistemicRating.MISSING}:
         return EpistemicRating.DEBUNKED, False
+
+    if pair == {EpistemicRating.DEBUNKED, EpistemicRating.SPECULATIVE}:
+        spec_met = claude_verifying_met if claude_rating is EpistemicRating.SPECULATIVE else mistral_verifying_met
+        logger.warning(
+            "[CONSENSUS-DEBUNKED-SPECULATIVE] claude=%s mistral=%s speculative_leg_verifying_met=%s → %s",
+            claude_rating.value, mistral_rating.value, spec_met, "missing" if spec_met else "debunked",
+        )
+        return (EpistemicRating.MISSING if spec_met else EpistemicRating.DEBUNKED), False
 
     # Polarity conflict (verified ↔ debunked): requires a clear quality margin.
     if pair == {EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED}:
@@ -645,7 +659,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             is_active=True,
             model_claude=_CLAUDE_MODEL,
             registry_version=_get_registry_version(),
-            prompt_version="1.0",
+            prompt_version=RULE_VERSION,
         )
         _deactivate_prior_judgments(session, claim_id)
         session.add(judgment)
@@ -664,7 +678,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             is_active=True,
             model_claude=_CLAUDE_MODEL,
             registry_version=_get_registry_version(),
-            prompt_version="1.0",
+            prompt_version=RULE_VERSION,
         )
         _deactivate_prior_judgments(session, claim_id)
         session.add(judgment)
@@ -767,7 +781,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             is_active=True,
             model_claude=None,
             registry_version=_get_registry_version(),
-            prompt_version="1.0",
+            prompt_version=RULE_VERSION,
         )
         _deactivate_prior_judgments(session, claim_id)
         session.add(judgment)
@@ -836,7 +850,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             model_claude=None,
             model_mistral=_MISTRAL_MODEL,
             registry_version=_get_registry_version(),
-            prompt_version="1.0",
+            prompt_version=RULE_VERSION,
             claude_rating=None,
             mistral_rating=m_rating.value,
         )
@@ -913,6 +927,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     mistral_rationale: str | None = None
     mistral_source_quality: tuple[int, int] = (0, 0)
     mistral_has_qualifying = False
+    mistral_verifying = ThresholdCount()
     if mistral_data is not None:
         mistral_rationale = mistral_data.get("rationale", "")
         raw_mistral_rating = mistral_data.get("rating")
@@ -999,6 +1014,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         claude_rating, mistral_rating,
         claude_source_quality=claude_source_quality,
         mistral_source_quality=mistral_source_quality,
+        claude_verifying_met=threshold_met(claude_verifying),
+        mistral_verifying_met=mistral_data is not None and threshold_met(mistral_verifying),
     )
 
     # Hard quality gate on consensus — applied after resolution so neither model
@@ -1027,6 +1044,10 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         pair = {claude_rating, mistral_rating}
         if pair == {EpistemicRating.DEBUNKED, EpistemicRating.MISSING}:
             resolution_note = "[RESOLUTION:consensus.debunked_beats_missing]"
+        elif pair == {EpistemicRating.DEBUNKED, EpistemicRating.SPECULATIVE}:
+            resolution_note = ("[RESOLUTION:consensus.debunked_beats_speculative]"
+                               if consensus_rating is EpistemicRating.DEBUNKED
+                               else "[RESOLUTION:consensus.debunked_conflict_missing]")
         elif pair == {EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED}:
             # Polarity conflict: margin-met note when a winner was picked, margin-not-met otherwise.
             if consensus_rating != EpistemicRating.SPECULATIVE:
@@ -1088,7 +1109,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         model_claude=_CLAUDE_MODEL,
         model_mistral=_MISTRAL_MODEL if mistral_data is not None else None,
         registry_version=_get_registry_version(),
-        prompt_version="1.0",
+        prompt_version=RULE_VERSION,
         claude_rating=claude_rating.value,
         mistral_rating=mistral_rating.value if mistral_rating is not None else None,
     )

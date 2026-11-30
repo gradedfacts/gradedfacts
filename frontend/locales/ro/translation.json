@@ -76,7 +76,8 @@
     "reason_unreviewed": "Încă neverificată — neluată în calcul",
     "reason_low_relevance": "Relevanță sub 60% — neluată în calcul",
     "no_counted_sources": "Nicio sursă nu intră în această evaluare. Toate sursele găsite sunt listate mai jos pentru transparență.",
-    "reason_not_independent": "Nu este independent — neluată în calcul"
+    "reason_not_independent": "Nu este independent — neluată în calcul",
+    "old_rule_note": "Evaluat după o regulă anterioară (înainte de 30 noiembrie 2026). Numărarea surselor afișată urmează regula actuală. Analizați din nou afirmația pentru o evaluare actualizată."
   },
   "tier": {
     "primary": "Primar",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Modelele au ajuns la verdictele opuse. Verdictul urmează analiza susținută de surse independente substanțial mai puternice.",
     "polarity_margin_not_met": "Modelele au ajuns la verdictele opuse cu calitate comparabilă a surselor. Verdictul este implicit Speculativ.",
     "single_model_claude": "Judgment based on Claude alone — Mistral found no sources or did not respond.",
-    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond."
+    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond.",
+    "debunked_beats_speculative": "Modelele nu au fost de acord. INFIRMAT (≥3 surse independente contrare) prevalează față de SPECULATIV.",
+    "debunked_conflict_missing": "Modelele nu au fost de acord. Surse independente susțin și contrazic în același timp afirmația. Judecată suspendată (LIPSĂ)."
   }
 }

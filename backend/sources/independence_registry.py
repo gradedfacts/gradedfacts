@@ -129,11 +129,23 @@ _REGISTRY: list[CompromisedEntry] = [
 def lookup(url: str) -> CompromisedEntry | None:
     """
     Return a CompromisedEntry if the URL matches a known compromised institution,
-    otherwise None.  Matching is substring-based and case-insensitive.
+    otherwise None.  Matching is by host (the pattern domain or any subdomain of it),
+    case-insensitive.
     """
-    url_lower = url.lower()
+    from urllib.parse import urlparse
+    raw = (url or "").strip().lower()
+    if not raw:
+        return None
+    if "://" not in raw:
+        raw = "https://" + raw
+    try:
+        host = urlparse(raw).hostname or ""
+    except ValueError:
+        return None
+    # Host match (exact domain or a subdomain of it). Substring matching wrongly hit
+    # unrelated domains, e.g. "rt.com" inside "breitbart.com" (fixed 2026-11-30).
     for entry in _REGISTRY:
-        if any(pattern in url_lower for pattern in entry.domain_patterns):
+        if any(host == p or host.endswith("." + p) for p in entry.domain_patterns):
             return entry
     return None
 

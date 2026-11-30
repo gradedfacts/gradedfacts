@@ -36,13 +36,14 @@ def test_field_only_on_not_independent_entries():
 
 @pytest.mark.parametrize("domain", ["duma.gov.ru", "kremlin.ru", "npc.gov.cn", "tbmm.gov.tr", "knesset.gov.il",
                                     "rada.gov.ua", "gov.sa", "uae.gov.ae", "trybunal.gov.pl", "cia.gov",
-                                    "verfassungsschutz.de", "stratcomcoe.org"])
+                                    "verfassungsschutz.de", "stratcomcoe.org", "fbi.gov", "justice.gov",
+                                    "vaticanstate.va"])
 def test_hard(domain):
     assert _BY[domain][FIELD] is True
 
 
 @pytest.mark.parametrize("domain", ["bundestag.de", "parlament.ch", "europarl.europa.eu", "house.gov", "admin.ch",
-                                    "seco.admin.ch", "bundesregierung.de", "un.org", "fbi.gov", "bka.de",
+                                    "seco.admin.ch", "bundesregierung.de", "un.org", "bka.de",
                                     "kormany.hu", "ksh.hu", "portal.ksh.hu", "mnb.hu", "parlament.hu"])
 def test_soft(domain):
     assert _BY[domain][FIELD] is False
@@ -66,3 +67,21 @@ def test_same_institution_pairs_share_soft_hard():
         t = e.get("same_institution_as")
         if t and FIELD in e and FIELD in _BY[t]:
             assert e[FIELD] == _BY[t][FIELD], (e["domain"], t)
+
+
+def test_every_state_entry_in_the_compromised_registry_is_hard():
+    """Rule (Marc 2026-11-30): documented political pressure in the compromised-institution
+    registry ⇒ hard. Prevents the registry and independence_registry from disagreeing again."""
+    from backend.sources.independence_registry import lookup
+    offenders = [e["domain"] for e in _SRC if FIELD in e and lookup("https://" + e["domain"] + "/") and e[FIELD] is not True]
+    assert offenders == []
+
+
+def test_compromised_registry_matches_hosts_not_substrings():
+    """breitbart.com contains 'rt.com' but is not RT (bug fixed 2026-11-30)."""
+    from backend.sources.independence_registry import lookup
+    assert lookup("https://www.breitbart.com/politics/x") is None
+    assert lookup("https://www.rt.com/news/x") is not None
+    assert lookup("https://de.rt.com/x") is not None
+    assert lookup("https://www.stats.gov.cn/x") is not None
+    assert lookup("https://heart.com/") is None

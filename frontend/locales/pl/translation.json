@@ -76,7 +76,8 @@
     "reason_unreviewed": "Jeszcze niezweryfikowane — nieuwzględnione",
     "reason_low_relevance": "Trafność poniżej 60% — nieuwzględnione",
     "no_counted_sources": "Żadne źródło nie wpływa na tę ocenę. Wszystkie znalezione źródła są wymienione poniżej dla przejrzystości.",
-    "reason_not_independent": "Zależny — nieuwzględnione"
+    "reason_not_independent": "Zależny — nieuwzględnione",
+    "old_rule_note": "Oceniono według wcześniejszej zasady (przed 30 listopada 2026). Pokazana liczba źródeł odpowiada obecnej zasadzie. Przeanalizuj twierdzenie ponownie, aby uzyskać aktualną ocenę."
   },
   "tier": {
     "primary": "Podstawowe",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Modele doszły do przeciwstawnych wniosków. Wyrok podąża za analizą popartą znacznie silniejszymi niezależnymi źródłami.",
     "polarity_margin_not_met": "Modele doszły do przeciwstawnych wniosków przy porównywalnej jakości źródeł. Wyrok domyślnie jest Spekulatywny.",
     "single_model_claude": "Ocena oparta wyłącznie na Claude — Mistral nie znalazł źródeł lub nie odpowiedział.",
-    "single_model_mistral": "Ocena oparta wyłącznie na Mistral — Claude nie znalazł źródeł lub nie odpowiedział."
+    "single_model_mistral": "Ocena oparta wyłącznie na Mistral — Claude nie znalazł źródeł lub nie odpowiedział.",
+    "debunked_beats_speculative": "Modele były niezgodne. OBALONY (≥3 niezależne źródła przeciwne) przeważa nad SPEKULATYWNY.",
+    "debunked_conflict_missing": "Modele były niezgodne. Niezależne źródła zarówno potwierdzają, jak i podważają twierdzenie. Ocena wstrzymana (BRAKUJĄCY)."
   }
 }

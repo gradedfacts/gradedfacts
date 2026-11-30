@@ -76,7 +76,8 @@
     "reason_unreviewed": "Endnu ikke gennemgået — tæller ikke",
     "reason_low_relevance": "Relevans under 60 % — tæller ikke",
     "no_counted_sources": "Ingen kilde indgår i denne vurdering. Alle fundne kilder er vist nedenfor af hensyn til gennemsigtighed.",
-    "reason_not_independent": "Ikke uafhængig — tæller ikke"
+    "reason_not_independent": "Ikke uafhængig — tæller ikke",
+    "old_rule_note": "Vurderet efter en tidligere regel (før 30. november 2026). Den viste kildeoptælling følger den nuværende regel. Analysér påstanden igen for en opdateret vurdering."
   },
   "tier": {
     "primary": "Primær",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Modellerne nåede til modsatte konklusioner. Afgørelsen følger analysen støttet af væsentligt stærkere uafhængige kilder.",
     "polarity_margin_not_met": "Modellerne nåede til modsatte konklusioner med sammenlignelig kildekvalitet. Afgørelsen er som standard Spekulativ.",
     "single_model_claude": "Judgment based on Claude alone — Mistral found no sources or did not respond.",
-    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond."
+    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond.",
+    "debunked_beats_speculative": "Modellerne var uenige. Afkræftet (≥3 uafhængige modkilder) har forrang over spekulativ.",
+    "debunked_conflict_missing": "Modellerne var uenige. Uafhængige kilder både støtter og modsiger påstanden. Vurdering tilbageholdt (manglende)."
   }
 }

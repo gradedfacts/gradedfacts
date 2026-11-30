@@ -1026,3 +1026,11 @@ button[type='submit']:disabled { opacity: 0.5; cursor: not-allowed; pointer-even
 .not-counted-summary { cursor: pointer; font-size: .875rem; font-weight: 600; color: var(--text-3); }
 .not-counted-note { font-size: .8rem; color: var(--text-3); margin: .5rem 0 .75rem; }
 .not-counted-item { opacity: .75; }
+
+.old-rule-note {
+  font-size: .85rem;
+  color: var(--text-3);
+  border-left: 3px solid var(--border, #ccc);
+  padding: .35rem .6rem;
+  margin: .5rem 0;
+}

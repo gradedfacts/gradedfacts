@@ -76,7 +76,8 @@
     "reason_unreviewed": "Not yet reviewed — not counted",
     "reason_low_relevance": "Relevance below 60% — not counted",
     "no_counted_sources": "No source counts toward this rating. All sources found are listed below for transparency.",
-    "reason_not_independent": "Not independent — not counted"
+    "reason_not_independent": "Not independent — not counted",
+    "old_rule_note": "Rated under an earlier rule (before 30 November 2026). The source counts shown follow the current rule. Re-analyse the claim for an up-to-date rating."
   },
   "tier": {
     "primary": "Primary",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "The models reached opposite verdicts. The verdict follows the analysis backed by substantially stronger independent sources.",
     "polarity_margin_not_met": "The models reached opposite verdicts with comparable source quality. The verdict defaults to Speculative.",
     "single_model_claude": "Judgment based on Claude alone — Mistral found no sources or did not respond.",
-    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond."
+    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond.",
+    "debunked_beats_speculative": "Models disagreed. DEBUNKED (≥3 independent counter-sources) prevails over SPECULATIVE.",
+    "debunked_conflict_missing": "Models disagreed. Independent sources both support and contradict the claim. Judgment withheld (MISSING)."
   }
 }

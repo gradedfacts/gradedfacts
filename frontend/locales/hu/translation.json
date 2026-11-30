@@ -76,7 +76,8 @@
     "reason_unreviewed": "Még nem ellenőrzött — nincs beszámítva",
     "reason_low_relevance": "Relevancia 60% alatt — nincs beszámítva",
     "no_counted_sources": "Egyetlen forrás sem számít bele ebbe az értékelésbe. Az összes talált forrás lent szerepel az átláthatóság kedvéért.",
-    "reason_not_independent": "Nem független — nincs beszámítva"
+    "reason_not_independent": "Nem független — nincs beszámítva",
+    "old_rule_note": "Korábbi szabály szerint értékelve (2026. november 30. előtt). A megjelenített forrásszám a jelenlegi szabályt követi. A naprakész értékeléshez elemezze újra az állítást."
   },
   "tier": {
     "primary": "Elsődleges",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "A modellek ellentétes ítéletekre jutottak. Az ítélet a lényegesen erősebb független forrásokkal alátámasztott elemzést követi.",
     "polarity_margin_not_met": "A modellek hasonló forrásminőség mellett ellentétes ítéletekre jutottak. Az ítélet alapértelmezetten Spekulatív.",
     "single_model_claude": "Judgment based on Claude alone — Mistral found no sources or did not respond.",
-    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond."
+    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond.",
+    "debunked_beats_speculative": "A modellek nem értettek egyet. A MEGCÁFOLT (≥3 független ellenforrás) elsőbbséget élvez a SPEKULATÍV felett.",
+    "debunked_conflict_missing": "A modellek nem értettek egyet. Független források egyszerre támasztják alá és cáfolják az állítást. Az értékelés felfüggesztve (HIÁNYZÓ)."
   }
 }

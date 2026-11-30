@@ -30,6 +30,11 @@ class SourceTier(str, Enum):
     TERTIARY = "tertiary"    # Aggregations, summaries, opinion without independent verification
 
 
+# Stored as Judgment.prompt_version. "2.0" = THE RULE of 2026-11-30 (independent threshold,
+# symmetric DEBUNKED cap, soft/hard state sources). Judgments with an older value are shown
+# with a note that they were rated under an earlier rule.
+RULE_VERSION = "2.0"
+
 # Minimum relevant sources before any verdict other than MISSING can be issued.
 MIN_EVIDENCE_SOURCES = 2
 

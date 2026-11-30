@@ -76,7 +76,8 @@
     "reason_unreviewed": "Dosud neověřeno — nezapočteno",
     "reason_low_relevance": "Relevance pod 60 % — nezapočteno",
     "no_counted_sources": "Do tohoto hodnocení se nezapočítává žádný zdroj. Všechny nalezené zdroje jsou kvůli transparentnosti uvedeny níže.",
-    "reason_not_independent": "Není nezávislý — nezapočteno"
+    "reason_not_independent": "Není nezávislý — nezapočteno",
+    "old_rule_note": "Hodnoceno podle dřívějšího pravidla (před 30. listopadem 2026). Zobrazený počet zdrojů odpovídá současnému pravidlu. Pro aktuální hodnocení tvrzení analyzujte znovu."
   },
   "tier": {
     "primary": "Primární",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Modely dospěly k opačným závěrům. Verdikt se řídí analýzou podpořenou podstatně silnějšími nezávislými zdroji.",
     "polarity_margin_not_met": "Modely dospěly k opačným závěrům při srovnatelné kvalitě zdrojů. Verdikt je standardně Spekulativní.",
     "single_model_claude": "Judgment based on Claude alone — Mistral found no sources or did not respond.",
-    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond."
+    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond.",
+    "debunked_beats_speculative": "Modely se neshodly. Vyvráceno (≥3 nezávislé protichůdné zdroje) převažuje nad spekulativní.",
+    "debunked_conflict_missing": "Modely se neshodly. Nezávislé zdroje tvrzení současně podporují i vyvracejí. Hodnocení odloženo (chybějící)."
   }
 }

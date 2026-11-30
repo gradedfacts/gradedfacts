@@ -76,7 +76,8 @@
     "reason_unreviewed": "Ei vielä tarkistettu — ei lasketa",
     "reason_low_relevance": "Relevanssi alle 60 % — ei lasketa",
     "no_counted_sources": "Mikään lähde ei vaikuta tähän arvioon. Kaikki löydetyt lähteet on lueteltu alla läpinäkyvyyden vuoksi.",
-    "reason_not_independent": "Ei riippumaton — ei lasketa"
+    "reason_not_independent": "Ei riippumaton — ei lasketa",
+    "old_rule_note": "Arvioitu aiemman säännön mukaan (ennen 30.11.2026). Näytetty lähdemäärä noudattaa nykyistä sääntöä. Analysoi väite uudelleen saadaksesi ajantasaisen arvion."
   },
   "tier": {
     "primary": "Ensisijainen",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Mallit päätyivät vastakkaisiin johtopäätöksiin. Tuomio seuraa analyysia, jota tukevat huomattavasti vahvemmat riippumattomat lähteet.",
     "polarity_margin_not_met": "Mallit päätyivät vastakkaisiin johtopäätöksiin vertailukelpoisella lähdelaadulla. Tuomio on oletuksena Spekulatiivinen.",
     "single_model_claude": "Judgment based on Claude alone — Mistral found no sources or did not respond.",
-    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond."
+    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond.",
+    "debunked_beats_speculative": "Mallit olivat eri mieltä. Kumottu (≥3 riippumatonta vastalähdettä) ohittaa spekulatiivisen.",
+    "debunked_conflict_missing": "Mallit olivat eri mieltä. Riippumattomat lähteet sekä tukevat että kumoavat väitteen. Arvio pidätetään (puuttuva)."
   }
 }

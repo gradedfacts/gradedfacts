@@ -24,6 +24,10 @@
       <span class="board-verdict" data-i18n="rating_label.{{ judgment.rating.value }}">{{ judgment.rating | rating_label }}</span>
     </div>
 
+    {# prompt_version < "2" = rated before THE RULE of 2026-11-30 (rating.RULE_VERSION) #}
+    {% if not judgment.prompt_version or judgment.prompt_version < "2" %}
+    <p class="old-rule-note" data-i18n="result.old_rule_note">Rated under an earlier rule (before 30 November 2026). The source counts shown follow the current rule. Re-analyse the claim for an up-to-date rating.</p>
+    {% endif %}
     <p class="board-rationale">{{ judgment.rationale | render_model_badges(lang) | safe }}</p>
 
     {% if sources %}

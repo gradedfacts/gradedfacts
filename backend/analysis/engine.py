@@ -17,7 +17,7 @@ except ImportError:
 
 from backend.analysis.rating import (
     EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier, ThresholdCount,
-    apply_threshold_caps, counted_sources, derive_rating,
+    RULE_VERSION, apply_threshold_caps, counted_sources, derive_rating, threshold_met,
 )
 from backend.config import settings
 from backend.db.models import Claim, EvaluatedSource, Judgment
@@ -1411,7 +1411,7 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
             is_active=True,
             model_claude=analyst,
             registry_version=_get_registry_version(),
-            prompt_version="1.0",
+            prompt_version=RULE_VERSION,
         )
         _deactivate_prior_judgments(session, claim_id)
         session.add(judgment)
@@ -1430,7 +1430,7 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
             is_active=True,
             model_claude=analyst,
             registry_version=_get_registry_version(),
-            prompt_version="1.0",
+            prompt_version=RULE_VERSION,
         )
         _deactivate_prior_judgments(session, claim_id)
         session.add(judgment)
@@ -1456,7 +1456,7 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
             is_active=True,
             model_claude=analyst,
             registry_version=_get_registry_version(),
-            prompt_version="1.0",
+            prompt_version=RULE_VERSION,
         )
         _deactivate_prior_judgments(session, claim_id)
         session.add(judgment)
@@ -1681,7 +1681,7 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
         political_leaning=political_leaning,
         model_claude=analyst,
         registry_version=_get_registry_version(),
-        prompt_version="1.0",
+        prompt_version=RULE_VERSION,
         claude_rating=rating.value,
         mistral_rating=None,
     )

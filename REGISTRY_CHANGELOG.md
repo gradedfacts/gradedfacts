@@ -52,6 +52,30 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-11-30 — State sources follow-up (Claude Code review): FBI, DOJ, Vatican hard
+
+Basis: Claude Code review of the state-sources batch — fbi.gov and justice.gov were marked soft although the
+compromised-institution registry (`backend/sources/independence_registry.py`) documents political pressure on both;
+vaticanstate.va is an absolute monarchy. Marc decision 2026-11-30: all three hard. Rule added: every registry state
+entry matched by the compromised-institution registry is hard (enforced by a test).
+
+| Field     | Value |
+|-----------|-------|
+| Scope     | 3 entries soft → hard (`political_pressure_documented` false → true), notes extended. |
+| Commit    | *(filled in by follow-up commit)* |
+
+| Domain | Change | Rationale |
+|---|---|---|
+| `fbi.gov` | soft → **hard** | Listed in the compromised-institution registry (documented political pressure, §2.4 criterion 3). |
+| `justice.gov` | soft → **hard** | Listed in the compromised-institution registry (documented political pressure, §2.4 criterion 3). |
+| `vaticanstate.va` | soft → **hard** | Absolute monarchy (§3.6), identical to gov.sa / uae.gov.ae. |
+
+Also fixed in code (no registry data change): the compromised-institution registry matched URL substrings, so
+`breitbart.com` matched the RT pattern `rt.com` and received the Russian-state-media note and a relevance cap.
+Matching is now by host.
+
+---
+
 ## 2026-11-30 — State sources: parliaments not independent, soft/hard field, Hungary, intelligence, promotional bodies
 
 Basis: Marc's decisions of 2026-11-30 after the Claude Code investigation of how official sources should count

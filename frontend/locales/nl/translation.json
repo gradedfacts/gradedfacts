@@ -76,7 +76,8 @@
     "reason_unreviewed": "Nog niet beoordeeld — niet meegeteld",
     "reason_low_relevance": "Relevantie onder 60% — niet meegeteld",
     "no_counted_sources": "Geen enkele bron telt mee in deze beoordeling. Alle gevonden bronnen staan hieronder voor transparantie.",
-    "reason_not_independent": "Niet onafhankelijk — niet meegeteld"
+    "reason_not_independent": "Niet onafhankelijk — niet meegeteld",
+    "old_rule_note": "Beoordeeld volgens een eerdere regel (vóór 30 november 2026). De getoonde brontelling volgt de huidige regel. Analyseer de bewering opnieuw voor een actueel oordeel."
   },
   "tier": {
     "primary": "Primair",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "De modellen kwamen tot tegengestelde uitspraken. De uitspraak volgt de analyse ondersteund door aanzienlijk sterkere onafhankelijke bronnen.",
     "polarity_margin_not_met": "De modellen kwamen tot tegengestelde uitspraken met vergelijkbare bronkwaliteit. De uitspraak valt standaard terug op Speculatief.",
     "single_model_claude": "Oordeel gebaseerd op Claude alleen — Mistral vond geen bronnen of reageerde niet.",
-    "single_model_mistral": "Oordeel gebaseerd op Mistral alleen — Claude vond geen bronnen of reageerde niet."
+    "single_model_mistral": "Oordeel gebaseerd op Mistral alleen — Claude vond geen bronnen of reageerde niet.",
+    "debunked_beats_speculative": "De modellen waren het niet eens. WEERLEGD (≥3 onafhankelijke tegenbronnen) prevaleert boven SPECULATIEF.",
+    "debunked_conflict_missing": "De modellen waren het niet eens. Onafhankelijke bronnen ondersteunen en weerleggen de bewering tegelijk. Oordeel aangehouden (ONTBREKEND)."
   }
 }

@@ -76,7 +76,8 @@
     "reason_unreviewed": "Aún no revisada — no considerada",
     "reason_low_relevance": "Relevancia inferior al 60 % — no considerada",
     "no_counted_sources": "Ninguna fuente entra en esta valoración. Todas las fuentes encontradas se muestran abajo por transparencia.",
-    "reason_not_independent": "No independiente — no considerada"
+    "reason_not_independent": "No independiente — no considerada",
+    "old_rule_note": "Evaluado según una regla anterior (antes del 30 de noviembre de 2026). El recuento de fuentes mostrado sigue la regla actual. Vuelva a analizar la afirmación para obtener una valoración actualizada."
   },
   "tier": {
     "primary": "Primario",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Los modelos llegaron a veredictos opuestos. El veredicto sigue el análisis respaldado por fuentes independientes sustancialmente más sólidas.",
     "polarity_margin_not_met": "Los modelos llegaron a veredictos opuestos con calidad de fuentes comparable. El veredicto predeterminado es Especulativo.",
     "single_model_claude": "Juicio basado únicamente en Claude — Mistral no encontró fuentes o no respondió.",
-    "single_model_mistral": "Juicio basado únicamente en Mistral — Claude no encontró fuentes o no respondió."
+    "single_model_mistral": "Juicio basado únicamente en Mistral — Claude no encontró fuentes o no respondió.",
+    "debunked_beats_speculative": "Los modelos no coincidieron. REFUTADO (≥3 fuentes independientes en contra) prevalece sobre ESPECULATIVO.",
+    "debunked_conflict_missing": "Los modelos no coincidieron. Fuentes independientes respaldan y contradicen a la vez la afirmación. Juicio en suspenso (FALTANTE)."
   }
 }

@@ -76,7 +76,8 @@
     "reason_unreviewed": "未審査 — 算入されません",
     "reason_low_relevance": "関連性60%未満 — 算入されません",
     "no_counted_sources": "この評価に算入された情報源はありません。見つかったすべての情報源を透明性のために下に表示しています。",
-    "reason_not_independent": "非独立 — 算入されません"
+    "reason_not_independent": "非独立 — 算入されません",
+    "old_rule_note": "以前のルール（2026年11月30日以前）で評価されました。表示されている情報源の集計は現行ルールに基づいています。最新の評価を得るには、主張を再分析してください。"
   },
   "tier": {
     "primary": "一次",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "モデルは正反対の結論に達しました。判定は、実質的により強力な独立した情報源に支持された分析に従います。",
     "polarity_margin_not_met": "モデルは同等のソース品質で正反対の結論に達しました。判定はデフォルトで「推測的」となります。",
     "single_model_claude": "判断はClaudeのみに基づいています — Mistralはソースを見つけられなかったか、応答しませんでした。",
-    "single_model_mistral": "判断はMistralのみに基づいています — Claudeはソースを見つけられなかったか、応答しませんでした。"
+    "single_model_mistral": "判断はMistralのみに基づいています — Claudeはソースを見つけられなかったか、応答しませんでした。",
+    "debunked_beats_speculative": "モデルが不一致でした。反証済み（独立した反証情報源3件以上）が推測的より優先されます。",
+    "debunked_conflict_missing": "モデルが不一致でした。独立した情報源が主張を支持すると同時に反証しています。判断を保留します（不足）。"
   }
 }

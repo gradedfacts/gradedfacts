@@ -76,7 +76,8 @@
     "reason_unreviewed": "Ännu ej granskad — räknas inte",
     "reason_low_relevance": "Relevans under 60 % — räknas inte",
     "no_counted_sources": "Ingen källa ingår i denna bedömning. Alla funna källor listas nedan för transparens.",
-    "reason_not_independent": "Inte oberoende — räknas inte"
+    "reason_not_independent": "Inte oberoende — räknas inte",
+    "old_rule_note": "Bedömd enligt en tidigare regel (före 30 november 2026). Den visade källräkningen följer den nuvarande regeln. Analysera påståendet igen för en aktuell bedömning."
   },
   "tier": {
     "primary": "Primär",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Modellerna nådde motsatta slutsatser. Bedömningen följer analysen som stöds av väsentligt starkare oberoende källor.",
     "polarity_margin_not_met": "Modellerna nådde motsatta slutsatser med jämförbar källkvalitet. Bedömningen faller tillbaka på Spekulativ.",
     "single_model_claude": "Judgment based on Claude alone — Mistral found no sources or did not respond.",
-    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond."
+    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond.",
+    "debunked_beats_speculative": "Modellerna var oeniga. Motbevisad (≥3 oberoende motkällor) har företräde över spekulativ.",
+    "debunked_conflict_missing": "Modellerna var oeniga. Oberoende källor både stöder och motsäger påståendet. Bedömning avvaktas (saknas)."
   }
 }

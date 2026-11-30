@@ -76,7 +76,8 @@
     "reason_unreviewed": "Noch nicht geprüft – nicht gewertet",
     "reason_low_relevance": "Relevanz unter 60 % – nicht gewertet",
     "no_counted_sources": "Keine Quelle fließt in diese Bewertung ein. Alle gefundenen Quellen sind unten zur Transparenz aufgeführt.",
-    "reason_not_independent": "Nicht unabhängig – nicht gewertet"
+    "reason_not_independent": "Nicht unabhängig – nicht gewertet",
+    "old_rule_note": "Nach einer früheren Regel bewertet (vor dem 30. November 2026). Die angezeigte Quellenzählung folgt der aktuellen Regel. Für ein aktuelles Urteil die Behauptung neu analysieren."
   },
   "tier": {
     "primary": "Primär",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Die Modelle kamen zu entgegengesetzten Urteilen. Das Urteil folgt der Analyse mit deutlich stärkeren unabhängigen Quellen.",
     "polarity_margin_not_met": "Die Modelle kamen zu entgegengesetzten Urteilen bei vergleichbarer Quellenqualität. Das Urteil wird auf Spekulativ gesetzt.",
     "single_model_claude": "Urteil basiert ausschließlich auf Claude — Mistral hat keine Quellen gefunden oder nicht geantwortet.",
-    "single_model_mistral": "Urteil basiert ausschließlich auf Mistral — Claude hat keine Quellen gefunden oder nicht geantwortet."
+    "single_model_mistral": "Urteil basiert ausschließlich auf Mistral — Claude hat keine Quellen gefunden oder nicht geantwortet.",
+    "debunked_beats_speculative": "Die Modelle waren sich uneinig. WIDERLEGT (≥3 unabhängige Gegenquellen) hat Vorrang vor SPEKULATIV.",
+    "debunked_conflict_missing": "Die Modelle waren sich uneinig. Unabhängige Quellen stützen und widerlegen die Behauptung zugleich. Urteil zurückgehalten (FEHLEND)."
   }
 }

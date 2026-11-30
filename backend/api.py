@@ -57,6 +57,8 @@ _RESOLUTION_RE = re.compile(r'\[RESOLUTION:([^\]]+)\]')
 _RESOLUTION_FALLBACKS: dict[str, str] = {
     "consensus.disagreement":        "Models disagreed. Consensus downgraded to SPECULATIVE.",
     "consensus.debunked_beats_missing": "Models disagreed. DEBUNKED signal prevails over MISSING.",
+    "consensus.debunked_beats_speculative": "Models disagreed. DEBUNKED (≥3 independent counter-sources) prevails over SPECULATIVE.",
+    "consensus.debunked_conflict_missing":  "Models disagreed. Independent sources both support and contradict the claim. Judgment withheld (MISSING).",
     "consensus.source_quality_claude":  "Models disagreed. Resolved by source quality — Claude’s rating applied (Primary/Independent sources present).",
     "consensus.source_quality_mistral": "Models disagreed. Resolved by source quality — Mistral’s rating applied (Primary/Independent sources present).",
     "consensus.polarity_margin_met":     "The models reached opposite verdicts. The verdict follows the analysis backed by substantially stronger independent sources.",

@@ -76,7 +76,8 @@
     "reason_unreviewed": "Henüz incelenmedi — dahil edilmedi",
     "reason_low_relevance": "Alaka düzeyi %60'ın altında — dahil edilmedi",
     "no_counted_sources": "Bu değerlendirmeye hiçbir kaynak dahil edilmedi. Bulunan tüm kaynaklar şeffaflık için aşağıda listelenmiştir.",
-    "reason_not_independent": "Bağımsız değil — dahil edilmedi"
+    "reason_not_independent": "Bağımsız değil — dahil edilmedi",
+    "old_rule_note": "Önceki bir kurala göre değerlendirildi (30 Kasım 2026'dan önce). Gösterilen kaynak sayımı mevcut kurala göredir. Güncel bir değerlendirme için iddiayı yeniden analiz edin."
   },
   "tier": {
     "primary": "Birincil",
@@ -215,6 +216,8 @@
     "polarity_margin_met": "Modeller zıt sonuçlara ulaştı. Karar, önemli ölçüde daha güçlü bağımsız kaynaklara dayanan analizi izliyor.",
     "polarity_margin_not_met": "Modeller karşılaştırılabilir kaynak kalitesiyle zıt sonuçlara ulaştı. Karar varsayılan olarak Spekülatif'e düşüyor.",
     "single_model_claude": "Judgment based on Claude alone — Mistral found no sources or did not respond.",
-    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond."
+    "single_model_mistral": "Judgment based on Mistral alone — Claude found no sources or did not respond.",
+    "debunked_beats_speculative": "Modeller anlaşamadı. ÇÜRÜTÜLDÜ (≥3 bağımsız karşıt kaynak) SPEKÜLATİF üzerinde geçerlidir.",
+    "debunked_conflict_missing": "Modeller anlaşamadı. Bağımsız kaynaklar iddiayı hem destekliyor hem de çürütüyor. Değerlendirme askıya alındı (EKSİK)."
   }
 }

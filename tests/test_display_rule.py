@@ -66,3 +66,22 @@ def test_all_locales_have_the_new_keys():
         assert r.get("reason_not_independent"), p
         assert r["reason_not_independent"].startswith(r["not_independent"]), p
         assert r.get("not_counted_note"), p
+
+
+def test_new_judgments_carry_the_rule_version():
+    from backend.analysis import consensus, engine
+    from backend.analysis.rating import RULE_VERSION
+    assert RULE_VERSION == "2.0"
+    for mod in (engine, consensus):
+        src = open(mod.__file__, encoding="utf-8").read()
+        assert 'prompt_version="1.0"' not in src and "prompt_version=RULE_VERSION" in src
+
+
+def test_old_rule_note_condition_in_template():
+    tpl = (Path(__file__).resolve().parents[1] / "frontend/templates/partials/result.html").read_text(encoding="utf-8")
+    assert 'not judgment.prompt_version or judgment.prompt_version < "2"' in tpl
+    assert 'data-i18n="result.old_rule_note"' in tpl
+    for p in sorted(Path(__file__).resolve().parents[1].glob("frontend/locales/*/translation.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        assert d["result"].get("old_rule_note"), p
+        assert d["consensus"].get("debunked_beats_speculative") and d["consensus"].get("debunked_conflict_missing"), p
