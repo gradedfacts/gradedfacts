@@ -62,7 +62,7 @@ entry matched by the compromised-institution registry is hard (enforced by a tes
 | Field     | Value |
 |-----------|-------|
 | Scope     | 3 entries soft → hard (`political_pressure_documented` false → true), notes extended. |
-| Commit    | *(filled in by follow-up commit)* |
+| Commit    | `02e7a0d` |
 
 | Domain | Change | Rationale |
 |---|---|---|
