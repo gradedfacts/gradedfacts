@@ -71,11 +71,12 @@
     "revised_because": "Révisé car :",
     "affiliation_disclosure": "Déclaration d'affiliation",
     "not_counted_heading": "Autres sources trouvées — non prises en compte ({{count}})",
-    "not_counted_note": "Affichées uniquement par souci de transparence. Les sources tertiaires (agrégateurs, Wikipédia, sources pas encore vérifiées) et les sources dont la pertinence est inférieure à 60 % n'entrent pas dans l'évaluation.",
+    "not_counted_note": "Listées à titre de transparence uniquement. Les sources tertiaires (agrégateurs, Wikipédia, sources pas encore examinées), les sources non indépendantes et les sources d'une pertinence inférieure à 60 % ne sont pas prises en compte dans l'évaluation. Exception : une seule source officielle au maximum peut compter, et uniquement aux côtés d'au moins deux sources indépendantes.",
     "reason_tertiary": "Tertiaire — non prise en compte",
     "reason_unreviewed": "Pas encore vérifiée — non prise en compte",
     "reason_low_relevance": "Pertinence inférieure à 60 % — non prise en compte",
-    "no_counted_sources": "Aucune source n'entre dans cette évaluation. Toutes les sources trouvées sont listées ci-dessous par souci de transparence."
+    "no_counted_sources": "Aucune source n'entre dans cette évaluation. Toutes les sources trouvées sont listées ci-dessous par souci de transparence.",
+    "reason_not_independent": "Pas indépendant — non prise en compte"
   },
   "tier": {
     "primary": "Primaire",

@@ -71,11 +71,12 @@
     "revised_because": "Reviderades eftersom:",
     "affiliation_disclosure": "Kopplingsupplysning",
     "not_counted_heading": "Övriga funna källor — räknas inte ({{count}})",
-    "not_counted_note": "Visas endast för transparens. Tertiära källor (aggregatorer, Wikipedia, ännu ej granskade källor) och källor med relevans under 60 % ingår inte i bedömningen.",
+    "not_counted_note": "Visas endast för transparens. Tertiära källor (aggregatorer, Wikipedia, källor som ännu inte granskats), icke oberoende källor och källor med under 60 % relevans ingår inte i bedömningen. Undantag: högst en officiell källa kan räknas, och endast tillsammans med minst två oberoende källor.",
     "reason_tertiary": "Tertiär — räknas inte",
     "reason_unreviewed": "Ännu ej granskad — räknas inte",
     "reason_low_relevance": "Relevans under 60 % — räknas inte",
-    "no_counted_sources": "Ingen källa ingår i denna bedömning. Alla funna källor listas nedan för transparens."
+    "no_counted_sources": "Ingen källa ingår i denna bedömning. Alla funna källor listas nedan för transparens.",
+    "reason_not_independent": "Inte oberoende — räknas inte"
   },
   "tier": {
     "primary": "Primär",

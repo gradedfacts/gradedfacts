@@ -71,11 +71,12 @@
     "revised_because": "수정 이유:",
     "affiliation_disclosure": "제휴 공개",
     "not_counted_heading": "기타 발견된 출처 — 반영되지 않음 ({{count}})",
-    "not_counted_note": "투명성을 위해서만 표시됩니다. 3차 출처(애그리게이터, 위키백과, 아직 검토되지 않은 출처)와 관련성이 60% 미만인 출처는 평가에 반영되지 않습니다.",
+    "not_counted_note": "투명성을 위해서만 표시됩니다. 3차 출처(애그리게이터, 위키백과, 아직 검토되지 않은 출처), 독립적이지 않은 출처, 관련성 60% 미만 출처는 평가에 반영되지 않습니다. 예외: 공식 출처는 최대 1개까지, 최소 2개의 독립 출처와 함께일 때만 반영됩니다.",
     "reason_tertiary": "3차 출처 — 반영되지 않음",
     "reason_unreviewed": "아직 검토되지 않음 — 반영되지 않음",
     "reason_low_relevance": "관련성 60% 미만 — 반영되지 않음",
-    "no_counted_sources": "이 평가에 반영된 출처가 없습니다. 발견된 모든 출처는 투명성을 위해 아래에 표시됩니다."
+    "no_counted_sources": "이 평가에 반영된 출처가 없습니다. 발견된 모든 출처는 투명성을 위해 아래에 표시됩니다.",
+    "reason_not_independent": "비독립 — 반영되지 않음"
   },
   "tier": {
     "primary": "1차",

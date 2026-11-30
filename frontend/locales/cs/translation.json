@@ -71,11 +71,12 @@
     "revised_because": "Revidováno protože:",
     "affiliation_disclosure": "Zveřejnění příslušnosti",
     "not_counted_heading": "Další nalezené zdroje — nezapočteny ({{count}})",
-    "not_counted_note": "Uvedeny pouze kvůli transparentnosti. Terciární zdroje (agregátory, Wikipedie, dosud neověřené zdroje) a zdroje s relevancí pod 60 % se do hodnocení nezapočítávají.",
+    "not_counted_note": "Uvedeno pouze pro transparentnost. Terciární zdroje (agregátory, Wikipedie, dosud neprověřené zdroje), zdroje, které nejsou nezávislé, a zdroje s relevancí pod 60 % se do hodnocení nezapočítávají. Výjimka: započítat lze nejvýše jeden oficiální zdroj, a to pouze vedle alespoň dvou nezávislých zdrojů.",
     "reason_tertiary": "Terciární — nezapočteno",
     "reason_unreviewed": "Dosud neověřeno — nezapočteno",
     "reason_low_relevance": "Relevance pod 60 % — nezapočteno",
-    "no_counted_sources": "Do tohoto hodnocení se nezapočítává žádný zdroj. Všechny nalezené zdroje jsou kvůli transparentnosti uvedeny níže."
+    "no_counted_sources": "Do tohoto hodnocení se nezapočítává žádný zdroj. Všechny nalezené zdroje jsou kvůli transparentnosti uvedeny níže.",
+    "reason_not_independent": "Není nezávislý — nezapočteno"
   },
   "tier": {
     "primary": "Primární",

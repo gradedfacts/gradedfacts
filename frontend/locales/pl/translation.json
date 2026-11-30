@@ -71,11 +71,12 @@
     "revised_because": "Zmieniono, ponieważ:",
     "affiliation_disclosure": "Informacja o powiązaniach",
     "not_counted_heading": "Inne znalezione źródła — nieuwzględnione ({{count}})",
-    "not_counted_note": "Podane wyłącznie dla przejrzystości. Źródła trzeciorzędne (agregatory, Wikipedia, źródła jeszcze niezweryfikowane) oraz źródła o trafności poniżej 60% nie wpływają na ocenę.",
+    "not_counted_note": "Wymienione wyłącznie w celu zachowania przejrzystości. Źródła trzeciorzędne (agregatory, Wikipedia, źródła jeszcze niezweryfikowane), źródła zależne oraz źródła o trafności poniżej 60% nie wpływają na ocenę. Wyjątek: może zostać uwzględnione co najwyżej jedno źródło oficjalne i tylko obok co najmniej dwóch niezależnych źródeł.",
     "reason_tertiary": "Trzeciorzędne — nieuwzględnione",
     "reason_unreviewed": "Jeszcze niezweryfikowane — nieuwzględnione",
     "reason_low_relevance": "Trafność poniżej 60% — nieuwzględnione",
-    "no_counted_sources": "Żadne źródło nie wpływa na tę ocenę. Wszystkie znalezione źródła są wymienione poniżej dla przejrzystości."
+    "no_counted_sources": "Żadne źródło nie wpływa na tę ocenę. Wszystkie znalezione źródła są wymienione poniżej dla przejrzystości.",
+    "reason_not_independent": "Zależny — nieuwzględnione"
   },
   "tier": {
     "primary": "Podstawowe",

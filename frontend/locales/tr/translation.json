@@ -71,11 +71,12 @@
     "revised_because": "Revize edildi çünkü:",
     "affiliation_disclosure": "Bağlantı açıklaması",
     "not_counted_heading": "Bulunan diğer kaynaklar — dahil edilmedi ({{count}})",
-    "not_counted_note": "Yalnızca şeffaflık için listelenmiştir. Üçüncül kaynaklar (toplayıcılar, Vikipedi, henüz incelenmemiş kaynaklar) ve alaka düzeyi %60'ın altındaki kaynaklar değerlendirmeye dahil edilmez.",
+    "not_counted_note": "Yalnızca şeffaflık amacıyla listelenmiştir. Üçüncül kaynaklar (toplayıcılar, Vikipedi, henüz incelenmemiş kaynaklar), bağımsız olmayan kaynaklar ve alaka düzeyi %60'ın altındaki kaynaklar değerlendirmeye dahil edilmez. İstisna: en fazla bir resmi kaynak, yalnızca en az iki bağımsız kaynakla birlikte sayılabilir.",
     "reason_tertiary": "Üçüncül — dahil edilmedi",
     "reason_unreviewed": "Henüz incelenmedi — dahil edilmedi",
     "reason_low_relevance": "Alaka düzeyi %60'ın altında — dahil edilmedi",
-    "no_counted_sources": "Bu değerlendirmeye hiçbir kaynak dahil edilmedi. Bulunan tüm kaynaklar şeffaflık için aşağıda listelenmiştir."
+    "no_counted_sources": "Bu değerlendirmeye hiçbir kaynak dahil edilmedi. Bulunan tüm kaynaklar şeffaflık için aşağıda listelenmiştir.",
+    "reason_not_independent": "Bağımsız değil — dahil edilmedi"
   },
   "tier": {
     "primary": "Birincil",

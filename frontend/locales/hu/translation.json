@@ -71,11 +71,12 @@
     "revised_because": "Felülvizsgálat oka:",
     "affiliation_disclosure": "Érintettségi nyilatkozat",
     "not_counted_heading": "További talált források — nincsenek beszámítva ({{count}})",
-    "not_counted_note": "Csak az átláthatóság kedvéért szerepelnek. A harmadlagos források (aggregátorok, Wikipédia, még nem ellenőrzött források) és a 60% alatti relevanciájú források nem számítanak bele az értékelésbe.",
+    "not_counted_note": "Csak az átláthatóság kedvéért szerepelnek. A harmadlagos források (aggregátorok, Wikipédia, még nem ellenőrzött források), a nem független források és a 60% alatti relevanciájú források nem számítanak bele az értékelésbe. Kivétel: legfeljebb egy hivatalos forrás számítható be, és csak legalább két független forrás mellett.",
     "reason_tertiary": "Harmadlagos — nincs beszámítva",
     "reason_unreviewed": "Még nem ellenőrzött — nincs beszámítva",
     "reason_low_relevance": "Relevancia 60% alatt — nincs beszámítva",
-    "no_counted_sources": "Egyetlen forrás sem számít bele ebbe az értékelésbe. Az összes talált forrás lent szerepel az átláthatóság kedvéért."
+    "no_counted_sources": "Egyetlen forrás sem számít bele ebbe az értékelésbe. Az összes talált forrás lent szerepel az átláthatóság kedvéért.",
+    "reason_not_independent": "Nem független — nincs beszámítva"
   },
   "tier": {
     "primary": "Elsődleges",

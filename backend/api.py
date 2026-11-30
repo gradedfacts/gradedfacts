@@ -225,6 +225,42 @@ def _counts_for_rating(source) -> bool:
     return float(source.relevance_score or 0.0) >= MIN_RELEVANCE_SCORE
 
 
+def _split_counted_sources(sources: list) -> tuple[list, list]:
+    """Display mirror of THE RULE (rating.counted_sources), so the visible "counted" list
+    matches what the rating is based on:
+      - independent primary/secondary sources at or above the relevance threshold count;
+      - per side (supporting / contradicting) at most ONE soft state source counts, and only
+        when that side has ≥2 independent counted sources (distinct institutions);
+      - everything else (tertiary, low relevance, hard state sources, other not-independent
+        sources, surplus soft state sources) is listed as "not counted".
+    Order of the input list is preserved in both outputs.
+    """
+    from backend.analysis.engine import STATE_PRESSURE_FIELD
+    from backend.sources.evaluator import institution_slot
+    from backend.sources.registries import lookup_source_all_registries
+
+    counted_ids: set[int] = set()
+    indep_slots: dict[bool, set] = {True: set(), False: set()}
+    soft: dict[bool, list] = {True: [], False: []}
+    for s in sources:
+        if not _counts_for_rating(s):
+            continue
+        side = s.supports_claim is not False
+        if s.is_independent:
+            counted_ids.add(id(s))
+            indep_slots[side].add(institution_slot(s.url) or s.url)
+            continue
+        entry = lookup_source_all_registries(s.url) or {}
+        if entry.get("is_independent") is False and entry.get(STATE_PRESSURE_FIELD) is False:
+            soft[side].append(s)
+    for side, cands in soft.items():
+        if cands and len(indep_slots[side]) >= 2:
+            counted_ids.add(id(cands[0]))
+    counted = [s for s in sources if id(s) in counted_ids]
+    rest = [s for s in sources if id(s) not in counted_ids]
+    return counted, rest
+
+
 def _group_sources_by_domain(sources: list) -> list[dict]:
     """Group a sorted source list by root domain, preserving sort order."""
     seen: dict[str, list] = {}
@@ -670,8 +706,7 @@ def ui_poll(
 
     live_sources = [_apply_live_registry(s) for s in sources]
     sorted_sources = _sort_sources(live_sources)
-    counted_sources = [s for s in sorted_sources if _counts_for_rating(s)]
-    not_counted_sources = [s for s in sorted_sources if not _counts_for_rating(s)]
+    counted_sources, not_counted_sources = _split_counted_sources(sorted_sources)
     return templates.TemplateResponse(
         request,
         "partials/result.html",

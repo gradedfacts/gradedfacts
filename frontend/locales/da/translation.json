@@ -71,11 +71,12 @@
     "revised_because": "Revideret fordi:",
     "affiliation_disclosure": "Tilknytningsoplysning",
     "not_counted_heading": "Øvrige fundne kilder — tæller ikke ({{count}})",
-    "not_counted_note": "Vises kun af hensyn til gennemsigtighed. Tertiære kilder (aggregatorer, Wikipedia, endnu ikke gennemgåede kilder) og kilder med relevans under 60 % indgår ikke i vurderingen.",
+    "not_counted_note": "Kun vist af hensyn til gennemsigtighed. Tertiære kilder (aggregatorer, Wikipedia, kilder der endnu ikke er gennemgået), ikke-uafhængige kilder og kilder med under 60 % relevans indgår ikke i vurderingen. Undtagelse: højst én officiel kilde kan tælle med, og kun sammen med mindst to uafhængige kilder.",
     "reason_tertiary": "Tertiær — tæller ikke",
     "reason_unreviewed": "Endnu ikke gennemgået — tæller ikke",
     "reason_low_relevance": "Relevans under 60 % — tæller ikke",
-    "no_counted_sources": "Ingen kilde indgår i denne vurdering. Alle fundne kilder er vist nedenfor af hensyn til gennemsigtighed."
+    "no_counted_sources": "Ingen kilde indgår i denne vurdering. Alle fundne kilder er vist nedenfor af hensyn til gennemsigtighed.",
+    "reason_not_independent": "Ikke uafhængig — tæller ikke"
   },
   "tier": {
     "primary": "Primær",

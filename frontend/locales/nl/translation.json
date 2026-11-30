@@ -71,11 +71,12 @@
     "revised_because": "Herzien omdat:",
     "affiliation_disclosure": "Affiliatieverklaring",
     "not_counted_heading": "Overige gevonden bronnen — niet meegeteld ({{count}})",
-    "not_counted_note": "Alleen vermeld voor transparantie. Tertiaire bronnen (aggregators, Wikipedia, nog niet beoordeelde bronnen) en bronnen met een relevantie onder 60% tellen niet mee in de beoordeling.",
+    "not_counted_note": "Alleen ter transparantie vermeld. Tertiaire bronnen (aggregators, Wikipedia, nog niet beoordeelde bronnen), niet-onafhankelijke bronnen en bronnen met minder dan 60% relevantie tellen niet mee voor het oordeel. Uitzondering: hoogstens één officiële bron kan meetellen, en alleen naast ten minste twee onafhankelijke bronnen.",
     "reason_tertiary": "Tertiair — niet meegeteld",
     "reason_unreviewed": "Nog niet beoordeeld — niet meegeteld",
     "reason_low_relevance": "Relevantie onder 60% — niet meegeteld",
-    "no_counted_sources": "Geen enkele bron telt mee in deze beoordeling. Alle gevonden bronnen staan hieronder voor transparantie."
+    "no_counted_sources": "Geen enkele bron telt mee in deze beoordeling. Alle gevonden bronnen staan hieronder voor transparantie.",
+    "reason_not_independent": "Niet onafhankelijk — niet meegeteld"
   },
   "tier": {
     "primary": "Primair",

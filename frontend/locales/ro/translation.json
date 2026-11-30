@@ -71,11 +71,12 @@
     "revised_because": "Revizuit deoarece:",
     "affiliation_disclosure": "Declararea afilierii",
     "not_counted_heading": "Alte surse găsite — neluate în calcul ({{count}})",
-    "not_counted_note": "Afișate doar pentru transparență. Sursele terțiare (agregatoare, Wikipedia, surse încă neverificate) și sursele cu relevanță sub 60% nu intră în evaluare.",
+    "not_counted_note": "Listate doar pentru transparență. Sursele terțiare (agregatoare, Wikipedia, surse încă neverificate), sursele care nu sunt independente și sursele cu relevanță sub 60% nu sunt luate în calcul la evaluare. Excepție: poate conta cel mult o sursă oficială și doar alături de cel puțin două surse independente.",
     "reason_tertiary": "Terțiară — neluată în calcul",
     "reason_unreviewed": "Încă neverificată — neluată în calcul",
     "reason_low_relevance": "Relevanță sub 60% — neluată în calcul",
-    "no_counted_sources": "Nicio sursă nu intră în această evaluare. Toate sursele găsite sunt listate mai jos pentru transparență."
+    "no_counted_sources": "Nicio sursă nu intră în această evaluare. Toate sursele găsite sunt listate mai jos pentru transparență.",
+    "reason_not_independent": "Nu este independent — neluată în calcul"
   },
   "tier": {
     "primary": "Primar",

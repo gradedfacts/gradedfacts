@@ -134,7 +134,7 @@
       {% if not_counted_sources %}
       <details class="not-counted-sources">
         <summary class="not-counted-summary" data-i18n="result.not_counted_heading" data-i18n-options='{"count": {{ not_counted_sources | length }}}'>Further sources found — not counted ({{ not_counted_sources | length }})</summary>
-        <p class="not-counted-note" data-i18n="result.not_counted_note">Listed for transparency only. Tertiary sources (aggregators, Wikipedia, sources not yet reviewed) and sources below 60% relevance do not enter the rating.</p>
+        <p class="not-counted-note" data-i18n="result.not_counted_note">Listed for transparency only. Tertiary sources (aggregators, Wikipedia, sources not yet reviewed), not-independent sources and sources below 60% relevance do not enter the rating. Exception: at most one official source may count, and only alongside at least two independent sources.</p>
         <ul class="source-list not-counted-list">
           {% for source in not_counted_sources %}
           <li class="source-item not-counted-item" id="source-{{ source.id }}">
@@ -150,8 +150,10 @@
                 {% else %}
                 <span class="badge badge-tertiary" data-i18n="result.reason_tertiary">Tertiary — not counted</span>
                 {% endif %}
-              {% else %}
+              {% elif (source.relevance_score or 0) < 0.6 %}
                 <span class="badge badge-neutral" data-i18n="result.reason_low_relevance">Relevance below 60% — not counted</span>
+              {% else %}
+                <span class="badge badge-not-indep" data-i18n="result.reason_not_independent">Not independent — not counted</span>
               {% endif %}
             </div>
             {% if source.excerpt %}

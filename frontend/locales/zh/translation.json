@@ -71,11 +71,12 @@
     "revised_because": "修订原因：",
     "affiliation_disclosure": "关联声明",
     "not_counted_heading": "其他找到的来源——不计入（{{count}}）",
-    "not_counted_note": "仅为透明起见列出。三手来源（聚合网站、维基百科、尚未审核的来源）以及相关性低于60%的来源不计入评级。",
+    "not_counted_note": "仅为透明起见列出。三手来源（聚合网站、维基百科、尚未审核的来源）、非独立来源以及相关性低于60%的来源不计入评级。例外：最多可计入一个官方来源，且仅在至少有两个独立来源时计入。",
     "reason_tertiary": "三手来源——不计入",
     "reason_unreviewed": "尚未审核——不计入",
     "reason_low_relevance": "相关性低于60%——不计入",
-    "no_counted_sources": "没有任何来源计入本次评级。为透明起见，所有找到的来源均列于下方。"
+    "no_counted_sources": "没有任何来源计入本次评级。为透明起见，所有找到的来源均列于下方。",
+    "reason_not_independent": "非独立——不计入"
   },
   "tier": {
     "primary": "主要",

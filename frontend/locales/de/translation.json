@@ -71,11 +71,12 @@
     "revised_because": "Überarbeitet, weil:",
     "affiliation_disclosure": "Zugehörigkeitsangabe",
     "not_counted_heading": "Weitere gefundene Quellen – nicht gewertet ({{count}})",
-    "not_counted_note": "Nur zur Transparenz aufgeführt. Tertiärquellen (Aggregatoren, Wikipedia, noch nicht geprüfte Quellen) und Quellen unter 60 % Relevanz fließen nicht in die Bewertung ein.",
+    "not_counted_note": "Nur zur Transparenz aufgeführt. Tertiärquellen (Aggregatoren, Wikipedia, noch nicht geprüfte Quellen), nicht unabhängige Quellen und Quellen unter 60 % Relevanz fließen nicht in die Bewertung ein. Ausnahme: Höchstens eine offizielle Quelle kann mitzählen, und nur neben mindestens zwei unabhängigen Quellen.",
     "reason_tertiary": "Tertiär – nicht gewertet",
     "reason_unreviewed": "Noch nicht geprüft – nicht gewertet",
     "reason_low_relevance": "Relevanz unter 60 % – nicht gewertet",
-    "no_counted_sources": "Keine Quelle fließt in diese Bewertung ein. Alle gefundenen Quellen sind unten zur Transparenz aufgeführt."
+    "no_counted_sources": "Keine Quelle fließt in diese Bewertung ein. Alle gefundenen Quellen sind unten zur Transparenz aufgeführt.",
+    "reason_not_independent": "Nicht unabhängig – nicht gewertet"
   },
   "tier": {
     "primary": "Primär",

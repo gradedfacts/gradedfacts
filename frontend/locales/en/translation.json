@@ -71,11 +71,12 @@
     "revised_because": "Revised because:",
     "affiliation_disclosure": "Affiliation disclosure",
     "not_counted_heading": "Further sources found — not counted ({{count}})",
-    "not_counted_note": "Listed for transparency only. Tertiary sources (aggregators, Wikipedia, sources not yet reviewed) and sources below 60% relevance do not enter the rating.",
+    "not_counted_note": "Listed for transparency only. Tertiary sources (aggregators, Wikipedia, sources not yet reviewed), not-independent sources and sources below 60% relevance do not enter the rating. Exception: at most one official source may count, and only alongside at least two independent sources.",
     "reason_tertiary": "Tertiary — not counted",
     "reason_unreviewed": "Not yet reviewed — not counted",
     "reason_low_relevance": "Relevance below 60% — not counted",
-    "no_counted_sources": "No source counts toward this rating. All sources found are listed below for transparency."
+    "no_counted_sources": "No source counts toward this rating. All sources found are listed below for transparency.",
+    "reason_not_independent": "Not independent — not counted"
   },
   "tier": {
     "primary": "Primary",

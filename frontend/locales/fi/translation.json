@@ -71,11 +71,12 @@
     "revised_because": "Tarkistettu koska:",
     "affiliation_disclosure": "Sidonnaisuuden ilmoittaminen",
     "not_counted_heading": "Muut löydetyt lähteet — ei lasketa ({{count}})",
-    "not_counted_note": "Näytetään vain läpinäkyvyyden vuoksi. Tertiääriset lähteet (koostepalvelut, Wikipedia, vielä tarkistamattomat lähteet) ja lähteet, joiden relevanssi on alle 60 %, eivät vaikuta arvioon.",
+    "not_counted_note": "Näytetään vain läpinäkyvyyden vuoksi. Tertiääriset lähteet (kokoajat, Wikipedia, vielä tarkastamattomat lähteet), ei-riippumattomat lähteet ja alle 60 %:n relevanssin lähteet eivät vaikuta arvioon. Poikkeus: enintään yksi virallinen lähde voidaan laskea mukaan, ja vain vähintään kahden riippumattoman lähteen rinnalla.",
     "reason_tertiary": "Tertiäärinen — ei lasketa",
     "reason_unreviewed": "Ei vielä tarkistettu — ei lasketa",
     "reason_low_relevance": "Relevanssi alle 60 % — ei lasketa",
-    "no_counted_sources": "Mikään lähde ei vaikuta tähän arvioon. Kaikki löydetyt lähteet on lueteltu alla läpinäkyvyyden vuoksi."
+    "no_counted_sources": "Mikään lähde ei vaikuta tähän arvioon. Kaikki löydetyt lähteet on lueteltu alla läpinäkyvyyden vuoksi.",
+    "reason_not_independent": "Ei riippumaton — ei lasketa"
   },
   "tier": {
     "primary": "Ensisijainen",
