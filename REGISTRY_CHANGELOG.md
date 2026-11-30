@@ -52,6 +52,310 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-11-30 — State sources: parliaments not independent, soft/hard field, Hungary, intelligence, promotional bodies
+
+Basis: Marc's decisions of 2026-11-30 after the Claude Code investigation of how official sources should count
+(option e1: at most ONE "soft" state source may count toward a rating threshold, only alongside ≥2 independent
+sources; "hard" state sources never count; all parliaments not independent; Israel and Ukraine hard; Hungary soft
+after the government change; intelligence / strategic communication hard; promotional bodies never count).
+Governance: new REGISTRY_GOVERNANCE.md §3.6 (v1.2), including the review duty on every change of government.
+
+| Field     | Value |
+|-----------|-------|
+| Scope     | 21 reclassifications (parliaments I → NI), new field `political_pressure_documented` on 212 state entries (173 soft / 39 hard), 6 Hungarian notes updated, 4 institution_type changes, 5 intelligence notes. Entries 894 (unchanged). |
+| Commit    | *(filled in by follow-up commit)* |
+
+**Q3 (symmetry):** every rule below is applied by institution type and documented condition, never by country preference;
+the same parliament rule applies to every legislature, the same conflict rule to every party to an armed conflict.
+**Q4 (affected judgments):** measured with `tools/impact_replay.py` before deploy, together with the code change that reads the field.
+**Effect until the code change is deployed:** parliaments no longer count as independent (they still count toward the ≥3
+minimum as not-independent sources under the current code). The soft/hard field is read only by the follow-up code change.
+
+### 1. Parliaments: Independent → Not Independent
+
+Rule: a parliament's website carries both procedural records (adopted acts, votes, membership) and the positions of the
+governing majority; the registry assigns one classification per domain and cannot separate them. Official ≠ independent.
+
+| Domain | Change | Rationale |
+|---|---|---|
+| `bundestag.de` | Primary / Independent → **Primary / Not Independent (soft)** | Deutscher Bundestag (DE). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `parlament.ch` | Primary / Independent → **Primary / Not Independent (soft)** | Swiss Parliament (Parlament.ch) (CH). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `europarl.europa.eu` | Primary / Independent → **Primary / Not Independent (soft)** | European Parliament (EU). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `congress.gov` | Primary / Independent → **Primary / Not Independent (soft)** | Congress.gov — US Congressional Records (None). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `parliament.uk` | Primary / Independent → **Primary / Not Independent (soft)** | UK Parliament (GB). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `assemblee-nationale.fr` | Primary / Independent → **Primary / Not Independent (soft)** | Assemblée nationale (FR). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `eduskunta.fi` | Primary / Independent → **Primary / Not Independent (soft)** | Eduskunta — Finnish Parliament (FI). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `ft.dk` | Primary / Independent → **Primary / Not Independent (soft)** | Folketing — Danish Parliament (DK). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `riksdagen.se` | Primary / Independent → **Primary / Not Independent (soft)** | Riksdagen — Swedish Parliament (SE). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `tweedekamer.nl` | Primary / Independent → **Primary / Not Independent (soft)** | Tweede Kamer — Dutch House of Representatives (NL). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `sejm.gov.pl` | Primary / Independent → **Primary / Not Independent (soft)** | Sejm Rzeczypospolitej Polskiej — Polish Sejm (PL). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `psp.cz` | Primary / Independent → **Primary / Not Independent (soft)** | PSP — Poslanecká sněmovna (Czech Chamber of Deputies) (CZ). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `cdep.ro` | Primary / Independent → **Primary / Not Independent (soft)** | Camera Deputaților — Romanian Chamber of Deputies (RO). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `congreso.es` | Primary / Independent → **Primary / Not Independent (soft)** | Congreso de los Diputados — Spanish Congress of Deputies (ES). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `parlamento.it` | Primary / Independent → **Primary / Not Independent (soft)** | Parlamento Italiano (IT). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `parlamento.pt` | Primary / Independent → **Primary / Not Independent (soft)** | Assembleia da República — Portuguese Parliament (PT). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `hellenicparliament.gr` | Primary / Independent → **Primary / Not Independent (soft)** | Hellenic Parliament (Βουλή των Ελλήνων) (GR). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `shugiin.go.jp` | Primary / Independent → **Primary / Not Independent (soft)** | House of Representatives Japan (衆議院) (JP). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `assembly.go.kr` | Primary / Independent → **Primary / Not Independent (soft)** | National Assembly of the Republic of Korea (대한민국 국회) (KR). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `parlament.hu` | Primary / Independent → **Primary / Not Independent (soft)** | Országgyűlés — Hungarian National Assembly (HU). Legislature; site mixes procedural records with governing-majority positions, not separable per domain. |
+| `rada.gov.ua` | Primary / Independent → **Primary / Not Independent (hard)** | Verkhovna Rada — Ukrainian Parliament (UA). Party to an ongoing armed conflict → hard (Marc decision 2026-11-30: Israel and Ukraine both hard, symmetric with Russia). |
+
+### 2. Hungary — government change
+
+| Domain | Change | Rationale |
+|---|---|---|
+| `asz.hu` | Not Independent (documented political pressure) → **Not Independent (soft)** | Government change 9 May 2026 (Péter Magyar sworn in; Al Jazeera, Euronews 2026-05-09). Note updated; institution-by-institution review in the next audit. |
+| `kormany.hu` | Not Independent (documented political pressure) → **Not Independent (soft)** | Government change 9 May 2026 (Péter Magyar sworn in; Al Jazeera, Euronews 2026-05-09). Note updated; institution-by-institution review in the next audit. |
+| `ksh.hu` | Not Independent (documented political pressure) → **Not Independent (soft)** | Government change 9 May 2026 (Péter Magyar sworn in; Al Jazeera, Euronews 2026-05-09). Note updated; institution-by-institution review in the next audit. |
+| `mnb.hu` | Not Independent (documented political pressure) → **Not Independent (soft)** | Government change 9 May 2026 (Péter Magyar sworn in; Al Jazeera, Euronews 2026-05-09). Note updated; institution-by-institution review in the next audit. |
+| `valasztas.hu` | Not Independent (documented political pressure) → **Not Independent (soft)** | Government change 9 May 2026 (Péter Magyar sworn in; Al Jazeera, Euronews 2026-05-09). Note updated; institution-by-institution review in the next audit. |
+| `portal.ksh.hu` | Not Independent (documented political pressure) → **Not Independent (soft)** | Government change 9 May 2026 (Péter Magyar sworn in; Al Jazeera, Euronews 2026-05-09). Note updated; institution-by-institution review in the next audit. |
+
+### 3. Intelligence / strategic communication — hard
+
+| Domain | Change | Rationale |
+|---|---|---|
+| `cia.gov` | Not Independent → **Not Independent (hard)** | Intelligence / strategic communication: influence operations are part of the mandate. |
+| `verfassungsschutz.de` | Not Independent → **Not Independent (hard)** | Intelligence / strategic communication: influence operations are part of the mandate. |
+| `stratcomcoe.org` | Not Independent → **Not Independent (hard)** | Intelligence / strategic communication: influence operations are part of the mandate. |
+| `baks.bund.de` | Not Independent → **Not Independent (hard)** | Intelligence / strategic communication: influence operations are part of the mandate. |
+| `zms.bundeswehr.de` | Not Independent → **Not Independent (hard)** | Intelligence / strategic communication: influence operations are part of the mandate. |
+
+### 4. Promotional / interest-representation bodies — not state sources
+
+| Domain | Change | Rationale |
+|---|---|---|
+| `myswitzerland.com` | institution_type `government` → **`other`** (not a state source) | Promotional / interest-representation body, not an information authority. Never counts. |
+| `houseofswitzerland.org` | institution_type `government` → **`other`** (not a state source) | Promotional / interest-representation body, not an information authority. Never counts. |
+| `wko.at` | institution_type `government` → **`other`** (not a state source) | Promotional / interest-representation body, not an information authority. Never counts. |
+| `csr-in-deutschland.de` | institution_type `government` → **`other`** (not a state source) | Promotional / interest-representation body, not an information authority. Never counts. |
+
+### 5. New field `political_pressure_documented` (§3.5 / §3.6)
+
+**Hard (true) — never counts (39):**
+
+| Domain | Country | Type | Basis |
+|---|---|---|---|
+| `uae.gov.ae` | AE | primary, no type | absolute monarchy |
+| `court.gov.cn` | CN | court | state-controlled |
+| `gov.cn` | CN | government | state-controlled |
+| `npc.gov.cn` | CN | parliament | state-controlled |
+| `pbc.gov.cn` | CN | central_bank | state-controlled |
+| `stats.gov.cn` | CN | statistics_agency | state-controlled |
+| `baks.bund.de` | DE | primary, no type | intelligence / strategic communication |
+| `verfassungsschutz.de` | DE | primary, no type | intelligence / strategic communication |
+| `zms.bundeswehr.de` | DE | government | intelligence / strategic communication |
+| `boi.org.il` | IL | central_bank | party to armed conflict |
+| `cbs.gov.il` | IL | statistics_agency | party to armed conflict |
+| `gov.il` | IL | government | party to armed conflict |
+| `knesset.gov.il` | IL | parliament | party to armed conflict |
+| `stratcomcoe.org` | INT | primary, no type | intelligence / strategic communication |
+| `trybunal.gov.pl` | PL | court | documented political pressure (note) |
+| `cbr.ru` | RU | central_bank | state-controlled; party to armed conflict |
+| `cikrf.ru` | RU | election_authority | state-controlled; party to armed conflict |
+| `duma.gov.ru` | RU | parliament | state-controlled; party to armed conflict |
+| `government.ru` | RU | government | state-controlled; party to armed conflict |
+| `kremlin.ru` | RU | government | state-controlled; party to armed conflict |
+| `ksrf.ru` | RU | court | state-controlled; party to armed conflict |
+| `rosstat.gov.ru` | RU | statistics_agency | state-controlled; party to armed conflict |
+| `gov.sa` | SA | primary, no type | absolute monarchy |
+| `aa.com.tr` | TR | government | documented political pressure |
+| `anayasa.gov.tr` | TR | court | documented political pressure |
+| `tbmm.gov.tr` | TR | primary, no type | documented political pressure |
+| `tcmb.gov.tr` | TR | central_bank | documented political pressure |
+| `tubitak.gov.tr` | TR | primary, no type | documented political pressure |
+| `tuik.gov.tr` | TR | statistics_agency | documented political pressure |
+| `turkstat.gov.tr` | TR | primary, no type | documented political pressure |
+| `ysk.gov.tr` | TR | election_authority | documented political pressure |
+| `bank.gov.ua` | UA | central_bank | party to armed conflict |
+| `ccu.gov.ua` | UA | court | party to armed conflict |
+| `cvk.gov.ua` | UA | election_authority | party to armed conflict |
+| `kmu.gov.ua` | UA | government | party to armed conflict |
+| `rada.gov.ua` | UA | parliament | party to armed conflict |
+| `stat.gov.ua` | UA | primary, no type | party to armed conflict |
+| `ukrstat.gov.ua` | UA | statistics_agency | party to armed conflict |
+| `cia.gov` | US | government | intelligence / strategic communication |
+
+**Soft (false) — at most one counts, only alongside ≥2 independent sources (173):**
+
+| Domain | Country | Type | Basis |
+|---|---|---|---|
+| `congress.gov` | ? | parliament | no documented political pressure |
+| `state.gov` | ? | primary, no type | no documented political pressure |
+| `ams.at` | AT | government | no documented political pressure |
+| `bmeia.gv.at` | AT | government | no documented political pressure |
+| `bmi.gv.at` | AT | election_authority | no documented political pressure |
+| `bmluk.gv.at` | AT | government | no documented political pressure |
+| `bmwet.gv.at` | AT | government | no documented political pressure |
+| `oenb.at` | AT | central_bank | no documented political pressure |
+| `oesterreich.gv.at` | AT | government | no documented political pressure |
+| `parlament.gv.at` | AT | parliament | no documented political pressure |
+| `rechnungshof.gv.at` | AT | audit_office | no documented political pressure |
+| `vfgh.gv.at` | AT | court | no documented political pressure |
+| `vorarlberg.at` | AT | government | no documented political pressure |
+| `belgium.be` | BE | government | no documented political pressure |
+| `const-court.be` | BE | court | no documented political pressure |
+| `dekamer.be` | BE | parliament | no documented political pressure |
+| `lachambre.be` | BE | parliament | no documented political pressure |
+| `myria.be` | BE | government | no documented political pressure |
+| `nbb.be` | BE | central_bank | no documented political pressure |
+| `admin.ch` | CH | primary, no type | no documented political pressure |
+| `bern.ch` | CH | government | no documented political pressure |
+| `bk.admin.ch` | CH | primary, no type | no documented political pressure |
+| `ch-info.swiss` | CH | government | no documented political pressure |
+| `ch.ch` | CH | government | no documented political pressure |
+| `dievolkswirtschaft.ch` | CH | government | no documented political pressure |
+| `glarus-sued.ch` | CH | government | no documented political pressure |
+| `nationalmuseum.ch` | CH | government | no documented political pressure |
+| `opendata.swiss` | CH | primary, no type | no documented political pressure |
+| `parlament.ch` | CH | parliament | no documented political pressure |
+| `regiosuisse.ch` | CH | government | no documented political pressure |
+| `seco.admin.ch` | CH | primary, no type | no documented political pressure |
+| `cnb.cz` | CZ | central_bank | no documented political pressure |
+| `nku.cz` | CZ | audit_office | no documented political pressure |
+| `psp.cz` | CZ | parliament | no documented political pressure |
+| `senat.cz` | CZ | parliament | no documented political pressure |
+| `usoud.cz` | CZ | court | no documented political pressure |
+| `auswaertiges-amt.de` | DE | government | no documented political pressure |
+| `bka.de` | DE | primary, no type | no documented political pressure |
+| `bmz.de` | DE | government | no documented political pressure |
+| `brandenburg.de` | DE | government | no documented political pressure |
+| `bund.de` | DE | government | no documented political pressure |
+| `bundesbank.de` | DE | central_bank | no documented political pressure |
+| `bundesfinanzministerium.de` | DE | government | no documented political pressure |
+| `bundeskanzler.de` | DE | government | no documented political pressure |
+| `bundesnetzagentur.de` | DE | government | no documented political pressure |
+| `bundesregierung.de` | DE | primary, no type | no documented political pressure |
+| `bundestag.de` | DE | parliament | no documented political pressure |
+| `bundesumweltministerium.de` | DE | government | no documented political pressure |
+| `bverwg.de` | DE | court | no documented political pressure |
+| `frankfurt.de` | DE | government | no documented political pressure |
+| `mb.niedersachsen.de` | DE | government | no documented political pressure |
+| `nrw.de` | DE | government | no documented political pressure |
+| `rki.de` | DE | primary, no type | no documented political pressure |
+| `sachsen-anhalt.de` | DE | government | no documented political pressure |
+| `umweltbundesamt.de` | DE | primary, no type | no documented political pressure |
+| `domstol.dk` | DK | court | no documented political pressure |
+| `ft.dk` | DK | parliament | no documented political pressure |
+| `nationalbanken.dk` | DK | central_bank | no documented political pressure |
+| `rigsrevisionen.dk` | DK | audit_office | no documented political pressure |
+| `stm.dk` | DK | government | no documented political pressure |
+| `bde.es` | ES | central_bank | no documented political pressure |
+| `congreso.es` | ES | parliament | no documented political pressure |
+| `lamoncloa.gob.es` | ES | government | no documented political pressure |
+| `senado.es` | ES | parliament | no documented political pressure |
+| `tcu.es` | ES | audit_office | no documented political pressure |
+| `consilium.europa.eu` | EU | primary, no type | no documented political pressure |
+| `ec.europa.eu` | EU | primary, no type | no documented political pressure |
+| `eeas.europa.eu` | EU | primary, no type | no documented political pressure |
+| `europa.eu` | EU | government | no documented political pressure |
+| `europarl.europa.eu` | EU | parliament | no documented political pressure |
+| `eurostat.ec.europa.eu` | EU | primary, no type | no documented political pressure |
+| `eduskunta.fi` | FI | parliament | no documented political pressure |
+| `finland.fi` | FI | government | no documented political pressure |
+| `korkeinoikeus.fi` | FI | court | no documented political pressure |
+| `suomenpankki.fi` | FI | central_bank | no documented political pressure |
+| `vaalit.fi` | FI | election_authority | no documented political pressure |
+| `valtioneuvosto.fi` | FI | government | no documented political pressure |
+| `vtv.fi` | FI | audit_office | no documented political pressure |
+| `ambafrance.org` | FR | government | no documented political pressure |
+| `assemblee-nationale.fr` | FR | parliament | no documented political pressure |
+| `gouv.fr` | FR | government | no documented political pressure |
+| `gov.uk` | GB | primary, no type | no documented political pressure |
+| `parliament.uk` | GB | parliament | no documented political pressure |
+| `bankofgreece.gr` | GR | central_bank | no documented political pressure |
+| `gov.gr` | GR | government | no documented political pressure |
+| `hellenicparliament.gr` | GR | parliament | no documented political pressure |
+| `ypes.gr` | GR | election_authority | no documented political pressure |
+| `asz.hu` | HU | audit_office | government change 2026 (HU) |
+| `kormany.hu` | HU | government | government change 2026 (HU) |
+| `ksh.hu` | HU | statistics_agency | government change 2026 (HU) |
+| `mnb.hu` | HU | central_bank | government change 2026 (HU) |
+| `parlament.hu` | HU | parliament | no documented political pressure |
+| `portal.ksh.hu` | HU | primary, no type | government change 2026 (HU) |
+| `valasztas.hu` | HU | election_authority | government change 2026 (HU) |
+| `ipcc.ch` | INT | government | no documented political pressure |
+| `norden.org` | INT | government | no documented political pressure |
+| `ohchr.org` | INT | primary, no type | no documented political pressure |
+| `press.un.org` | INT | primary, no type | no documented political pressure |
+| `un.org` | INT | government | no documented political pressure |
+| `unfccc.int` | INT | government | no documented political pressure |
+| `unicef.org` | INT | government | no documented political pressure |
+| `unric.org` | INT | government | no documented political pressure |
+| `who.int` | INT | government | no documented political pressure |
+| `worldbank.org` | INT | government | no documented political pressure |
+| `bancaditalia.it` | IT | central_bank | no documented political pressure |
+| `camera.it` | IT | parliament | no documented political pressure |
+| `corteconti.it` | IT | audit_office | no documented political pressure |
+| `governo.it` | IT | government | no documented political pressure |
+| `interno.gov.it` | IT | election_authority | no documented political pressure |
+| `parlamento.it` | IT | parliament | no documented political pressure |
+| `senato.it` | IT | parliament | no documented political pressure |
+| `boj.or.jp` | JP | central_bank | no documented political pressure |
+| `courts.go.jp` | JP | court | no documented political pressure |
+| `kantei.go.jp` | JP | government | no documented political pressure |
+| `sangiin.go.jp` | JP | parliament | no documented political pressure |
+| `shugiin.go.jp` | JP | parliament | no documented political pressure |
+| `soumu.go.jp` | JP | election_authority | no documented political pressure |
+| `assembly.go.kr` | KR | parliament | no documented political pressure |
+| `bok.or.kr` | KR | central_bank | no documented political pressure |
+| `korea.kr` | KR | government | no documented political pressure |
+| `nec.go.kr` | KR | election_authority | no documented political pressure |
+| `statistiques.public.lu` | LU | primary, no type | no documented political pressure |
+| `adviesraadmigratie.nl` | NL | government | no documented political pressure |
+| `dnb.nl` | NL | central_bank | no documented political pressure |
+| `eerstekamer.nl` | NL | parliament | no documented political pressure |
+| `government.nl` | NL | government | no documented political pressure |
+| `hogeraad.nl` | NL | court | no documented political pressure |
+| `kiesraad.nl` | NL | election_authority | no documented political pressure |
+| `rekenkamer.nl` | NL | audit_office | no documented political pressure |
+| `rijksoverheid.nl` | NL | government | no documented political pressure |
+| `tweedekamer.nl` | NL | parliament | no documented political pressure |
+| `govt.nz` | NZ | government | no documented political pressure |
+| `gov.pl` | PL | government | no documented political pressure |
+| `nbp.pl` | PL | central_bank | no documented political pressure |
+| `nik.gov.pl` | PL | audit_office | no documented political pressure |
+| `pkw.gov.pl` | PL | election_authority | no documented political pressure |
+| `sejm.gov.pl` | PL | parliament | no documented political pressure |
+| `senat.gov.pl` | PL | parliament | no documented political pressure |
+| `bportugal.pt` | PT | central_bank | no documented political pressure |
+| `cne.pt` | PT | election_authority | no documented political pressure |
+| `parlamento.pt` | PT | parliament | no documented political pressure |
+| `portugal.gov.pt` | PT | government | no documented political pressure |
+| `tcontas.pt` | PT | audit_office | no documented political pressure |
+| `tribunalconstitucional.pt` | PT | court | no documented political pressure |
+| `bnr.ro` | RO | central_bank | no documented political pressure |
+| `ccr.ro` | RO | court | no documented political pressure |
+| `cdep.ro` | RO | parliament | no documented political pressure |
+| `gov.ro` | RO | government | no documented political pressure |
+| `roaep.ro` | RO | election_authority | no documented political pressure |
+| `senat.ro` | RO | parliament | no documented political pressure |
+| `domstol.se` | SE | court | no documented political pressure |
+| `regeringen.se` | SE | government | no documented political pressure |
+| `riksbank.se` | SE | central_bank | no documented political pressure |
+| `riksdagen.se` | SE | parliament | no documented political pressure |
+| `riksrevisionen.se` | SE | audit_office | no documented political pressure |
+| `val.se` | SE | election_authority | no documented political pressure |
+| `climate.gov` | US | government | no documented political pressure |
+| `delaware.gov` | US | government | no documented political pressure |
+| `dhs.gov` | US | government | no documented political pressure |
+| `epa.gov` | US | government | no documented political pressure |
+| `fbi.gov` | US | government | no documented political pressure |
+| `house.gov` | US | parliament | no documented political pressure |
+| `justice.gov` | US | government | no documented political pressure |
+| `loc.gov` | US | government | no documented political pressure |
+| `nasa.gov` | US | government | no documented political pressure |
+| `newyorkfed.org` | US | central_bank | no documented political pressure |
+| `nih.gov` | US | government | no documented political pressure |
+| `nps.gov` | US | government | no documented political pressure |
+| `ojp.gov` | US | government | no documented political pressure |
+| `senate.gov` | US | parliament | no documented political pressure |
+| `tsa.gov` | US | government | no documented political pressure |
+| `whitehouse.gov` | US | government | no documented political pressure |
+| `vaticanstate.va` | VA | government | no documented political pressure |
+
+---
+
 ## 2026-11-30 — Institution slots: new optional field `same_institution_as` (19 entries)
 
 Basis: Marc's decision of 2026-11-30 ("option C — the registry defines institutions"), following the

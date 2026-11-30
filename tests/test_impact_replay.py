@@ -24,7 +24,7 @@ def _write_export(path):
         {"id": "eu", "claim": "eu three", "rating": "speculative", "claude_rating": "verified",
          "mistral_rating": "speculative",
          "sources": [_s("https://www.ecb.europa.eu/a", "PRIMARY"), _s("https://curia.europa.eu/b", "PRIMARY"),
-                     _s("https://www.europarl.europa.eu/c", "PRIMARY")]},
+                     _s("https://www.ombudsman.europa.eu/c", "PRIMARY")]},
         {"id": "old", "claim": "pre-migration", "rating": "verified", "claude_rating": None,
          "mistral_rating": None, "sources": [_s("https://www.reuters.com/a", "SECONDARY", sup=None)]},
     ]

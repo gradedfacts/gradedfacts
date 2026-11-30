@@ -15,6 +15,7 @@
     "schema": {
       "tier": "primary | secondary | tertiary",
       "is_independent": "true when no documented editorial control by political actors with a direct stake in outcomes",
+      "political_pressure_documented": "REQUIRED on every not-independent STATE institution (institution_type government | parliament | election_authority | central_bank | court | audit_office | statistics_agency, or primary without type). false = 'soft' state source: at most ONE may count toward a rating threshold, and only alongside ≥2 independent sources. true = 'hard': never counts (documented political pressure, state control, party to an ongoing armed conflict, absolute monarchy, intelligence / strategic communication). Absent on non-state not-independent entries: never counts. Must be reviewed on every change of government in the country (REGISTRY_GOVERNANCE §3.6).",
       "affiliation_note": "required when is_independent is false; explains the documented dependency",
       "country": "ISO 3166-1 alpha-2, EU for EU institutions, INT for international bodies",
       "region": "geographic region",
@@ -365,10 +366,13 @@
       "name": "Congress.gov — US Congressional Records",
       "domain": "congress.gov",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "category": "government",
-      "independence_note": "Congress.gov is the official website of the United States Congress, operated by the Library of Congress. It is the authoritative public repository for US federal legislation, congressional records, bill tracking, committee reports, and the Congressional Record. Content represents the official legislative record of the US Congress — the legislative branch, which is constitutionally independent of the executive. No editorial control by the executive branch; records are the verbatim official proceedings of the Senate and House of Representatives. Primary source for US federal laws, legislative history, and congressional testimony."
+      "independence_note": "Congress.gov is the official website of the United States Congress, operated by the Library of Congress. It is the authoritative public repository for US federal legislation, congressional records, bill tracking, committee reports, and the Congressional Record. Content represents the official legislative record of the US Congress — the legislative branch, which is constitutionally independent of the executive. No editorial control by the executive branch; records are the verbatim official proceedings of the Senate and House of Representatives. Primary source for US federal laws, legislative history, and congressional testimony.",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "Federal Reserve",
@@ -402,6 +406,7 @@
       "domain": "state.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "category": "government",
       "affiliation_note": "US Department of State is a cabinet-level executive agency under the direct authority of the President of the United States. The Secretary of State is a presidential appointee serving at the President's pleasure. Foreign policy positions, official statements, and treaty interpretations reflect the current administration's political direction. Factual records (treaties, diplomatic communications, official government positions) are primary sources, but their framing and selection reflect executive branch interests.",
@@ -430,6 +435,7 @@
       "same_institution_as": "ec.europa.eu",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "Eurostat is a Directorate-General of the European Commission and thus structurally part of the EU executive. While it follows the European Statistics Code of Practice and professional statistical standards, it operates under the authority of the European Commission and its statistical outputs can, in principle, be influenced by EU institutional priorities. Comparable to a national statistical office embedded within a government ministry rather than an arm's-length agency. Reliable as an authoritative record of official EU-wide statistics; not fully independent of EU policy direction.",
       "country": "EU",
@@ -448,16 +454,20 @@
       "name": "European Parliament",
       "domain": "europarl.europa.eu",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "country": "EU",
       "region": "Europe",
-      "parent_override": true
+      "parent_override": true,
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "European Commission",
       "domain": "ec.europa.eu",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "affiliation_note": "The European Commission is the EU's political executive body. Commissioners are nominated by member state governments and subject to a political program (agenda) voted by the European Parliament. Press releases, policy proposals, and communications represent the current Commission's political priorities and are not independent analysis. Reliable as the primary source for the authentic text of EU regulations, directives, and decisions; not reliable for independent assessment of those measures.",
       "country": "EU",
       "region": "Europe"
@@ -502,6 +512,7 @@
       "domain": "eeas.europa.eu",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "affiliation_note": "The EEAS is the EU's diplomatic service. It operates under the direct political authority of the High Representative of the Union for Foreign Affairs and Security Policy, who simultaneously serves as a Vice-President of the European Commission. EEAS publications represent official EU foreign policy positions, not independent analysis of international events.",
       "country": "EU",
       "region": "Europe"
@@ -511,6 +522,7 @@
       "domain": "consilium.europa.eu",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "The Council of the European Union (Council of the EU) is one of the two main legislative bodies of the EU, representing the governments of EU member states. It is a directly political institution: its content represents the negotiated positions of member-state governments and the EU executive machinery. Not independent of EU policy direction — its conclusions, regulations, and directives are the product of member-state government negotiations. Reliable as an authoritative primary source for official EU Council decisions, adopted legislation, Council conclusions, and treaty amendments; not independent of the executive and legislative interests of EU member-state governments.",
       "country": "EU",
@@ -678,8 +690,9 @@
       "same_institution_as": "ksh.hu",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
-      "affiliation_note": "The Hungarian Central Statistical Office (KSH) has faced documented concerns about restricted institutional independence under the Orbán government. While KSH continues to produce official statistics that largely conform to Eurostat methodological standards, political influence on institutional appointments and methodological choices has been documented by independent researchers and EU bodies. Its data should be cross-referenced with Eurostat harmonised figures where available, particularly on politically sensitive indicators such as migration, poverty, and fiscal data.",
+      "affiliation_note": "The Hungarian Central Statistical Office (KSH) has faced documented concerns about restricted institutional independence under the Orbán government. While KSH continues to produce official statistics that largely conform to Eurostat methodological standards, political influence on institutional appointments and methodological choices has been documented by independent researchers and EU bodies. Its data should be cross-referenced with Eurostat harmonised figures where available, particularly on politically sensitive indicators such as migration, poverty, and fiscal data. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review.",
       "country": "HU",
       "region": "Europe"
     },
@@ -688,6 +701,7 @@
       "domain": "statistiques.public.lu",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "STATEC (Service central de la statistique et des études économiques) is a department within the Luxembourg Ministry of the Economy, not a structurally independent statistical authority. Unlike arm's-length national statistical institutes, STATEC sits inside a government ministry, which limits its formal independence from government policy direction. Its statistical outputs are professionally produced and aligned with Eurostat standards, but the ministry-embedded structure means it lacks the institutional autonomy of an independent statistical office.",
       "country": "LU",
@@ -780,10 +794,13 @@
       "name": "Parlamento Italiano",
       "domain": "parlamento.it",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "IT",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "CNR — Consiglio Nazionale delle Ricerche",
@@ -819,10 +836,13 @@
       "name": "Congreso de los Diputados — Spanish Congress of Deputies",
       "domain": "congreso.es",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "ES",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "CSIC — Consejo Superior de Investigaciones Científicas",
@@ -858,10 +878,13 @@
       "name": "Assembleia da República — Portuguese Parliament",
       "domain": "parlamento.pt",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "PT",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "FCT — Fundação para a Ciência e a Tecnologia",
@@ -897,10 +920,13 @@
       "name": "Tweede Kamer — Dutch House of Representatives",
       "domain": "tweedekamer.nl",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "NL",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "KNAW — Koninklijke Nederlandse Akademie van Wetenschappen",
@@ -946,11 +972,14 @@
       "name": "Sejm Rzeczypospolitej Polskiej — Polish Sejm",
       "domain": "sejm.gov.pl",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "PL",
       "region": "Europe",
-      "parent_override": true
+      "parent_override": true,
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "PAN — Polska Akademia Nauk",
@@ -986,10 +1015,13 @@
       "name": "Riksdagen — Swedish Parliament",
       "domain": "riksdagen.se",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "SE",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "KVA — Kungliga Vetenskapsakademien (Royal Swedish Academy of Sciences)",
@@ -1025,10 +1057,13 @@
       "name": "Folketing — Danish Parliament",
       "domain": "ft.dk",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "DK",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "DR — Danmarks Radio",
@@ -1064,10 +1099,13 @@
       "name": "Eduskunta — Finnish Parliament",
       "domain": "eduskunta.fi",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "FI",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "Yle — Yleisradio (Finnish Broadcasting Company)",
@@ -1103,10 +1141,13 @@
       "name": "PSP — Poslanecká sněmovna (Czech Chamber of Deputies)",
       "domain": "psp.cz",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "CZ",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "ČT24 — Czech Television News",
@@ -1142,10 +1183,13 @@
       "name": "Camera Deputaților — Romanian Chamber of Deputies",
       "domain": "cdep.ro",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "RO",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "TVR — Televiziunea Română (Romanian Public Television)",
@@ -1182,10 +1226,13 @@
       "name": "Hellenic Parliament (Βουλή των Ελλήνων)",
       "domain": "hellenicparliament.gr",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "GR",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "ERT — Ellinikí Radiofonía Tileórasi (Greek Public Broadcaster)",
@@ -1221,11 +1268,14 @@
       "name": "Országgyűlés — Hungarian National Assembly",
       "domain": "parlament.hu",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "HU",
       "region": "Europe",
-      "independence_note": "The Hungarian National Assembly (Országgyűlés) is Hungary's unicameral parliament. Following the 2026 elections in which the Magyar Péter-led opposition won a parliamentary majority, Hungary has re-entered a period of democratic governance with a parliament no longer under Fidesz supermajority control. Parliamentary records are primary official sources for legislative acts, debates, and official decisions."
+      "independence_note": "The Hungarian National Assembly (Országgyűlés) is Hungary's unicameral parliament. Following the 2026 elections in which the Magyar Péter-led opposition won a parliamentary majority, Hungary has re-entered a period of democratic governance with a parliament no longer under Fidesz supermajority control. Parliamentary records are primary official sources for legislative acts, debates, and official decisions.",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "HVG — Heti Világgazdaság",
@@ -1272,11 +1322,14 @@
       "name": "Swiss Parliament (Parlament.ch)",
       "domain": "parlament.ch",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "CH",
       "region": "Europe",
-      "independence_note": "parlament.ch is the official website of the Swiss Federal Assembly (Bundesversammlung / Assemblée fédérale / Assemblea federale), comprising the National Council (Nationalrat) and the Council of States (Ständerat). It publishes the official legislative record: parliamentary debates, committee reports, official votes, parliamentary initiatives, and the text of federal laws and resolutions. Content represents the proceedings of the legislative branch, which is constitutionally independent of the executive Federal Council. Primary source for Swiss federal legislation, parliamentary debates, and official legislative history."
+      "independence_note": "parlament.ch is the official website of the Swiss Federal Assembly (Bundesversammlung / Assemblée fédérale / Assemblea federale), comprising the National Council (Nationalrat) and the Council of States (Ständerat). It publishes the official legislative record: parliamentary debates, committee reports, official votes, parliamentary initiatives, and the text of federal laws and resolutions. Content represents the proceedings of the legislative branch, which is constitutionally independent of the executive Federal Council. Primary source for Swiss federal legislation, parliamentary debates, and official legislative history.",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "Swiss Federal Supreme Court — bundesgericht.ch",
@@ -1294,6 +1347,7 @@
       "domain": "bk.admin.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "affiliation_note": "The Federal Chancellery is the general staff of the Federal Council (Switzerland's seven-member executive). It coordinates official government communications and publishes federal legislation via the Federal Gazette (Bundesblatt). Content reflects current Federal Council positions and policy communications. Reliable as an authoritative record of official federal decisions and legislation; not independent of the executive.",
       "country": "CH",
       "region": "Europe"
@@ -1311,6 +1365,7 @@
       "domain": "admin.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "affiliation_note": "admin.ch is the official web portal of the Swiss federal administration and serves as an umbrella domain for all federal departments and agencies. Content is produced directly by Federal Council departments and reflects current government policy. Individual agencies hosted under admin.ch — such as the Federal Statistical Office (bfs.admin.ch) and the Federal Chancellery (bk.admin.ch) — may have differing independence assessments; those are registered separately. The admin.ch root domain itself is not independent of the executive.",
       "counts_for_threshold": true,
       "country": "CH",
@@ -1383,6 +1438,7 @@
       "domain": "opendata.swiss",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "opendata.swiss is the official central open government data portal of the Swiss Confederation, operated by the Federal Archives (Bundesarchiv) on behalf of all Swiss federal agencies, cantons, and communes. Content is produced directly by federal and cantonal government bodies and reflects official government datasets. Reliable as an authoritative primary source for official Swiss government data; not independent of the executive, as all datasets originate from government institutions with a stake in the information they publish.",
       "country": "CH",
@@ -1419,9 +1475,12 @@
       "name": "UK Parliament",
       "domain": "parliament.uk",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "country": "GB",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "UK Supreme Court",
@@ -1436,6 +1495,7 @@
       "domain": "gov.uk",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "affiliation_note": "Gov.uk is the official UK government website, publishing policy documents, guidance, and official statistics across all departments. Content represents current government policy and communications and is not independent of the executive. Useful as an authoritative primary source for official government decisions, legislation, and announcements; not a source of independent analysis.",
       "country": "GB",
       "region": "Europe"
@@ -1474,9 +1534,12 @@
       "name": "Deutscher Bundestag",
       "domain": "bundestag.de",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "country": "DE",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "Bundesverfassungsgericht (Federal Constitutional Court)",
@@ -1526,6 +1589,7 @@
       "domain": "rki.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "Federal agency under the German Federal Ministry of Health (BMG). Employs career scientists and follows established epidemiological methodology. Internal communications released via transparency lawsuit (2024) documented instances of external political pressure on public pandemic communications during 2020–2022. Reliable as a primary source for epidemiological surveillance data, disease statistics, and laboratory reference data; independence of public communications from the executive is not fully established.",
       "country": "DE",
@@ -1546,6 +1610,7 @@
       "domain": "bundesregierung.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "bundesregierung.de is the official website of the German Federal Government (Bundesregierung), operated by the Federal Press Office (Bundespresseamt). Content is produced directly by the Federal Government and its departments and reflects current government policy, press releases, and official statements. Reliable as an authoritative primary source for official German federal government positions, policy announcements, and decisions; not independent of the executive, as content is editorial communications of the governing coalition.",
       "country": "DE",
@@ -1586,6 +1651,7 @@
       "domain": "bka.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "The Bundeskriminalamt is the German federal criminal investigation agency, operating under the authority of the Federal Ministry of the Interior (BMI). As a federal law enforcement body under direct ministerial supervision, it is not institutionally independent of the executive branch. Its annual crime statistics (Polizeiliche Kriminalstatistik, PKS) and situation reports are primary official records produced by career officials following established statistical methodology, but classification decisions, data collection scope, and public communication reflect the policy priorities of the federal interior ministry. Reliable as an authoritative primary source for official German federal crime data and police statistics; not independent of executive direction.",
       "country": "DE",
@@ -1657,6 +1723,7 @@
       "domain": "umweltbundesamt.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "The Umweltbundesamt is the German federal agency for environmental protection, operating under the authority of the Federal Ministry for the Environment (BMUV). It employs career scientists and follows established environmental monitoring and assessment methodology, and its emissions, air quality, and climate data are authoritative official records. However, as a federal agency under direct ministerial supervision, its public communications and policy recommendations reflect the priorities of the supervising ministry. Reliable as a primary source for official German environmental statistics, emissions inventories, and monitoring data; not fully independent of the executive.",
       "country": "DE",
@@ -1707,8 +1774,9 @@
       "domain": "verfassungsschutz.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
-      "affiliation_note": "The Bundesamt für Verfassungsschutz (BfV) is Germany's domestic intelligence agency, operating under the authority of the Federal Ministry of the Interior and Community (BMI). It is a federal government agency with no institutional independence from the executive; its threat assessments, surveillance classifications, and annual Verfassungsschutzbericht (report on the protection of the constitution) reflect the priorities and judgments of the supervising ministry and the federal government. BfV assessments of extremist organisations, surveillance targets, and security threats carry significant legal and political weight in Germany and are authoritative primary records of the government's official positions — but they are not independent evaluations and may reflect political considerations in classification decisions.",
+      "affiliation_note": "The Bundesamt für Verfassungsschutz (BfV) is Germany's domestic intelligence agency, operating under the authority of the Federal Ministry of the Interior and Community (BMI). It is a federal government agency with no institutional independence from the executive; its threat assessments, surveillance classifications, and annual Verfassungsschutzbericht (report on the protection of the constitution) reflect the priorities and judgments of the supervising ministry and the federal government. BfV assessments of extremist organisations, surveillance targets, and security threats carry significant legal and political weight in Germany and are authoritative primary records of the government's official positions — but they are not independent evaluations and may reflect political considerations in classification decisions. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "country": "DE",
       "region": "Europe"
     },
@@ -1735,9 +1803,12 @@
       "name": "Assemblée nationale",
       "domain": "assemblee-nationale.fr",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "country": "FR",
-      "region": "Europe"
+      "region": "Europe",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "Conseil constitutionnel",
@@ -1988,6 +2059,7 @@
       "domain": "ohchr.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "The Office of the High Commissioner for Human Rights is part of the UN Secretariat and thus structurally subordinate to the UN Secretary-General. While it operates with significant professional independence in practice, it is not fully independent of UN political processes. The High Commissioner is appointed by the Secretary-General with confirmation by the General Assembly, creating exposure to member-state political pressure. OHCHR investigations and reports follow professional standards and have demonstrated a willingness to criticise powerful member states, but its structural embeddedness in the UN political system means it cannot be classified as fully independent. Its reports are authoritative primary sources for UN human rights findings but should be read with awareness of the political constraints under which the office operates.",
       "country": "INT",
@@ -2311,17 +2383,21 @@
       "name": "Verkhovna Rada — Ukrainian Parliament",
       "domain": "rada.gov.ua",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "country": "UA",
       "region": "Europe",
-      "independence_note": "The Verkhovna Rada is Ukraine's unicameral parliament, established under the 1996 Ukrainian Constitution. Its official records — legislative acts, resolutions, committee proceedings, and session minutes — are primary authoritative sources for Ukrainian law and parliamentary decisions. Ukraine has been under martial law since February 2022 following the Russian invasion, with certain parliamentary procedures modified under wartime conditions; this context should be noted when assessing the legislative record. Parliamentary records themselves are not subject to executive editorial control."
+      "independence_note": "The Verkhovna Rada is Ukraine's unicameral parliament, established under the 1996 Ukrainian Constitution. Its official records — legislative acts, resolutions, committee proceedings, and session minutes — are primary authoritative sources for Ukrainian law and parliamentary decisions. Ukraine has been under martial law since February 2022 following the Russian invasion, with certain parliamentary procedures modified under wartime conditions; this context should be noted when assessing the legislative record. Parliamentary records themselves are not subject to executive editorial control.",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature) of Ukraine. Party to an ongoing armed conflict; statements on conflict events require independent corroboration. Hard state source: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6)."
     },
     {
       "name": "State Statistics Service of Ukraine (Derzhstat)",
       "domain": "stat.gov.ua",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "affiliation_note": "The State Statistics Service of Ukraine is Ukraine's national statistical agency, operating under the Cabinet of Ministers. Under normal conditions it follows international statistical standards and its data are broadly reliable for official Ukrainian statistics. Since February 2022, Ukraine has been under martial law and wartime conditions, with full statistical data collection disrupted in occupied territories and conflict zones. Wartime government control over information — including statistical publication — means that population, casualty, displacement, and economic data since 2022 require cross-referencing with international sources (UNHCR, OCHA, World Bank, IMF). The Ukrainian government has a direct strategic interest in how certain wartime data (casualties, territorial control, economic damage) are presented. Reliable as an official source for pre-war statistics and for sectors where wartime distortion is less likely.",
       "country": "UA",
@@ -2363,6 +2439,7 @@
       "same_institution_as": "tuik.gov.tr",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "affiliation_note": "TÜİK (Turkish Statistical Institute) is Turkey's national statistical agency, operating under the Presidency of the Republic of Turkey. Under the Erdoğan government, TÜİK's institutional independence has been severely compromised: methodology changes to the consumer price index (CPI) in 2016 resulted in official inflation figures dramatically diverging from independent estimates (e.g. from the ENAG research group), generating widespread academic and market criticism. The appointment of politically affiliated individuals to key positions and documented instances of methodology revision producing politically convenient outputs mean TÜİK data — particularly on inflation, unemployment, and economic growth — cannot be treated as independent primary statistics. Cross-referencing with IMF Article IV assessments, independent Turkish economists, and international market data is recommended.",
       "country": "TR",
@@ -2373,6 +2450,7 @@
       "domain": "tbmm.gov.tr",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "affiliation_note": "The Grand National Assembly of Turkey is Turkey's unicameral parliament. Under the 2017 constitutional amendments that took effect in 2018, Turkey shifted to a presidential system that substantially weakened parliamentary independence — executive decrees now have legislative force, the President can dissolve parliament, and the ruling AKP/MHP coalition has used parliamentary mechanisms to persecute opposition figures (stripping HDP deputies of immunity, prosecuting elected mayors). The parliament under the Erdoğan presidential system is not institutionally independent of the executive in the sense relevant for GradedFacts assessment. Its official legislative records are primary authoritative sources for Turkish law as formally adopted, but the political context of that legislation is part of its evaluation.",
       "country": "TR",
@@ -2403,6 +2481,7 @@
       "domain": "tubitak.gov.tr",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "affiliation_note": "TÜBİTAK is Turkey's national research funding and science agency, operating under the Presidency of Turkey. Under the Erdoğan government, TÜBİTAK's independence was severely compromised following the 2016 coup attempt: hundreds of scientists were dismissed under emergency decrees, politically affiliated appointments replaced independent academic leadership, and research priority decisions have been documented as reflecting government ideological preferences. Academic freedom organisations have documented the erosion of TÜBİTAK's operational independence. Its grant data and official science statistics are primary official records, but its scientific advisory outputs and research direction cannot be treated as independent of government.",
       "country": "TR",
@@ -2413,6 +2492,7 @@
       "domain": "uae.gov.ae",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "affiliation_note": "uae.gov.ae is the official portal of the Government of the United Arab Emirates, operated by the UAE federal government under the authority of the Cabinet and the Federal National Council. The UAE is an absolute monarchy (federal constitutional monarchy) in which political authority is concentrated in the ruling families of the seven emirates, with no democratic accountability and no separation of editorial control between the government and its public communications. Official statistics, policy announcements, and government data published on this portal are primary official records of the UAE government but are not independent of the political direction of the ruling authorities. No opposition political activity or independent media criticism of the ruling families is permitted in the UAE.",
       "country": "AE",
@@ -2423,6 +2503,7 @@
       "domain": "gov.sa",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "affiliation_note": "gov.sa is the official portal of the Government of the Kingdom of Saudi Arabia, operated under the authority of the Saudi state. Saudi Arabia is an absolute monarchy with no elected parliament, no independent press, and no formal separation between government authority and the state's editorial control over official communications. Official statistics and policy data published on this portal are primary official records of the Saudi government but are not independent of political direction from the ruling Royal Family and government ministries. Data on politically sensitive topics — including oil production figures, human rights, demographic data, and official financial flows — should be cross-referenced with international sources (OPEC, IMF, UN bodies) where available.",
       "country": "SA",
@@ -2472,10 +2553,13 @@
       "name": "House of Representatives Japan (衆議院)",
       "domain": "shugiin.go.jp",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "JP",
-      "region": "Asia"
+      "region": "Asia",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "NHK — Japan Broadcasting Corporation (日本放送協会)",
@@ -2511,10 +2595,13 @@
       "name": "National Assembly of the Republic of Korea (대한민국 국회)",
       "domain": "assembly.go.kr",
       "tier": "primary",
-      "is_independent": true,
+      "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "country": "KR",
-      "region": "Asia"
+      "region": "Asia",
+      "institution_type": "parliament",
+      "affiliation_note": "Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources."
     },
     {
       "name": "KBS — Korean Broadcasting System (한국방송공사)",
@@ -2602,6 +2689,7 @@
       "same_institution_as": "un.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "UN Press is the official communications service of the United Nations Secretariat, operated by the Department of Global Communications. It publishes official UN press releases, summaries of Security Council and General Assembly meetings, resolutions as adopted, and statements by the Secretary-General and senior UN officials. As part of the UN Secretariat, it is structurally subordinate to the Secretary-General and is not editorially independent of the UN's political leadership. It is nonetheless the authoritative primary source for official UN resolutions, meeting records, and institutional statements — content that should be read as representing the formal position of the UN system rather than as independent analysis.",
       "country": "INT",
@@ -2612,6 +2700,7 @@
       "domain": "seco.admin.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "counts_for_threshold": true,
       "affiliation_note": "SECO (Staatssekretariat für Wirtschaft) is Switzerland's State Secretariat for Economic Affairs, a federal government agency within the Federal Department of Economic Affairs, Education and Research (EAER/WBF). It is responsible for Swiss economic policy, labour market regulation, export promotion, trade policy, and bilateral economic agreements. As a federal government agency, SECO is not independent of the Federal Council's political direction; its statistics, reports, and official communications represent official Swiss government positions on economic matters. Its data on Swiss export controls, sanctions implementation, and economic indicators are authoritative primary sources for Swiss federal economic policy.",
       "country": "CH",
@@ -2732,10 +2821,11 @@
       "domain": "baks.bund.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "country": "DE",
       "region": "Europe",
-      "affiliation_note": "BAKS (Bundesakademie für Sicherheitspolitik) is a federal government training academy under the German Federal Ministry of Defence. Its publications and analyses reflect official German government security policy positions and are not editorially independent.",
+      "affiliation_note": "BAKS (Bundesakademie für Sicherheitspolitik) is a federal government training academy under the German Federal Ministry of Defence. Its publications and analyses reflect official German government security policy positions and are not editorially independent. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "independence_note": "The Bundesakademie für Sicherheitspolitik is an interdepartmental federal institution under the German Federal Ministry of Defence, established in 1992. Its research and publications represent official German government security policy perspectives. As a government institution it is not editorially independent."
     },
     {
@@ -2834,6 +2924,7 @@
       "domain": "europa.eu",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official institution of the European Union.",
       "country": "EU",
@@ -2844,6 +2935,7 @@
       "domain": "loc.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2854,6 +2946,7 @@
       "domain": "justice.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2864,6 +2957,7 @@
       "domain": "whitehouse.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2874,6 +2968,7 @@
       "domain": "house.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2884,6 +2979,7 @@
       "domain": "senate.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2894,6 +2990,7 @@
       "domain": "dhs.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2904,6 +3001,7 @@
       "domain": "fbi.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2914,6 +3012,7 @@
       "domain": "ojp.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2924,6 +3023,7 @@
       "domain": "climate.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2934,6 +3034,7 @@
       "domain": "nih.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2944,6 +3045,7 @@
       "domain": "nasa.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2954,6 +3056,7 @@
       "domain": "delaware.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -2964,6 +3067,7 @@
       "domain": "bund.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -2974,6 +3078,7 @@
       "domain": "bundesnetzagentur.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -2984,6 +3089,7 @@
       "domain": "bundesfinanzministerium.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -2994,6 +3100,7 @@
       "domain": "bundesbank.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -3004,6 +3111,7 @@
       "domain": "bverwg.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -3014,6 +3122,7 @@
       "domain": "nrw.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -3024,6 +3133,7 @@
       "domain": "brandenburg.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -3034,6 +3144,7 @@
       "domain": "sachsen-anhalt.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -3044,6 +3155,7 @@
       "domain": "frankfurt.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany.",
       "country": "DE",
@@ -3054,6 +3166,7 @@
       "domain": "bern.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Switzerland.",
       "country": "CH",
@@ -3064,6 +3177,7 @@
       "domain": "ch.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Switzerland.",
       "country": "CH",
@@ -3074,6 +3188,7 @@
       "domain": "ch-info.swiss",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Switzerland.",
       "country": "CH",
@@ -3084,8 +3199,8 @@
       "domain": "houseofswitzerland.org",
       "tier": "primary",
       "is_independent": false,
-      "institution_type": "government",
-      "affiliation_note": "Official government institution of Switzerland.",
+      "institution_type": "other",
+      "affiliation_note": "Official government institution of Switzerland. Promotional or interest-representation body, not an information authority: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "country": "CH",
       "region": "Europe"
     },
@@ -3094,6 +3209,7 @@
       "domain": "gouv.fr",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of France. Not editorially independent.",
       "country": "FR",
@@ -3104,6 +3220,7 @@
       "domain": "government.nl",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the Netherlands.",
       "country": "NL",
@@ -3114,6 +3231,7 @@
       "domain": "govt.nz",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of New Zealand.",
       "country": "NZ",
@@ -3124,6 +3242,7 @@
       "domain": "finland.fi",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Finland.",
       "country": "FI",
@@ -3134,6 +3253,7 @@
       "domain": "norden.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official institution of the Nordic Council of Ministers.",
       "country": "INT",
@@ -3144,8 +3264,8 @@
       "domain": "wko.at",
       "tier": "primary",
       "is_independent": false,
-      "institution_type": "government",
-      "affiliation_note": "Austrian chamber of commerce — statutory interest representation, not a government authority.",
+      "institution_type": "other",
+      "affiliation_note": "Austrian chamber of commerce — statutory interest representation, not a government authority. Promotional or interest-representation body, not an information authority: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "country": "AT",
       "region": "Europe"
     },
@@ -3154,6 +3274,7 @@
       "domain": "newyorkfed.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -3164,6 +3285,7 @@
       "domain": "vaticanstate.va",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the Holy See (Vatican City State).",
       "country": "VA",
@@ -3174,6 +3296,7 @@
       "domain": "kremlin.ru",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "government",
       "affiliation_note": "Official Russian presidential administration. State-controlled; party to an ongoing armed conflict; primary source only for official Russian statements, not for contested facts.",
       "country": "RU",
@@ -3184,6 +3307,7 @@
       "domain": "un.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official United Nations institution; member states exercise political direction over mandates and outputs.",
       "country": "INT",
@@ -3194,6 +3318,7 @@
       "domain": "unicef.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "UN agency; member states exercise political direction over mandates and funding.",
       "country": "INT",
@@ -3204,6 +3329,7 @@
       "domain": "who.int",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "UN specialized agency; member states exercise political direction over mandates and health policy.",
       "country": "INT",
@@ -3214,6 +3340,7 @@
       "domain": "worldbank.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "International financial institution; major shareholder governments exercise political influence over policy and lending decisions.",
       "country": "INT",
@@ -3224,6 +3351,7 @@
       "domain": "ipcc.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Intergovernmental body of the United Nations (WMO/UNEP); member states exercise political direction over the IPCC's mandate, work programme, and the line-by-line government approval of Summary for Policymakers texts. Structurally identical to un.org and who.int, both classified primary / not independent. The underlying assessment chapters are authored by scientists under scholarly standards and remain authoritative primary sources for the state of climate research; the approved policymaker summaries are negotiated documents. Reclassified 2026-08-06 from neutral to not independent to remove an unexplained exception to the standing UN rule (see REGISTRY_CHANGELOG.md).",
       "country": "INT",
@@ -4635,6 +4763,7 @@
       "domain": "dievolkswirtschaft.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Swiss State Secretariat for Economic Affairs (SECO) publication; government-published economic journal.",
       "country": "CH",
@@ -5323,6 +5452,7 @@
       "domain": "myria.be",
       "tier": "secondary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Belgian federal migration institution; government body, not editorially independent.",
       "country": "BE",
@@ -5333,6 +5463,7 @@
       "domain": "adviesraadmigratie.nl",
       "tier": "secondary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Dutch Advisory Council on Migration; government-appointed advisory body, not editorially independent.",
       "country": "NL",
@@ -5397,6 +5528,7 @@
       "domain": "regiosuisse.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Swiss regional development programme (SECO / Federal Department of Economic Affairs); government institution.",
       "country": "CH",
@@ -5407,6 +5539,7 @@
       "domain": "nationalmuseum.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Swiss National Museum; federal cultural institution, not editorially independent.",
       "country": "CH",
@@ -5455,6 +5588,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "counts_for_threshold": true
@@ -5466,6 +5600,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "counts_for_threshold": true
@@ -5477,6 +5612,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "counts_for_threshold": true
@@ -5488,6 +5624,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "counts_for_threshold": true
@@ -5499,6 +5636,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "counts_for_threshold": true
@@ -5510,6 +5648,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "counts_for_threshold": true
@@ -5521,6 +5660,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Italy. Not editorially independent.",
       "counts_for_threshold": true
@@ -5532,6 +5672,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Italy. Not editorially independent.",
       "counts_for_threshold": true
@@ -5543,6 +5684,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Italy. Not editorially independent.",
       "counts_for_threshold": true
@@ -5554,6 +5696,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Italy. Not editorially independent.",
       "counts_for_threshold": true
@@ -5565,6 +5708,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Italy. Not editorially independent.",
       "counts_for_threshold": true
@@ -5576,6 +5720,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Italy. Not editorially independent.",
       "counts_for_threshold": true
@@ -5587,6 +5732,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Spain. Not editorially independent.",
       "counts_for_threshold": true
@@ -5598,6 +5744,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Spain. Not editorially independent.",
       "counts_for_threshold": true
@@ -5609,6 +5756,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Spain. Not editorially independent.",
       "counts_for_threshold": true
@@ -5620,6 +5768,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Spain. Not editorially independent.",
       "counts_for_threshold": true
@@ -5631,6 +5780,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Portugal. Not editorially independent.",
       "counts_for_threshold": true
@@ -5642,6 +5792,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Portugal. Not editorially independent.",
       "counts_for_threshold": true
@@ -5653,6 +5804,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Portugal. Not editorially independent.",
       "counts_for_threshold": true
@@ -5664,6 +5816,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Portugal. Not editorially independent.",
       "counts_for_threshold": true
@@ -5675,6 +5828,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Portugal. Not editorially independent.",
       "counts_for_threshold": true
@@ -5686,6 +5840,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Netherlands. Not editorially independent.",
       "counts_for_threshold": true
@@ -5697,6 +5852,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Netherlands. Not editorially independent.",
       "counts_for_threshold": true
@@ -5708,6 +5864,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Netherlands. Not editorially independent.",
       "counts_for_threshold": true
@@ -5719,6 +5876,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Netherlands. Not editorially independent.",
       "counts_for_threshold": true
@@ -5730,6 +5888,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Netherlands. Not editorially independent.",
       "counts_for_threshold": true
@@ -5741,6 +5900,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Netherlands. Not editorially independent.",
       "counts_for_threshold": true
@@ -5752,6 +5912,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Belgium. Not editorially independent.",
       "counts_for_threshold": true
@@ -5763,6 +5924,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Belgium. Not editorially independent.",
       "counts_for_threshold": true
@@ -5774,6 +5936,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Belgium. Not editorially independent.",
       "counts_for_threshold": true
@@ -5785,6 +5948,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Belgium. Not editorially independent.",
       "counts_for_threshold": true
@@ -5796,6 +5960,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Belgium. Not editorially independent.",
       "counts_for_threshold": true
@@ -5807,6 +5972,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Poland. Not editorially independent.",
       "counts_for_threshold": true
@@ -5818,6 +5984,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Poland. Not editorially independent.",
       "counts_for_threshold": true
@@ -5829,6 +5996,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Poland. Not editorially independent. Institutional independence subject to documented political pressure. Primary source for its own rulings and publications, not automatically for contested factual claims.",
       "counts_for_threshold": true
@@ -5840,6 +6008,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Poland. Not editorially independent.",
       "counts_for_threshold": true
@@ -5851,6 +6020,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Poland. Not editorially independent.",
       "counts_for_threshold": true
@@ -5862,6 +6032,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Poland. Not editorially independent.",
       "counts_for_threshold": true
@@ -5873,6 +6044,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Sweden. Not editorially independent.",
       "counts_for_threshold": true
@@ -5884,6 +6056,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Sweden. Not editorially independent.",
       "counts_for_threshold": true
@@ -5895,6 +6068,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Sweden. Not editorially independent.",
       "counts_for_threshold": true
@@ -5906,6 +6080,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Sweden. Not editorially independent.",
       "counts_for_threshold": true
@@ -5917,6 +6092,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Sweden. Not editorially independent.",
       "counts_for_threshold": true
@@ -5928,6 +6104,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Denmark. Not editorially independent.",
       "counts_for_threshold": true
@@ -5939,6 +6116,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Denmark. Not editorially independent.",
       "counts_for_threshold": true
@@ -5950,6 +6128,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Denmark. Not editorially independent.",
       "counts_for_threshold": true
@@ -5961,6 +6140,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Denmark. Not editorially independent.",
       "counts_for_threshold": true
@@ -5972,6 +6152,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Finland. Not editorially independent.",
       "counts_for_threshold": true
@@ -5983,6 +6164,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Finland. Not editorially independent.",
       "counts_for_threshold": true
@@ -5994,6 +6176,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Finland. Not editorially independent.",
       "counts_for_threshold": true
@@ -6005,6 +6188,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Finland. Not editorially independent.",
       "counts_for_threshold": true
@@ -6016,6 +6200,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Finland. Not editorially independent.",
       "counts_for_threshold": true
@@ -6027,6 +6212,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Czech Republic. Not editorially independent.",
       "counts_for_threshold": true
@@ -6038,6 +6224,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Czech Republic. Not editorially independent.",
       "counts_for_threshold": true
@@ -6049,6 +6236,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Czech Republic. Not editorially independent.",
       "counts_for_threshold": true
@@ -6060,6 +6248,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
       "affiliation_note": "Official government institution of Czech Republic. Not editorially independent.",
       "counts_for_threshold": true
@@ -6071,6 +6260,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Romania. Not editorially independent.",
       "counts_for_threshold": true
@@ -6082,6 +6272,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Romania. Not editorially independent.",
       "counts_for_threshold": true
@@ -6093,6 +6284,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Romania. Not editorially independent.",
       "counts_for_threshold": true
@@ -6104,6 +6296,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Romania. Not editorially independent.",
       "counts_for_threshold": true
@@ -6115,6 +6308,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Romania. Not editorially independent.",
       "counts_for_threshold": true
@@ -6126,6 +6320,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Greece. Not editorially independent.",
       "counts_for_threshold": true
@@ -6137,6 +6332,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Greece. Not editorially independent.",
       "counts_for_threshold": true
@@ -6148,6 +6344,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Greece. Not editorially independent.",
       "counts_for_threshold": true
@@ -6159,8 +6356,9 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "statistics_agency",
-      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure.",
+      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review.",
       "counts_for_threshold": true
     },
     {
@@ -6170,8 +6368,9 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
-      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure.",
+      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review.",
       "counts_for_threshold": true
     },
     {
@@ -6181,8 +6380,9 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
-      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure.",
+      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review.",
       "counts_for_threshold": true
     },
     {
@@ -6192,8 +6392,9 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "audit_office",
-      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure.",
+      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review.",
       "counts_for_threshold": true
     },
     {
@@ -6203,8 +6404,9 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
-      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure.",
+      "affiliation_note": "Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review.",
       "counts_for_threshold": true
     },
     {
@@ -6214,6 +6416,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "statistics_agency",
       "affiliation_note": "Official government institution of Russia. State-controlled; party to an ongoing armed conflict; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6225,6 +6428,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Russia. State-controlled; party to an ongoing armed conflict; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6236,6 +6440,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Russia. State-controlled; party to an ongoing armed conflict; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6247,6 +6452,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Russia. State-controlled; party to an ongoing armed conflict; data reliability independently disputed. Primary source for its own rulings and publications, not automatically for contested factual claims.",
       "counts_for_threshold": true
@@ -6258,6 +6464,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Russia. State-controlled; party to an ongoing armed conflict; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6269,6 +6476,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Russia. State-controlled; party to an ongoing armed conflict; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6281,6 +6489,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "statistics_agency",
       "affiliation_note": "Official government institution of Ukraine. Party to an ongoing armed conflict; statements on conflict events require independent corroboration.",
       "counts_for_threshold": true
@@ -6292,6 +6501,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Ukraine. Party to an ongoing armed conflict; statements on conflict events require independent corroboration.",
       "counts_for_threshold": true
@@ -6303,6 +6513,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Ukraine. Party to an ongoing armed conflict; statements on conflict events require independent corroboration. Primary source for its own rulings and publications, not automatically for contested factual claims.",
       "counts_for_threshold": true
@@ -6314,6 +6525,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Ukraine. Party to an ongoing armed conflict; statements on conflict events require independent corroboration.",
       "counts_for_threshold": true
@@ -6325,6 +6537,7 @@
       "region": "Europe",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Ukraine. Party to an ongoing armed conflict; statements on conflict events require independent corroboration.",
       "counts_for_threshold": true
@@ -6336,6 +6549,7 @@
       "region": "Middle East",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "statistics_agency",
       "affiliation_note": "Official government institution of Turkey. Not editorially independent. Institutional independence subject to documented political pressure.",
       "counts_for_threshold": true
@@ -6347,6 +6561,7 @@
       "region": "Middle East",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Turkey. Not editorially independent. Institutional independence subject to documented political pressure.",
       "counts_for_threshold": true
@@ -6358,6 +6573,7 @@
       "region": "Middle East",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Turkey. Not editorially independent. Institutional independence subject to documented political pressure. Primary source for its own rulings and publications, not automatically for contested factual claims.",
       "counts_for_threshold": true
@@ -6369,6 +6585,7 @@
       "region": "Middle East",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Turkey. Not editorially independent. Institutional independence subject to documented political pressure.",
       "counts_for_threshold": true
@@ -6380,6 +6597,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "statistics_agency",
       "affiliation_note": "Official government institution of China. State-controlled; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6391,6 +6609,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of China. State-controlled; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6402,6 +6621,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of China. State-controlled; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6413,6 +6633,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "court",
       "affiliation_note": "Official government institution of China. State-controlled; data reliability independently disputed. Primary source for its own rulings and publications, not automatically for contested factual claims.",
       "counts_for_threshold": true
@@ -6424,6 +6645,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "government",
       "affiliation_note": "Official government institution of China. State-controlled; data reliability independently disputed.",
       "counts_for_threshold": true
@@ -6435,6 +6657,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Japan. Not editorially independent.",
       "counts_for_threshold": true
@@ -6446,6 +6669,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Japan. Not editorially independent.",
       "counts_for_threshold": true
@@ -6457,6 +6681,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "court",
       "affiliation_note": "Official government institution of Japan. Not editorially independent.",
       "counts_for_threshold": true
@@ -6468,6 +6693,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Japan. Not editorially independent.",
       "counts_for_threshold": true
@@ -6479,6 +6705,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of Japan. Not editorially independent.",
       "counts_for_threshold": true
@@ -6501,6 +6728,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of South Korea. Not editorially independent.",
       "counts_for_threshold": true
@@ -6512,6 +6740,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of South Korea. Not editorially independent.",
       "counts_for_threshold": true
@@ -6523,6 +6752,7 @@
       "region": "Asia",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "election_authority",
       "affiliation_note": "Official government institution of South Korea. Not editorially independent.",
       "counts_for_threshold": true
@@ -6534,6 +6764,7 @@
       "region": "Middle East",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "statistics_agency",
       "affiliation_note": "Official government institution of Israel. Party to an ongoing armed conflict; statements on conflict events require independent corroboration.",
       "counts_for_threshold": true
@@ -6545,6 +6776,7 @@
       "region": "Middle East",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "parliament",
       "affiliation_note": "Official government institution of Israel. Party to an ongoing armed conflict; statements on conflict events require independent corroboration.",
       "counts_for_threshold": true
@@ -6556,6 +6788,7 @@
       "region": "Middle East",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "central_bank",
       "affiliation_note": "Official government institution of Israel. Party to an ongoing armed conflict; statements on conflict events require independent corroboration.",
       "counts_for_threshold": true
@@ -6567,6 +6800,7 @@
       "region": "Middle East",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Israel. Party to an ongoing armed conflict; statements on conflict events require independent corroboration.",
       "counts_for_threshold": true
@@ -6585,8 +6819,9 @@
       "domain": "cia.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "government",
-      "affiliation_note": "Official government institution of the United States.",
+      "affiliation_note": "Official government institution of the United States. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "country": "US",
       "region": "North America"
     },
@@ -6595,6 +6830,7 @@
       "domain": "tsa.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States.",
       "country": "US",
@@ -6605,7 +6841,8 @@
       "domain": "stratcomcoe.org",
       "tier": "primary",
       "is_independent": false,
-      "affiliation_note": "NATO-accredited Centre of Excellence, governed by a steering committee of NATO member-state representatives. Effectively functions as a NATO body: outputs reflect alliance-consensus positions and are not independent of the political interests of NATO member states. Same classification basis as nato.int.",
+      "political_pressure_documented": true,
+      "affiliation_note": "NATO-accredited Centre of Excellence, governed by a steering committee of NATO member-state representatives. Effectively functions as a NATO body: outputs reflect alliance-consensus positions and are not independent of the political interests of NATO member states. Same classification basis as nato.int. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "country": "INT",
       "region": "Europe"
     },
@@ -6615,6 +6852,7 @@
       "same_institution_as": "un.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "UN regional information centre, structurally part of the UN Secretariat. Same classification basis as un.org: member states exercise political direction over UN mandates and outputs.",
       "country": "INT",
@@ -7159,6 +7397,7 @@
       "domain": "ams.at",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Austrian Public Employment Service; official labour-market data. Not independent for claims concerning its own performance, policy role, or government labour-market policy.",
       "country": "AT",
@@ -7211,6 +7450,7 @@
       "domain": "epa.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "US federal environmental agency; primary source for EPA actions, regulatory documents, enforcement and datasets. Not independent for claims concerning US government policy, EPA decisions, or politically contested regulation.",
       "country": "US",
@@ -7324,6 +7564,7 @@
       "domain": "aa.com.tr",
       "tier": "secondary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "counts_for_threshold": true,
       "institution_type": "government",
       "affiliation_note": "Turkish state news agency; usable as an agency/secondary source but not independent on Turkish government interests or geopolitical conflict situations (analogous to RT/TRT/CGTN).",
@@ -7637,6 +7878,7 @@
       "domain": "unfccc.int",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "UN treaty secretariat (UNFCCC); member states exercise political direction over mandates and outputs.",
       "country": "INT",
@@ -7667,8 +7909,9 @@
       "domain": "zms.bundeswehr.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": true,
       "institution_type": "government",
-      "affiliation_note": "Official government institution of Germany. Not editorially independent.",
+      "affiliation_note": "Official government institution of Germany. Not editorially independent. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "country": "DE",
       "region": "Europe"
     },
@@ -7677,6 +7920,7 @@
       "domain": "bmz.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany. Not editorially independent.",
       "country": "DE",
@@ -7720,6 +7964,7 @@
       "domain": "auswaertiges-amt.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany. Not editorially independent.",
       "country": "DE",
@@ -7730,6 +7975,7 @@
       "domain": "bundesumweltministerium.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany. Not editorially independent.",
       "country": "DE",
@@ -7740,6 +7986,7 @@
       "domain": "bundeskanzler.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany. Not editorially independent.",
       "country": "DE",
@@ -7760,6 +8007,7 @@
       "domain": "bmwet.gv.at",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "country": "AT",
@@ -7770,6 +8018,7 @@
       "domain": "bmeia.gv.at",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "country": "AT",
@@ -7780,6 +8029,7 @@
       "domain": "bmluk.gv.at",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "country": "AT",
@@ -7790,6 +8040,7 @@
       "domain": "ambafrance.org",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of France. Not editorially independent.",
       "country": "FR",
@@ -8028,8 +8279,8 @@
       "tier": "tertiary",
       "is_independent": false,
       "counts_for_threshold": false,
-      "institution_type": "government",
-      "affiliation_note": "Switzerland Tourism, a public-law corporation (HR Zürich CH-020.8.900.013-0) responsible for national tourism marketing; promotional content, not editorially independent.",
+      "institution_type": "other",
+      "affiliation_note": "Switzerland Tourism, a public-law corporation (HR Zürich CH-020.8.900.013-0) responsible for national tourism marketing; promotional content, not editorially independent. Promotional or interest-representation body, not an information authority: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "country": "CH",
       "region": "Europe"
     },
@@ -8292,6 +8543,7 @@
       "domain": "glarus-sued.ch",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Switzerland. Not editorially independent.",
       "country": "CH",
@@ -8324,8 +8576,8 @@
       "domain": "csr-in-deutschland.de",
       "tier": "primary",
       "is_independent": false,
-      "institution_type": "government",
-      "affiliation_note": "Official government institution of Germany. Not editorially independent.",
+      "institution_type": "other",
+      "affiliation_note": "Official government institution of Germany. Not editorially independent. Promotional or interest-representation body, not an information authority: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6).",
       "country": "DE",
       "region": "Europe"
     },
@@ -8383,6 +8635,7 @@
       "domain": "nps.gov",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of the United States. Not editorially independent.",
       "country": "US",
@@ -8393,6 +8646,7 @@
       "domain": "mb.niedersachsen.de",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Germany. Not editorially independent.",
       "country": "DE",
@@ -8710,6 +8964,7 @@
       "domain": "vorarlberg.at",
       "tier": "primary",
       "is_independent": false,
+      "political_pressure_documented": false,
       "institution_type": "government",
       "affiliation_note": "Official government institution of Austria (state government of Vorarlberg). Not editorially independent.",
       "country": "AT",

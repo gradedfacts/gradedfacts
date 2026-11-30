@@ -248,6 +248,22 @@ Adding a new field to the registry schema (`_meta.schema`), or setting a field t
 
 Das Hinzufügen eines neuen Felds zum Registry-Schema (`_meta.schema`) oder das Setzen eines Felds, das die Zählung von Quellen ändert, ohne Tier oder Unabhängigkeit zu ändern — insbesondere `same_institution_as` —, ist eine Registry-Änderung im Sinne von §3.3: Vor dem Commit ist ein Eintrag in `REGISTRY_CHANGELOG.md` mit Begründung pro Domain erforderlich. `same_institution_as` darf nur gesetzt werden, wenn Name oder Notiz des Eintrags oder benannte Belege zeigen, dass beide Domains zur **selben Institution** gehören; Verwandtschaft, Zugehörigkeit oder gemeinsame Finanzierung genügen nicht. Das Kriterium gilt für jede Institution gleich, unabhängig von Land oder Ausrichtung (§3.2 F3, §6.5). Solche Änderungen gelten im Sinne von §3.4 weder als Erweiterung noch als Neuklassifikation.
 
+### 3.6 State Sources: Soft and Hard / Staatliche Quellen: weich und hart
+
+Official sources are not independent (§2.3). For rating thresholds, every not-independent **state** institution (government, ministry, parliament, election authority, central bank, court, audit office, statistics agency) carries the field `political_pressure_documented`:
+- **false — soft state source:** at most **one** soft state source may count toward a rating threshold (VERIFIED or DEBUNKED), and only alongside at least two independent sources.
+- **true — hard state source:** never counts. Applies where political pressure on the institution is documented (§2.4 criterion 3), to state-controlled systems, to every party to an ongoing armed conflict (applied identically to all parties), to absolute monarchies, and to intelligence and strategic-communication bodies.
+- Not-independent **non-state** sources (media, think tanks, NGOs, companies) and promotional or interest-representation bodies never count.
+- **Parliaments** are not independent: their sites carry both procedural records and the positions of the governing majority, which the registry cannot separate.
+- **Review duty:** every change of government in a country triggers a review of all its state entries (soft/hard and notes) within 30 days, documented in `REGISTRY_CHANGELOG.md`. Until the review, the last documented classification stands, unless the change of government itself removes the documented basis (example: Hungary 2026).
+
+Offizielle Quellen sind nicht unabhängig (§2.3). Für die Bewertungsschwellen trägt jede nicht unabhängige **staatliche** Stelle (Regierung, Ministerium, Parlament, Wahlbehörde, Zentralbank, Gericht, Rechnungshof, Statistikamt) das Feld `political_pressure_documented`:
+- **false — weiche staatliche Quelle:** höchstens **eine** weiche staatliche Quelle darf zu einer Schwelle (BESTÄTIGT oder WIDERLEGT) beitragen, und nur neben mindestens zwei unabhängigen Quellen.
+- **true — harte staatliche Quelle:** zählt nie. Gilt bei dokumentiertem politischem Druck (§2.4 Kriterium 3), bei staatlich kontrollierten Systemen, für jede Partei eines laufenden bewaffneten Konflikts (für alle Parteien gleich), für absolute Monarchien sowie für Nachrichtendienste und Stellen strategischer Kommunikation.
+- Nicht unabhängige **nicht staatliche** Quellen (Medien, Thinktanks, NGOs, Firmen) sowie Werbe- und Interessenstellen zählen nie.
+- **Parlamente** sind nicht unabhängig: Ihre Websites enthalten sowohl protokollarische Fakten als auch die Positionen der Regierungsmehrheit, die die Registry nicht trennen kann.
+- **Prüfpflicht:** Jeder Regierungswechsel in einem Land löst innert 30 Tagen eine Überprüfung aller staatlichen Einträge dieses Landes aus (weich/hart und Notizen), dokumentiert in `REGISTRY_CHANGELOG.md`. Bis dahin gilt die letzte dokumentierte Einstufung, es sei denn, der Regierungswechsel selbst beseitigt deren dokumentierte Grundlage (Beispiel: Ungarn 2026).
+
 ---
 
 ## 4. Changelog Format / Changelog-Format
@@ -409,6 +425,7 @@ Wenn eine Klassifikation extern angefochten wird, ist die Reaktion, die formalen
 
 | Version | Date | Summary |
 |---------|------|---------|
+| **v1.2** | 2026-11-30 | Added §3.6: soft/hard state sources (`political_pressure_documented`), parliaments not independent, review duty on every change of government. |
 | **v1.1** | 2026-11-30 | Added §3.5: schema fields and `same_institution_as` links require a changelog entry; "same institution" criterion. |
 | **v1.0** | June 2026 | Initial release. Establishes formal classification criteria, the change protocol, mandatory changelog format, audit procedures, and the five prohibited actions. Companion to EPISTEMIC_CONSTITUTION.md v1.0 and the introduction of `registry_version` tracking in Judgment metadata. |
 
