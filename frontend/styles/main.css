@@ -1020,3 +1020,9 @@ button[type='submit']:disabled { opacity: 0.5; cursor: not-allowed; pointer-even
   border-color: var(--border);
 }
 [data-theme="dark"] .followup-answer:not(:empty) { background: #0f172a; }
+
+/* Sources found but not counted in the rating (tertiary / low relevance) */
+.not-counted-sources { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid rgba(127,127,127,.25); }
+.not-counted-summary { cursor: pointer; font-size: .875rem; font-weight: 600; color: var(--text-3); }
+.not-counted-note { font-size: .8rem; color: var(--text-3); margin: .5rem 0 .75rem; }
+.not-counted-item { opacity: .75; }

@@ -48,14 +48,15 @@
     "missing": "Nedostatečné důkazy"
   },
   "result": {
-    "evidence_pieces": "Důkazní materiály ({{count}})",
+    "evidence_pieces": "Důkazy započtené do hodnocení ({{count}})",
     "legend": {
       "independent_primary": "Nezávislý primární",
       "independent_secondary": "Nezávislý sekundární",
       "compromised": "Kompromitovaný zdroj",
-      "weak": "Slabý / vyloučený"
+      "weak": "Slabý / vyloučený",
+      "not_independent": "Není nezávislý"
     },
-    "sources": "Zdroje ({{count}})",
+    "sources": "Zdroje započtené do hodnocení ({{count}})",
     "no_sources": "Pro tento rozsudek nebyly uloženy žádné zdroje.",
     "relevance": "Relevance",
     "independent": "Nezávislý",
@@ -68,7 +69,13 @@
     "current": "aktuální",
     "analysis_engine": "Analytický engine:",
     "revised_because": "Revidováno protože:",
-    "affiliation_disclosure": "Zveřejnění příslušnosti"
+    "affiliation_disclosure": "Zveřejnění příslušnosti",
+    "not_counted_heading": "Další nalezené zdroje — nezapočteny ({{count}})",
+    "not_counted_note": "Uvedeny pouze kvůli transparentnosti. Terciární zdroje (agregátory, Wikipedie, dosud neověřené zdroje) a zdroje s relevancí pod 60 % se do hodnocení nezapočítávají.",
+    "reason_tertiary": "Terciární — nezapočteno",
+    "reason_unreviewed": "Dosud neověřeno — nezapočteno",
+    "reason_low_relevance": "Relevance pod 60 % — nezapočteno",
+    "no_counted_sources": "Do tohoto hodnocení se nezapočítává žádný zdroj. Všechny nalezené zdroje jsou kvůli transparentnosti uvedeny níže."
   },
   "tier": {
     "primary": "Primární",

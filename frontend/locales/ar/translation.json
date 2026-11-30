@@ -48,14 +48,15 @@
     "missing": "أدلة غير كافية"
   },
   "result": {
-    "evidence_pieces": "أدلة ({{count}})",
+    "evidence_pieces": "الأدلة المحتسبة في التقييم ({{count}})",
     "legend": {
       "independent_primary": "مصدر أولي مستقل",
       "independent_secondary": "مصدر ثانوي مستقل",
       "compromised": "مصدر مخترق",
-      "weak": "ضعيف / مستبعد"
+      "weak": "ضعيف / مستبعد",
+      "not_independent": "غير مستقل"
     },
-    "sources": "المصادر ({{count}})",
+    "sources": "المصادر المحتسبة في التقييم ({{count}})",
     "no_sources": "لم يتم تخزين مصادر لهذا الحكم.",
     "relevance": "الصلة",
     "independent": "مستقل",
@@ -68,7 +69,13 @@
     "current": "الحالي",
     "analysis_engine": "محرك التحليل:",
     "revised_because": "تمت المراجعة لأن:",
-    "affiliation_disclosure": "الإفصاح عن الانتماء"
+    "affiliation_disclosure": "الإفصاح عن الانتماء",
+    "not_counted_heading": "مصادر أخرى عُثر عليها — غير محتسبة ({{count}})",
+    "not_counted_note": "مدرجة لأغراض الشفافية فقط. المصادر الثالثية (المجمِّعات، ويكيبيديا، المصادر التي لم تُراجع بعد) والمصادر التي تقل صلتها عن 60٪ لا تدخل في التقييم.",
+    "reason_tertiary": "مصدر ثالثي — غير محتسب",
+    "reason_unreviewed": "لم يُراجع بعد — غير محتسب",
+    "reason_low_relevance": "الصلة أقل من 60٪ — غير محتسب",
+    "no_counted_sources": "لا يدخل أي مصدر في هذا التقييم. جميع المصادر التي عُثر عليها مدرجة أدناه لأغراض الشفافية."
   },
   "tier": {
     "primary": "أساسي",

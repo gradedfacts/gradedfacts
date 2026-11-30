@@ -48,14 +48,15 @@
     "missing": "Evidencia insuficiente"
   },
   "result": {
-    "evidence_pieces": "Piezas de evidencia ({{count}})",
+    "evidence_pieces": "Evidencias consideradas en la valoración ({{count}})",
     "legend": {
       "independent_primary": "Fuente primaria independiente",
       "independent_secondary": "Fuente secundaria independiente",
       "compromised": "Fuente comprometida",
-      "weak": "Débil / excluida"
+      "weak": "Débil / excluida",
+      "not_independent": "No independiente"
     },
-    "sources": "Fuentes ({{count}})",
+    "sources": "Fuentes consideradas en la valoración ({{count}})",
     "no_sources": "No se almacenaron fuentes para este juicio.",
     "relevance": "Relevancia",
     "independent": "Independiente",
@@ -68,7 +69,13 @@
     "current": "actual",
     "analysis_engine": "Motor de análisis:",
     "revised_because": "Revisado porque:",
-    "affiliation_disclosure": "Declaración de afiliación"
+    "affiliation_disclosure": "Declaración de afiliación",
+    "not_counted_heading": "Otras fuentes encontradas — no consideradas ({{count}})",
+    "not_counted_note": "Se muestran solo por transparencia. Las fuentes terciarias (agregadores, Wikipedia, fuentes aún no revisadas) y las fuentes con una relevancia inferior al 60 % no entran en la valoración.",
+    "reason_tertiary": "Terciaria — no considerada",
+    "reason_unreviewed": "Aún no revisada — no considerada",
+    "reason_low_relevance": "Relevancia inferior al 60 % — no considerada",
+    "no_counted_sources": "Ninguna fuente entra en esta valoración. Todas las fuentes encontradas se muestran abajo por transparencia."
   },
   "tier": {
     "primary": "Primario",

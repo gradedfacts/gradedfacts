@@ -48,14 +48,15 @@
     "missing": "证据不足"
   },
   "result": {
-    "evidence_pieces": "证据 ({{count}})",
+    "evidence_pieces": "计入评级的证据（{{count}}）",
     "legend": {
       "independent_primary": "独立一手来源",
       "independent_secondary": "独立二手来源",
       "compromised": "可信度受损的来源",
-      "weak": "薄弱 / 已排除"
+      "weak": "薄弱 / 已排除",
+      "not_independent": "非独立"
     },
-    "sources": "来源 ({{count}})",
+    "sources": "计入评级的来源（{{count}}）",
     "no_sources": "此判断没有存储任何来源。",
     "relevance": "相关性",
     "independent": "独立",
@@ -68,7 +69,13 @@
     "current": "当前",
     "analysis_engine": "分析引擎：",
     "revised_because": "修订原因：",
-    "affiliation_disclosure": "关联声明"
+    "affiliation_disclosure": "关联声明",
+    "not_counted_heading": "其他找到的来源——不计入（{{count}}）",
+    "not_counted_note": "仅为透明起见列出。三手来源（聚合网站、维基百科、尚未审核的来源）以及相关性低于60%的来源不计入评级。",
+    "reason_tertiary": "三手来源——不计入",
+    "reason_unreviewed": "尚未审核——不计入",
+    "reason_low_relevance": "相关性低于60%——不计入",
+    "no_counted_sources": "没有任何来源计入本次评级。为透明起见，所有找到的来源均列于下方。"
   },
   "tier": {
     "primary": "主要",

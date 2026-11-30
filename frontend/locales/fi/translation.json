@@ -48,14 +48,15 @@
     "missing": "Riittämätön näyttö"
   },
   "result": {
-    "evidence_pieces": "Todisteet ({{count}})",
+    "evidence_pieces": "Arvioon lasketut todisteet ({{count}})",
     "legend": {
       "independent_primary": "Riippumaton ensisijainen",
       "independent_secondary": "Riippumaton toissijainen",
       "compromised": "Vaarantunut lähde",
-      "weak": "Heikko / poissuljettu"
+      "weak": "Heikko / poissuljettu",
+      "not_independent": "Ei riippumaton"
     },
-    "sources": "Lähteet ({{count}})",
+    "sources": "Arvioon lasketut lähteet ({{count}})",
     "no_sources": "Tälle tuomiolle ei tallennettu lähteitä.",
     "relevance": "Relevanssi",
     "independent": "Riippumaton",
@@ -68,7 +69,13 @@
     "current": "nykyinen",
     "analysis_engine": "Analyysimootori:",
     "revised_because": "Tarkistettu koska:",
-    "affiliation_disclosure": "Sidonnaisuuden ilmoittaminen"
+    "affiliation_disclosure": "Sidonnaisuuden ilmoittaminen",
+    "not_counted_heading": "Muut löydetyt lähteet — ei lasketa ({{count}})",
+    "not_counted_note": "Näytetään vain läpinäkyvyyden vuoksi. Tertiääriset lähteet (koostepalvelut, Wikipedia, vielä tarkistamattomat lähteet) ja lähteet, joiden relevanssi on alle 60 %, eivät vaikuta arvioon.",
+    "reason_tertiary": "Tertiäärinen — ei lasketa",
+    "reason_unreviewed": "Ei vielä tarkistettu — ei lasketa",
+    "reason_low_relevance": "Relevanssi alle 60 % — ei lasketa",
+    "no_counted_sources": "Mikään lähde ei vaikuta tähän arvioon. Kaikki löydetyt lähteet on lueteltu alla läpinäkyvyyden vuoksi."
   },
   "tier": {
     "primary": "Ensisijainen",

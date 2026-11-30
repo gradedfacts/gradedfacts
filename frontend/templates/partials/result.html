@@ -27,7 +27,7 @@
     <p class="board-rationale">{{ judgment.rationale | render_model_badges(lang) | safe }}</p>
 
     {% if sources %}
-    <p class="board-tiles-label" data-i18n="result.evidence_pieces" data-i18n-options='{"count": {{ sources | length }}}'>Evidence pieces ({{ sources | length }})</p>
+    <p class="board-tiles-label" data-i18n="result.evidence_pieces" data-i18n-options='{"count": {{ sources | length }}}'>Evidence counted in the rating ({{ sources | length }})</p>
     <div class="board-tiles" id="tile-grid">
       {% for source in sources %}
         {# Tile class encodes source quality, not claim direction #}
@@ -55,8 +55,7 @@
     <div class="board-legend">
       <span class="legend-item"><span class="legend-swatch tile-verified"></span><span data-i18n="result.legend.independent_primary">Independent primary</span></span>
       <span class="legend-item"><span class="legend-swatch tile-speculative"></span><span data-i18n="result.legend.independent_secondary">Independent secondary</span></span>
-      <span class="legend-item"><span class="legend-swatch tile-debunked"></span><span data-i18n="result.legend.compromised">Compromised source</span></span>
-      <span class="legend-item"><span class="legend-swatch tile-missing"></span><span data-i18n="result.legend.weak">Weak / excluded</span></span>
+      <span class="legend-item"><span class="legend-swatch tile-debunked"></span><span data-i18n="result.legend.not_independent">Not independent</span></span>
     </div>
     {% endif %}
 
@@ -67,7 +66,7 @@
 
     <!-- Source list -->
     <div class="card">
-      <p class="panel-heading" data-i18n="result.sources" data-i18n-options='{"count": {{ sources | length }}}'>Sources ({{ sources | length }})</p>
+      <p class="panel-heading" data-i18n="result.sources" data-i18n-options='{"count": {{ sources | length }}}'>Sources counted in the rating ({{ sources | length }})</p>
       {% if sources %}
       <ul class="source-list">
         {% for group in grouped_sources %}
@@ -126,8 +125,42 @@
           {% endfor %}
         {% endfor %}
       </ul>
+      {% elif not_counted_sources %}
+      <p style="color: var(--text-3); font-size: .875rem" data-i18n="result.no_counted_sources">No source counts toward this rating. All sources found are listed below for transparency.</p>
       {% else %}
       <p style="color: var(--text-3); font-size: .875rem" data-i18n="result.no_sources">No sources were stored for this judgment.</p>
+      {% endif %}
+
+      {% if not_counted_sources %}
+      <details class="not-counted-sources">
+        <summary class="not-counted-summary" data-i18n="result.not_counted_heading" data-i18n-options='{"count": {{ not_counted_sources | length }}}'>Further sources found — not counted ({{ not_counted_sources | length }})</summary>
+        <p class="not-counted-note" data-i18n="result.not_counted_note">Listed for transparency only. Tertiary sources (aggregators, Wikipedia, sources not yet reviewed) and sources below 60% relevance do not enter the rating.</p>
+        <ul class="source-list not-counted-list">
+          {% for source in not_counted_sources %}
+          <li class="source-item not-counted-item" id="source-{{ source.id }}">
+            <div class="source-header">
+              <a class="source-domain"
+                 href="{{ source.url }}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 title="{{ source.url }}">{{ source.url | domain }}</a>
+              {% if source.tier.value not in ['primary', 'secondary'] %}
+                {% if source.is_unverified %}
+                <span class="badge badge-unverified" data-i18n="result.reason_unreviewed">Not yet reviewed — not counted</span>
+                {% else %}
+                <span class="badge badge-tertiary" data-i18n="result.reason_tertiary">Tertiary — not counted</span>
+                {% endif %}
+              {% else %}
+                <span class="badge badge-neutral" data-i18n="result.reason_low_relevance">Relevance below 60% — not counted</span>
+              {% endif %}
+            </div>
+            {% if source.excerpt %}
+            <p class="source-excerpt">{{ source.excerpt }}</p>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
       {% endif %}
     </div><!-- /source-panel -->
 

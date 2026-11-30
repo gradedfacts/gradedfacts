@@ -48,14 +48,15 @@
     "missing": "証拠不十分"
   },
   "result": {
-    "evidence_pieces": "証拠 ({{count}})",
+    "evidence_pieces": "評価に算入された証拠（{{count}}）",
     "legend": {
       "independent_primary": "独立した一次情報源",
       "independent_secondary": "独立した二次情報源",
       "compromised": "信頼性の低い情報源",
-      "weak": "弱い / 除外済み"
+      "weak": "弱い / 除外済み",
+      "not_independent": "非独立"
     },
-    "sources": "情報源 ({{count}})",
+    "sources": "評価に算入された情報源（{{count}}）",
     "no_sources": "この判断には情報源が保存されていません。",
     "relevance": "関連性",
     "independent": "独立",
@@ -68,7 +69,13 @@
     "current": "現在",
     "analysis_engine": "分析エンジン：",
     "revised_because": "改訂理由：",
-    "affiliation_disclosure": "所属開示"
+    "affiliation_disclosure": "所属開示",
+    "not_counted_heading": "その他の見つかった情報源 — 算入されません（{{count}}）",
+    "not_counted_note": "透明性のためにのみ表示しています。三次情報源（アグリゲーター、ウィキペディア、未審査の情報源）および関連性が60%未満の情報源は評価に算入されません。",
+    "reason_tertiary": "三次情報源 — 算入されません",
+    "reason_unreviewed": "未審査 — 算入されません",
+    "reason_low_relevance": "関連性60%未満 — 算入されません",
+    "no_counted_sources": "この評価に算入された情報源はありません。見つかったすべての情報源を透明性のために下に表示しています。"
   },
   "tier": {
     "primary": "一次",

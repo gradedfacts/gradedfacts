@@ -48,14 +48,15 @@
     "missing": "Niewystarczające dowody"
   },
   "result": {
-    "evidence_pieces": "Dowody ({{count}})",
+    "evidence_pieces": "Dowody uwzględnione w ocenie ({{count}})",
     "legend": {
       "independent_primary": "Niezależne źródło podstawowe",
       "independent_secondary": "Niezależne źródło wtórne",
       "compromised": "Źródło skompromitowane",
-      "weak": "Słabe / wykluczone"
+      "weak": "Słabe / wykluczone",
+      "not_independent": "Zależny"
     },
-    "sources": "Źródła ({{count}})",
+    "sources": "Źródła uwzględnione w ocenie ({{count}})",
     "no_sources": "Brak zapisanych źródeł dla tego orzeczenia.",
     "relevance": "Trafność",
     "independent": "Niezależny",
@@ -68,7 +69,13 @@
     "current": "bieżący",
     "analysis_engine": "Silnik analizy:",
     "revised_because": "Zmieniono, ponieważ:",
-    "affiliation_disclosure": "Informacja o powiązaniach"
+    "affiliation_disclosure": "Informacja o powiązaniach",
+    "not_counted_heading": "Inne znalezione źródła — nieuwzględnione ({{count}})",
+    "not_counted_note": "Podane wyłącznie dla przejrzystości. Źródła trzeciorzędne (agregatory, Wikipedia, źródła jeszcze niezweryfikowane) oraz źródła o trafności poniżej 60% nie wpływają na ocenę.",
+    "reason_tertiary": "Trzeciorzędne — nieuwzględnione",
+    "reason_unreviewed": "Jeszcze niezweryfikowane — nieuwzględnione",
+    "reason_low_relevance": "Trafność poniżej 60% — nieuwzględnione",
+    "no_counted_sources": "Żadne źródło nie wpływa na tę ocenę. Wszystkie znalezione źródła są wymienione poniżej dla przejrzystości."
   },
   "tier": {
     "primary": "Podstawowe",

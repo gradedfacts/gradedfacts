@@ -48,14 +48,15 @@
     "missing": "Utilstrækkelig dokumentation"
   },
   "result": {
-    "evidence_pieces": "Bevismaterialer ({{count}})",
+    "evidence_pieces": "Beviser, der tæller i vurderingen ({{count}})",
     "legend": {
       "independent_primary": "Uafhængig primær",
       "independent_secondary": "Uafhængig sekundær",
       "compromised": "Kompromitteret kilde",
-      "weak": "Svag / udelukket"
+      "weak": "Svag / udelukket",
+      "not_independent": "Ikke uafhængig"
     },
-    "sources": "Kilder ({{count}})",
+    "sources": "Kilder, der tæller i vurderingen ({{count}})",
     "no_sources": "Ingen kilder blev gemt for denne dom.",
     "relevance": "Relevans",
     "independent": "Uafhængig",
@@ -68,7 +69,13 @@
     "current": "aktuel",
     "analysis_engine": "Analysemotor:",
     "revised_because": "Revideret fordi:",
-    "affiliation_disclosure": "Tilknytningsoplysning"
+    "affiliation_disclosure": "Tilknytningsoplysning",
+    "not_counted_heading": "Øvrige fundne kilder — tæller ikke ({{count}})",
+    "not_counted_note": "Vises kun af hensyn til gennemsigtighed. Tertiære kilder (aggregatorer, Wikipedia, endnu ikke gennemgåede kilder) og kilder med relevans under 60 % indgår ikke i vurderingen.",
+    "reason_tertiary": "Tertiær — tæller ikke",
+    "reason_unreviewed": "Endnu ikke gennemgået — tæller ikke",
+    "reason_low_relevance": "Relevans under 60 % — tæller ikke",
+    "no_counted_sources": "Ingen kilde indgår i denne vurdering. Alle fundne kilder er vist nedenfor af hensyn til gennemsigtighed."
   },
   "tier": {
     "primary": "Primær",

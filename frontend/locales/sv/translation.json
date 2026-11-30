@@ -48,14 +48,15 @@
     "missing": "Otillräckliga bevis"
   },
   "result": {
-    "evidence_pieces": "Bevis ({{count}})",
+    "evidence_pieces": "Bevis som räknas i bedömningen ({{count}})",
     "legend": {
       "independent_primary": "Oberoende primär källa",
       "independent_secondary": "Oberoende sekundär källa",
       "compromised": "Komprometterad källa",
-      "weak": "Svag / utesluten"
+      "weak": "Svag / utesluten",
+      "not_independent": "Inte oberoende"
     },
-    "sources": "Källor ({{count}})",
+    "sources": "Källor som räknas i bedömningen ({{count}})",
     "no_sources": "Inga källor sparades för detta omdöme.",
     "relevance": "Relevans",
     "independent": "Oberoende",
@@ -68,7 +69,13 @@
     "current": "nuvarande",
     "analysis_engine": "Analysmotor:",
     "revised_because": "Reviderades eftersom:",
-    "affiliation_disclosure": "Kopplingsupplysning"
+    "affiliation_disclosure": "Kopplingsupplysning",
+    "not_counted_heading": "Övriga funna källor — räknas inte ({{count}})",
+    "not_counted_note": "Visas endast för transparens. Tertiära källor (aggregatorer, Wikipedia, ännu ej granskade källor) och källor med relevans under 60 % ingår inte i bedömningen.",
+    "reason_tertiary": "Tertiär — räknas inte",
+    "reason_unreviewed": "Ännu ej granskad — räknas inte",
+    "reason_low_relevance": "Relevans under 60 % — räknas inte",
+    "no_counted_sources": "Ingen källa ingår i denna bedömning. Alla funna källor listas nedan för transparens."
   },
   "tier": {
     "primary": "Primär",

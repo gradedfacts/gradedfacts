@@ -48,14 +48,15 @@
     "missing": "Nem elegendő bizonyíték"
   },
   "result": {
-    "evidence_pieces": "Bizonyítékok ({{count}})",
+    "evidence_pieces": "Az értékelésbe beszámított bizonyítékok ({{count}})",
     "legend": {
       "independent_primary": "Független elsődleges forrás",
       "independent_secondary": "Független másodlagos forrás",
       "compromised": "Kompromittált forrás",
-      "weak": "Gyenge / kizárt"
+      "weak": "Gyenge / kizárt",
+      "not_independent": "Nem független"
     },
-    "sources": "Források ({{count}})",
+    "sources": "Az értékelésbe beszámított források ({{count}})",
     "no_sources": "Ehhez az ítélethez nem tároltak forrásokat.",
     "relevance": "Relevancia",
     "independent": "Független",
@@ -68,7 +69,13 @@
     "current": "aktuális",
     "analysis_engine": "Elemzőmotor:",
     "revised_because": "Felülvizsgálat oka:",
-    "affiliation_disclosure": "Érintettségi nyilatkozat"
+    "affiliation_disclosure": "Érintettségi nyilatkozat",
+    "not_counted_heading": "További talált források — nincsenek beszámítva ({{count}})",
+    "not_counted_note": "Csak az átláthatóság kedvéért szerepelnek. A harmadlagos források (aggregátorok, Wikipédia, még nem ellenőrzött források) és a 60% alatti relevanciájú források nem számítanak bele az értékelésbe.",
+    "reason_tertiary": "Harmadlagos — nincs beszámítva",
+    "reason_unreviewed": "Még nem ellenőrzött — nincs beszámítva",
+    "reason_low_relevance": "Relevancia 60% alatt — nincs beszámítva",
+    "no_counted_sources": "Egyetlen forrás sem számít bele ebbe az értékelésbe. Az összes talált forrás lent szerepel az átláthatóság kedvéért."
   },
   "tier": {
     "primary": "Elsődleges",

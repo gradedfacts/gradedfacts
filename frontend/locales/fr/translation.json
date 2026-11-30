@@ -48,14 +48,15 @@
     "missing": "Preuves insuffisantes"
   },
   "result": {
-    "evidence_pieces": "Pièces à conviction ({{count}})",
+    "evidence_pieces": "Preuves prises en compte ({{count}})",
     "legend": {
       "independent_primary": "Source primaire indépendante",
       "independent_secondary": "Source secondaire indépendante",
       "compromised": "Source compromise",
-      "weak": "Faible / exclue"
+      "weak": "Faible / exclue",
+      "not_independent": "Pas indépendant"
     },
-    "sources": "Sources ({{count}})",
+    "sources": "Sources prises en compte ({{count}})",
     "no_sources": "Aucune source n'a été enregistrée pour ce jugement.",
     "relevance": "Pertinence",
     "independent": "Indépendant",
@@ -68,7 +69,13 @@
     "current": "actuel",
     "analysis_engine": "Moteur d'analyse :",
     "revised_because": "Révisé car :",
-    "affiliation_disclosure": "Déclaration d'affiliation"
+    "affiliation_disclosure": "Déclaration d'affiliation",
+    "not_counted_heading": "Autres sources trouvées — non prises en compte ({{count}})",
+    "not_counted_note": "Affichées uniquement par souci de transparence. Les sources tertiaires (agrégateurs, Wikipédia, sources pas encore vérifiées) et les sources dont la pertinence est inférieure à 60 % n'entrent pas dans l'évaluation.",
+    "reason_tertiary": "Tertiaire — non prise en compte",
+    "reason_unreviewed": "Pas encore vérifiée — non prise en compte",
+    "reason_low_relevance": "Pertinence inférieure à 60 % — non prise en compte",
+    "no_counted_sources": "Aucune source n'entre dans cette évaluation. Toutes les sources trouvées sont listées ci-dessous par souci de transparence."
   },
   "tier": {
     "primary": "Primaire",

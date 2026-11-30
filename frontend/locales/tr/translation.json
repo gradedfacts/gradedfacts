@@ -48,14 +48,15 @@
     "missing": "Yetersiz kanıt"
   },
   "result": {
-    "evidence_pieces": "Kanıtlar ({{count}})",
+    "evidence_pieces": "Değerlendirmeye dahil edilen kanıtlar ({{count}})",
     "legend": {
       "independent_primary": "Bağımsız birincil kaynak",
       "independent_secondary": "Bağımsız ikincil kaynak",
       "compromised": "Güvenilirliği sorgulanabilir kaynak",
-      "weak": "Zayıf / dışlandı"
+      "weak": "Zayıf / dışlandı",
+      "not_independent": "Bağımsız değil"
     },
-    "sources": "Kaynaklar ({{count}})",
+    "sources": "Değerlendirmeye dahil edilen kaynaklar ({{count}})",
     "no_sources": "Bu karar için kaynak kaydedilmedi.",
     "relevance": "Alaka düzeyi",
     "independent": "Bağımsız",
@@ -68,7 +69,13 @@
     "current": "mevcut",
     "analysis_engine": "Analiz motoru:",
     "revised_because": "Revize edildi çünkü:",
-    "affiliation_disclosure": "Bağlantı açıklaması"
+    "affiliation_disclosure": "Bağlantı açıklaması",
+    "not_counted_heading": "Bulunan diğer kaynaklar — dahil edilmedi ({{count}})",
+    "not_counted_note": "Yalnızca şeffaflık için listelenmiştir. Üçüncül kaynaklar (toplayıcılar, Vikipedi, henüz incelenmemiş kaynaklar) ve alaka düzeyi %60'ın altındaki kaynaklar değerlendirmeye dahil edilmez.",
+    "reason_tertiary": "Üçüncül — dahil edilmedi",
+    "reason_unreviewed": "Henüz incelenmedi — dahil edilmedi",
+    "reason_low_relevance": "Alaka düzeyi %60'ın altında — dahil edilmedi",
+    "no_counted_sources": "Bu değerlendirmeye hiçbir kaynak dahil edilmedi. Bulunan tüm kaynaklar şeffaflık için aşağıda listelenmiştir."
   },
   "tier": {
     "primary": "Birincil",

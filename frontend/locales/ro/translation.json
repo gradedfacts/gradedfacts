@@ -48,14 +48,15 @@
     "missing": "Dovezi insuficiente"
   },
   "result": {
-    "evidence_pieces": "Piese de dovezi ({{count}})",
+    "evidence_pieces": "Dovezi luate în calcul ({{count}})",
     "legend": {
       "independent_primary": "Primar independent",
       "independent_secondary": "Secundar independent",
       "compromised": "Sursă compromisă",
-      "weak": "Slabă / exclusă"
+      "weak": "Slabă / exclusă",
+      "not_independent": "Nu este independent"
     },
-    "sources": "Surse ({{count}})",
+    "sources": "Surse luate în calcul ({{count}})",
     "no_sources": "Nu au fost stocate surse pentru această judecată.",
     "relevance": "Relevanță",
     "independent": "Independent",
@@ -68,7 +69,13 @@
     "current": "curent",
     "analysis_engine": "Motor de analiză:",
     "revised_because": "Revizuit deoarece:",
-    "affiliation_disclosure": "Declararea afilierii"
+    "affiliation_disclosure": "Declararea afilierii",
+    "not_counted_heading": "Alte surse găsite — neluate în calcul ({{count}})",
+    "not_counted_note": "Afișate doar pentru transparență. Sursele terțiare (agregatoare, Wikipedia, surse încă neverificate) și sursele cu relevanță sub 60% nu intră în evaluare.",
+    "reason_tertiary": "Terțiară — neluată în calcul",
+    "reason_unreviewed": "Încă neverificată — neluată în calcul",
+    "reason_low_relevance": "Relevanță sub 60% — neluată în calcul",
+    "no_counted_sources": "Nicio sursă nu intră în această evaluare. Toate sursele găsite sunt listate mai jos pentru transparență."
   },
   "tier": {
     "primary": "Primar",

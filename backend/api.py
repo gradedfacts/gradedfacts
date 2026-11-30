@@ -212,6 +212,19 @@ def _sort_sources(sources: list) -> list:
     return sorted(sources, key=_source_sort_key)
 
 
+def _counts_for_rating(source) -> bool:
+    """Display rule: only primary/secondary sources at or above the relevance threshold
+    can enter the rating. Tertiary sources (incl. unregistered ones) and low-relevance
+    sources never count (see rating.counted_verifying) and are listed separately as
+    'not counted', so the visible source count matches what the rating is based on.
+    """
+    from backend.analysis.engine import MIN_RELEVANCE_SCORE
+    tier = getattr(source.tier, "value", str(source.tier))
+    if tier not in ("primary", "secondary"):
+        return False
+    return float(source.relevance_score or 0.0) >= MIN_RELEVANCE_SCORE
+
+
 def _group_sources_by_domain(sources: list) -> list[dict]:
     """Group a sorted source list by root domain, preserving sort order."""
     seen: dict[str, list] = {}
@@ -657,14 +670,17 @@ def ui_poll(
 
     live_sources = [_apply_live_registry(s) for s in sources]
     sorted_sources = _sort_sources(live_sources)
+    counted_sources = [s for s in sorted_sources if _counts_for_rating(s)]
+    not_counted_sources = [s for s in sorted_sources if not _counts_for_rating(s)]
     return templates.TemplateResponse(
         request,
         "partials/result.html",
         {
             "claim_text": claim.text,
             "judgment": active_judgment,
-            "sources": sorted_sources,
-            "grouped_sources": _group_sources_by_domain(sorted_sources),
+            "sources": counted_sources,
+            "grouped_sources": _group_sources_by_domain(counted_sources),
+            "not_counted_sources": not_counted_sources,
             "judgments": list(judgments),
             "lang": lang,
             "symmetry_counts": _get_symmetry_counts(session),

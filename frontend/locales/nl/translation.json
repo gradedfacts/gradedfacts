@@ -48,14 +48,15 @@
     "missing": "Onvoldoende bewijs"
   },
   "result": {
-    "evidence_pieces": "Bewijsstukken ({{count}})",
+    "evidence_pieces": "Meegeteld bewijs ({{count}})",
     "legend": {
       "independent_primary": "Onafhankelijke primaire bron",
       "independent_secondary": "Onafhankelijke secundaire bron",
       "compromised": "Gecompromitteerde bron",
-      "weak": "Zwak / uitgesloten"
+      "weak": "Zwak / uitgesloten",
+      "not_independent": "Niet onafhankelijk"
     },
-    "sources": "Bronnen ({{count}})",
+    "sources": "Meegetelde bronnen ({{count}})",
     "no_sources": "Er zijn geen bronnen opgeslagen voor dit oordeel.",
     "relevance": "Relevantie",
     "independent": "Onafhankelijk",
@@ -68,7 +69,13 @@
     "current": "huidig",
     "analysis_engine": "Analyse-engine:",
     "revised_because": "Herzien omdat:",
-    "affiliation_disclosure": "Affiliatieverklaring"
+    "affiliation_disclosure": "Affiliatieverklaring",
+    "not_counted_heading": "Overige gevonden bronnen — niet meegeteld ({{count}})",
+    "not_counted_note": "Alleen vermeld voor transparantie. Tertiaire bronnen (aggregators, Wikipedia, nog niet beoordeelde bronnen) en bronnen met een relevantie onder 60% tellen niet mee in de beoordeling.",
+    "reason_tertiary": "Tertiair — niet meegeteld",
+    "reason_unreviewed": "Nog niet beoordeeld — niet meegeteld",
+    "reason_low_relevance": "Relevantie onder 60% — niet meegeteld",
+    "no_counted_sources": "Geen enkele bron telt mee in deze beoordeling. Alle gevonden bronnen staan hieronder voor transparantie."
   },
   "tier": {
     "primary": "Primair",
