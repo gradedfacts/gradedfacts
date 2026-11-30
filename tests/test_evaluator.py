@@ -9,6 +9,7 @@ from backend.sources.evaluator import (
     evaluate_source,
     extract_domain,
     is_defunct_domain_url,
+    is_documented_disinformation_url,
     is_party_politician_url,
     is_social_media_url,
     is_user_content_url,
@@ -410,7 +411,7 @@ class TestDefunctDomainBlacklist:
 
 
 class TestBlacklistsNeverOverlapRegistry:
-    """No registry entry may be shadowed by ANY of the four blacklists.
+    """No registry entry may be shadowed by ANY of the five blacklists.
 
     The blacklists run before the registry lookup in evaluate_source() and match on
     extract_domain(), so an entry is dead config not only when its domain is listed
@@ -437,6 +438,7 @@ class TestBlacklistsNeverOverlapRegistry:
             "user_content": is_user_content_url,
             "party_politician": is_party_politician_url,
             "defunct": is_defunct_domain_url,
+            "documented_disinformation": is_documented_disinformation_url,
         }
         shadowed = [
             (domain, name)
@@ -449,6 +451,7 @@ class TestBlacklistsNeverOverlapRegistry:
     def test_blacklist_sets_disjoint_from_registry(self):
         from backend.sources.evaluator import (
             _DEFUNCT_DOMAIN_BLACKLIST,
+            _DOCUMENTED_DISINFORMATION_BLACKLIST,
             _PARTY_POLITICIAN_BLACKLIST,
             _SOCIAL_MEDIA_BLACKLIST,
             _USER_CONTENT_BLACKLIST,
@@ -460,5 +463,6 @@ class TestBlacklistsNeverOverlapRegistry:
             ("user_content", _USER_CONTENT_BLACKLIST),
             ("party_politician", _PARTY_POLITICIAN_BLACKLIST),
             ("defunct", _DEFUNCT_DOMAIN_BLACKLIST),
+            ("documented_disinformation", _DOCUMENTED_DISINFORMATION_BLACKLIST),
         ):
             assert not (domains & bl), f"{name} blacklist overlaps registry: {domains & bl}"
