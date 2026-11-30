@@ -2,7 +2,7 @@
   "_meta": {
     "description": "GradedFacts Unified Source Registry — all regional and international source registries merged into a single file. Supersedes the individual regional files (us_sources.json, eu_sources.json, ch_sources.json, uk_sources.json, de_sources.json, fr_sources.json, international_sources.json). Methodology: Same tier and independence criteria as the individual registries. Tier: primary = original data or official records produced by the institution; secondary = journalism citing primary sources; tertiary = aggregation or opinion. Independence: not implied by official status — assessed on documented editorial or operational independence from political direction.",
     "version": "2.0.0",
-    "last_updated": "2026-06-16",
+    "last_updated": "2026-11-30",
     "replaces": [
       "us_sources.json",
       "eu_sources.json",
@@ -7731,12 +7731,12 @@
     {
       "name": "Wien Geschichte Wiki (Stadt Wien)",
       "domain": "geschichtewiki.wien.gv.at",
-      "tier": "primary",
-      "is_independent": false,
+      "tier": "tertiary",
+      "is_independent": "neutral",
       "institution_type": "government",
-      "affiliation_note": "Official government institution of Austria. Not editorially independent.",
       "country": "AT",
-      "region": "Europe"
+      "region": "Europe",
+      "independence_note": "Wiki of the City of Vienna with user contributions. Reclassified 2026-11-30 from primary / not independent to tertiary / neutral (Marc decision 2026-11-23, Rule 11 logic as for Wikipedia)."
     },
     {
       "name": "Bundesministerium für Wirtschaft, Energie und Tourismus (BMWET)",
@@ -8685,6 +8685,66 @@
       "country": "US",
       "region": "North America",
       "independence_note": "Named editorial staff; also sells awards and partner/sponsored content — weigh such pieces accordingly."
+    },
+    {
+      "name": "Land Vorarlberg (Amt der Vorarlberger Landesregierung)",
+      "domain": "vorarlberg.at",
+      "tier": "primary",
+      "is_independent": false,
+      "institution_type": "government",
+      "affiliation_note": "Official government institution of Austria (state government of Vorarlberg). Not editorially independent.",
+      "country": "AT",
+      "region": "Europe"
+    },
+    {
+      "name": "Hessische Landeszentrale für politische Bildung (HLZ)",
+      "domain": "hlz.hessen.de",
+      "tier": "secondary",
+      "is_independent": true,
+      "institution_type": "government",
+      "independence_note": "State civic-education agency of Hesse under supervision of the State Chancellery, controlled by a nine-member Kuratorium of members of all parties in the Hessian Landtag. Same model as bpb.de (executive supervision + cross-party parliamentary Kuratorium), classified independent on the same basis. Verified 2026-11-30 (Wikipedia: HLZ).",
+      "country": "DE",
+      "region": "Europe"
+    },
+    {
+      "name": "RNZ (Radio New Zealand)",
+      "domain": "rnz.co.nz",
+      "tier": "secondary",
+      "is_independent": true,
+      "institution_type": "media",
+      "independence_note": "Crown-owned public broadcaster; editorial independence from ministerial direction protected by s. 8 Radio New Zealand Act 1995 and the RNZ Charter. State Media Monitor 2026: 'Independent State-Funded and State-Managed'. Classified like bbc.co.uk / srf.ch. Verified 2026-11-30.",
+      "country": "NZ",
+      "region": "Oceania"
+    },
+    {
+      "name": "Liechtensteiner Vaterland (Vaduzer Medienhaus AG)",
+      "domain": "vaterland.li",
+      "tier": "secondary",
+      "is_independent": false,
+      "institution_type": "media",
+      "affiliation_note": "Historically the official newspaper of the Patriotic Union (VU) party; the publisher Vaduzer Medienhaus AG has remained close to the VU (stated intent of political neutrality since 2023). Party-affiliated publication. Verified 2026-11-30 (Wikipedia: Liechtensteiner Vaterland).",
+      "country": "LI",
+      "region": "Europe"
+    },
+    {
+      "name": "News18 (Network18 Media & Investments)",
+      "domain": "news18.com",
+      "tier": "secondary",
+      "is_independent": false,
+      "institution_type": "media",
+      "affiliation_note": "Network18 is majority-owned (56.89%) by Reliance Industries (Mukesh Ambani) since 2014. Documented editorial interference after the takeover: the CNN-IBN editor-in-chief resigned citing management interference, and coverage of Reliance critics was curtailed. Verified 2026-11-30 (Wikipedia: Network18 Group).",
+      "country": "IN",
+      "region": "Asia"
+    },
+    {
+      "name": "The Independent (US edition)",
+      "domain": "the-independent.com",
+      "tier": "secondary",
+      "is_independent": true,
+      "institution_type": "media",
+      "independence_note": "US edition of The Independent, same publisher as independent.co.uk. Verified 2026-11-30: og:site_name 'The Independent', page assets served from independent.co.uk.",
+      "country": "GB",
+      "region": "Europe"
     }
   ]
 }

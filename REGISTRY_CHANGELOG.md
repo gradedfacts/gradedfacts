@@ -52,6 +52,48 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-11-30 — Registry Batch G: +6 entries, 1 reclassification, 1 blacklist addition
+
+Basis: open domains from `tools/registry_unknown_sources.py` on the production DB (2026-11-30: 26 unregistered,
+15 already blacklisted, 2 data artefacts `[` `{`, 9 open = the 23.11. "no evidence yet" list), web research
+2026-11-30, and Marc's decisions of 2026-11-23 and 2026-11-30.
+
+| Field     | Value |
+|-----------|-------|
+| Scope     | 6 new entries (888 → **894**), 1 reclassification, blacklist +1 (new category) |
+| Commit    | the commit that adds this entry ("Registry Batch G: …"); hash to be filled in afterwards |
+
+### 1. New entries
+
+| Domain | Change | institution_type | Rationale |
+|---|---|---|---|
+| `vorarlberg.at` | — / — → Primary / Not Independent | government | **§2.4 criterion 1** (state government of Vorarlberg). Decided 2026-11-23 (Batch E+F open item i). |
+| `hlz.hessen.de` | — / — → Secondary / Independent | government | No §2.4 criterion documented: supervision by the State Chancellery, but controlled by a cross-party Kuratorium of Landtag members — same model as `bpb.de` (S/I). Source: Wikipedia "Hessische Landeszentrale für politische Bildung" (2026-11-30). **§3.2 Q3:** identical for every Landeszentrale with the same structure. |
+| `rnz.co.nz` | — / — → Secondary / Independent | media | No §2.4 criterion documented: Crown-owned and Crown-funded (criterion 2 would apply on funding alone), but editorial independence is statutorily protected (s. 8 Radio New Zealand Act 1995, RNZ Charter); State Media Monitor 2026: "Independent State-Funded and State-Managed". Classified like `bbc.co.uk` / `srf.ch` (same public-broadcaster treatment). |
+| `vaterland.li` | — / — → Secondary / Not Independent | media | Official newspaper of the Patriotic Union (VU); publisher Vaduzer Medienhaus AG "has remained close to the Patriotic Union" (Wikipedia, 2026-11-30). §2.4 does not name party organs explicitly; classified per the registry rule for party publications (Batch 2026-07-02: party/ideology-bound publications → S/NI, symmetric: fair.org, wsws.org, israelnetz). **§3.2 Q3:** an organ of any other party would be classified identically. |
+| `news18.com` | — / — → Secondary / Not Independent | media | **§2.4 criterion 4** (commercial conflict of interest): majority-owned (56.89 %) by Reliance Industries, with documented editorial interference after the 2014 takeover (resignation of the CNN-IBN editor-in-chief citing management interference; coverage of Reliance critics curtailed). Source: Wikipedia "Network18 Group" (2026-11-30). **§3.2 Q3:** any outlet with the same owner-interference record would be classified identically. |
+| `the-independent.com` | — / — → Secondary / Independent | media | US edition of The Independent; same publisher as `independent.co.uk` (S/I). Verified 2026-11-30 by fetching the site (og:site_name "The Independent", assets served from independent.co.uk). |
+
+### 2. Reclassification — `geschichtewiki.wien.gv.at` (case (b))
+
+| Field     | Value |
+|-----------|-------|
+| Change    | Primary / Not Independent → **Tertiary / neutral** |
+| Rationale | Wiki of the City of Vienna with user contributions; the Rule-11 logic for Wikipedia applies (open contribution, no editorial attribution per article). Marc decision 2026-11-23 (Batch E+F open item ii). `affiliation_note` removed (no longer NI). |
+
+### 3. Blacklist — new category `_DOCUMENTED_DISINFORMATION_BLACKLIST` (`backend/sources/evaluator.py`)
+
+| Domain | Change | Rationale |
+|---|---|---|
+| `aninews.in` | added | ANI amplified a network of fake news websites and quoted experts and think tanks that did not exist (EU DisinfoLab "Indian Chronicles" 2020 and follow-up 2023, reported by OCCRP). Criterion of the new category: independently documented, systematic **fabrication of sources** — not political orientation. Marc decision 2026-11-30 (blacklist rather than S/NI or tertiary). |
+
+### 4. Reviewed and deliberately not registered
+
+`geschichte-schweiz.ch`, `loiavocat.fr` (no imprint/operator found — remain unregistered, i.e. treated as tertiary / not yet reviewed);
+`bundeswehr.de`, `niedersachsen.de`, `wien.gv.at`, `stlouisfed.org` (umbrella domains of registered subdomains, never a hit — decision 13, no umbrella domains).
+
+---
+
 ## 2026-11-23 — Registry Batch E+F: +111 entries, blacklist changes, msnbc.com fact correction
 
 Basis: `docs/registry_review/Registry_Batch_E_Review.md` (§6 overrides §3/§4),
@@ -62,7 +104,7 @@ Collision rule: (a) same facts → keep existing; (b) changed facts → correct 
 | Field     | Value |
 |-----------|-------|
 | Scope     | 111 new entries (777 → **888**), 1 fact correction (`msnbc.com`), 4 note extensions (CH Media), blacklist: +3 / −1 |
-| Commit    | the commit that adds this entry ("Registry Batch E+F: +111 entries, …"); hash to be filled in afterwards, as in `a06ab72` |
+| Commit    | `4436d44` (filled in 2026-11-30) |
 
 ### 1. Fact correction — `msnbc.com` (case (b), NOT a reclassification)
 

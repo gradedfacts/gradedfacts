@@ -214,6 +214,21 @@ def is_defunct_domain_url(url: str) -> bool:
     return extract_domain(url) in _DEFUNCT_DOMAIN_BLACKLIST
 
 
+# Outlets with independently documented, systematic use of FABRICATED sources
+# (non-existent experts, think tanks or websites). The criterion is documented source
+# fabrication — never political orientation or criticism of an outlet — and must be
+# applied symmetrically to every country and political direction. Each entry names
+# the documenting investigation and the date it was verified.
+_DOCUMENTED_DISINFORMATION_BLACKLIST: frozenset[str] = frozenset({
+    "aninews.in",   # ANI: amplified a network of fake news sites and quoted non-existent experts/think tanks (EU DisinfoLab "Indian Chronicles" 2020 + follow-up 2023, reported by OCCRP), verified 2026-11-30
+})
+
+
+def is_documented_disinformation_url(url: str) -> bool:
+    """Return True if the URL belongs to an outlet with documented source fabrication."""
+    return extract_domain(url) in _DOCUMENTED_DISINFORMATION_BLACKLIST
+
+
 _GENERIC_AFFILIATION_NOTE = (
     "Source is not editorially independent; specific affiliation not documented."
 )
@@ -225,7 +240,7 @@ def evaluate_source(src: dict) -> dict | None:
 
     Returns a new dict (or the same object if no changes are needed).
     Returns None when the URL is on any blacklist (social media, user content,
-    party/politician, defunct/parked) — callers must filter.
+    party/politician, defunct/parked, documented source fabrication) — callers must filter.
     """
     url = src.get("url", "")
     if url and is_social_media_url(url):
@@ -239,6 +254,9 @@ def evaluate_source(src: dict) -> dict | None:
         return None
     if url and is_defunct_domain_url(url):
         logger.warning("[BLACKLIST] Defunct/parked domain excluded: %s", url)
+        return None
+    if url and is_documented_disinformation_url(url):
+        logger.warning("[BLACKLIST] Documented source fabrication excluded: %s", url)
         return None
     _is_unregistered = bool(url) and lookup_source_all_registries(url) is None
 
