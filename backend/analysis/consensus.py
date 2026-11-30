@@ -24,6 +24,7 @@ import logging
 import uuid
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from dataclasses import dataclass
+from typing import NamedTuple
 
 from mistralai.client import Mistral
 
@@ -45,7 +46,7 @@ from backend.analysis.engine import (
     _phase1_search,
     _phase2_judgment,
     _sources_unusable,
-    _strong_source_domains,
+    _strong_source_domains, is_soft_state_source,
     _coerce_sources,
     _get_no_search_results_message,
     _log_source_parse_failure,
@@ -56,8 +57,8 @@ from backend.analysis.engine import (
 from sqlalchemy import func, select as _sa_select, update
 
 from backend.analysis.rating import (
-    EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier,
-    counted_verifying, derive_rating, verified_threshold_met,
+    EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier, ThresholdCount,
+    apply_threshold_caps, counted_sources, derive_rating,
 )
 from backend.analysis.engine import independence_bool, independence_label
 from backend.config import settings
@@ -436,9 +437,19 @@ def _resolve_consensus(
 
 # ── Source processing (shared logic, same rules as engine.py) ─────────────────
 
+class ProcessedSources(NamedTuple):
+    sources_data: list[dict]
+    derived: EpistemicRating
+    has_independent_qualifying: bool
+    independent_secondary_verifying: int
+    verifying_tiers: list[SourceTier]
+    verifying: ThresholdCount
+    debunking: ThresholdCount
+
+
 def _process_sources(
     sources_raw: list[dict],
-) -> tuple[list[dict], EpistemicRating, bool, int, list[SourceTier]]:
+) -> ProcessedSources:
     """
     Apply evaluate_source(), filter by relevance, downgrade non-independent primaries,
     and derive an algorithmic rating from the resulting tiers.
@@ -447,14 +458,15 @@ def _process_sources(
     for threshold purposes (e.g. three CBS articles = one unique source). All sources
     remain in the returned list for UI display.
 
-    Returns (sources_data, derived_rating, has_independent_qualifying_source,
-             independent_secondary_verifying_count, verifying_tiers).
-    - has_independent_qualifying_source: True when ≥1 independent primary/secondary source
-      passes the relevance threshold — required for VERIFIED and DEBUNKED.
-    - independent_secondary_verifying_count: count of independent secondary verifying sources
-      after domain dedup (for THE RULE secondary path to VERIFIED).
-    - verifying_tiers: domain-dedup-aware list of tiers for supporting sources; used directly
-      by verified_threshold_met() in the threshold cap.
+    Returns ProcessedSources(sources_data, derived, has_independent_qualifying,
+             independent_secondary_verifying, verifying_tiers, verifying, debunking).
+    - has_independent_qualifying: True when ≥1 independent primary/secondary source
+      passes the relevance threshold.
+    - verifying / debunking: ThresholdCount per side (independent + soft state sources after
+      relevance filter, institution-slot dedup and wire-agency dedup) — the input of
+      rating.apply_threshold_caps / threshold_met (THE RULE, symmetric for VERIFIED and DEBUNKED).
+    - verifying_tiers / independent_secondary_verifying: kept for logging, the consensus
+      tiebreak and the display.
     """
     if sources_raw is None:
         sources_raw = []
@@ -485,12 +497,13 @@ def _process_sources(
     # Domain dedup and agency cascade dedup compose independently — see engine.py comments.
     seen_domains: set[str] = set()
     strong_domains = _strong_source_domains(sources_data)
-    seen_agencies: set[str] = set()
+    seen_agencies: set[tuple[bool, str]] = set()
     agency_skip_count: dict[str, int] = {}
     verifying_tiers: list[SourceTier] = []
     debunking_tiers: list[SourceTier] = []
     has_independent_qualifying = False
     independent_secondary_verifying_count = 0
+    side_counts = {True: {"independent": 0, "soft_state": 0}, False: {"independent": 0, "soft_state": 0}}
 
     for src in sources_data:
         if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
@@ -512,32 +525,57 @@ def _process_sources(
                 continue
             seen_domains.add(domain)
         is_indep = independence_bool(src.get("is_independent", True))
+        supports = src.get("supports_claim", False)
+        orig_tier = tier
         if not is_indep and tier is SourceTier.PRIMARY:
             tier = SourceTier.SECONDARY
-        if is_indep and tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
-            has_independent_qualifying = True
-        supports = src.get("supports_claim", False)
-        if supports and is_indep and tier is SourceTier.SECONDARY:
-            # Agency cascade dedup: reprints of the same wire story count as one.
+        if is_indep and tier is SourceTier.SECONDARY:
+            # Agency cascade dedup (both sides, symmetric): reprints of the same wire story count once.
             _agency = detect_wire_agency(src.get("title", ""), src.get("excerpt", ""))
             if _agency:
-                if _agency in seen_agencies:
+                if (bool(supports), _agency) in seen_agencies:
                     agency_skip_count[_agency] = agency_skip_count.get(_agency, 0) + 1
                     continue
-                seen_agencies.add(_agency)
+                seen_agencies.add((bool(supports), _agency))
+        if is_indep and tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+            has_independent_qualifying = True
+        if supports and is_indep and tier is SourceTier.SECONDARY:
             independent_secondary_verifying_count += 1
+        if orig_tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+            _side = side_counts[bool(supports)]
+            if is_indep:
+                _side["independent"] += 1
+            elif is_soft_state_source(src):
+                _side["soft_state"] += 1
         (verifying_tiers if supports else debunking_tiers).append(tier)
 
     for _agency, _n_skipped in agency_skip_count.items():
         logger.warning("[AGENCY-DEDUP] agency=%s collapsed=%d", _agency, _n_skipped + 1)
 
+    verifying_count = ThresholdCount(**side_counts[True])
+    debunking_count = ThresholdCount(**side_counts[False])
     derived = derive_rating(EvidenceSummary(
         verifying_tiers=verifying_tiers,
         debunking_tiers=debunking_tiers,
         has_independent_qualifying_source=has_independent_qualifying,
-        independent_secondary_verifying_count=independent_secondary_verifying_count,
+        verifying=verifying_count,
+        debunking=debunking_count,
     ))
-    return sources_data, derived, has_independent_qualifying, independent_secondary_verifying_count, verifying_tiers
+    return ProcessedSources(sources_data, derived, has_independent_qualifying,
+                            independent_secondary_verifying_count, verifying_tiers,
+                            verifying_count, debunking_count)
+
+
+def _log_threshold_cap(claim_id: str, leg: str, cap: str, verifying: ThresholdCount,
+                       debunking: ThresholdCount) -> None:
+    logger.warning(
+        "[THRESHOLD-CAP] claim %s (%s): %s (verifying independent=%d soft_state=%d counted=%d; "
+        "debunking independent=%d soft_state=%d counted=%d; need %d).",
+        claim_id, leg, cap,
+        verifying.independent, verifying.soft_state, counted_sources(verifying),
+        debunking.independent, debunking.soft_state, counted_sources(debunking),
+        MIN_VERIFIED_SOURCES,
+    )
 
 
 def _rating_from_data(data: dict, derived: EpistemicRating, claim_id: str) -> EpistemicRating:
@@ -741,9 +779,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         # Mistral-only path: Claude's search returned nothing or Claude failed.
         assert mistral_data is not None  # guaranteed by the both-None gate above
         logger.warning("[SINGLE-MODEL] Claude unavailable for claim %s; Mistral decides alone.", claim_id)
-        m_sources, m_derived, m_has_qualifying, m_indep_secondary, m_verifying_tiers = _process_sources(
-            mistral_data.get("sources") or []
-        )
+        (m_sources, m_derived, m_has_qualifying, m_indep_secondary, m_verifying_tiers,
+         m_verifying, m_debunking) = _process_sources(mistral_data.get("sources") or [])
         _pending_judgment_id = str(uuid.uuid4())
         evaluated_sources = [
             EvaluatedSource(
@@ -762,13 +799,9 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             if src.get("url") or src.get("title")
         ]
         m_rating = _rating_from_data(mistral_data, m_derived, claim_id)
-        if m_rating is EpistemicRating.VERIFIED and not verified_threshold_met(
-            m_verifying_tiers, m_indep_secondary
-        ):
-            logger.warning(
-                "[THRESHOLD-CAP] claim %s (Mistral-only): model said VERIFIED but threshold not met → SPECULATIVE.",
-                claim_id,
-            )
+        m_rating, _cap = apply_threshold_caps(m_rating, m_verifying, m_debunking)
+        if _cap:
+            _log_threshold_cap(claim_id, "Mistral-only", _cap, m_verifying, m_debunking)
             if len(m_verifying_tiers) == 0:
                 _raw_mistral = mistral_data.get("sources") or []
                 logger.warning(
@@ -776,7 +809,6 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                     claim_id,
                     [(s.get("url", ""), s.get("relevance_score")) for s in _raw_mistral if isinstance(s, dict)],
                 )
-            m_rating = EpistemicRating.SPECULATIVE
         if not m_has_qualifying and m_rating in (EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED):
             logger.warning(
                 "claim %s: hard quality gate (Mistral-only) — no independent qualifying source; "
@@ -817,7 +849,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
 
     # ── Process Claude's sources and derive its rating ────────────────────────
     # (claude_data is guaranteed non-None beyond this point)
-    claude_sources, claude_derived, claude_has_qualifying, claude_indep_secondary_verifying, claude_verifying_tiers = _process_sources(claude_data.get("sources") or [])
+    (claude_sources, claude_derived, claude_has_qualifying, claude_indep_secondary_verifying,
+     claude_verifying_tiers, claude_verifying, claude_debunking) = _process_sources(claude_data.get("sources") or [])
 
     # Pre-generate the consensus judgment ID so all source rows (both Claude's and
     # Mistral's) can reference it before the Judgment object is created.
@@ -854,15 +887,9 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     # Threshold cap: enforce THE RULE on model-declared VERIFIED (Claude). Only caps downward.
     # claude_verifying_tiers and claude_indep_secondary_verifying come from _process_sources()
     # and are fully domain-dedup-aware — identical logic to engine.py and the Mistral cap.
-    if claude_rating is EpistemicRating.VERIFIED and not verified_threshold_met(
-        claude_verifying_tiers, claude_indep_secondary_verifying
-    ):
-        logger.warning(
-            "[THRESHOLD-CAP] claim %s (Claude): model said VERIFIED but threshold not met "
-            "(verifying=%d counted_non_tertiary=%d indep_secondary=%d) → SPECULATIVE.",
-            claim_id, len(claude_verifying_tiers), counted_verifying(claude_verifying_tiers),
-            claude_indep_secondary_verifying,
-        )
+    claude_rating, _cap = apply_threshold_caps(claude_rating, claude_verifying, claude_debunking)
+    if _cap:
+        _log_threshold_cap(claim_id, "Claude", _cap, claude_verifying, claude_debunking)
         if len(claude_verifying_tiers) == 0:
             _raw_claude = claude_data.get("sources") or []
             logger.warning(
@@ -870,7 +897,6 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                 claim_id,
                 [(s.get("url", ""), s.get("relevance_score")) for s in _raw_claude if isinstance(s, dict)],
             )
-        claude_rating = EpistemicRating.SPECULATIVE
 
     # Hard quality gate — cannot be overridden by model judgment.
     if not claude_has_qualifying and claude_rating in (EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED):
@@ -902,21 +928,19 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         # path at line 558.  This gives us mistral_has_qualifying for the hard quality
         # gate below, plus mistral_verifying_tiers / mistral_indep_secondary for the
         # threshold cap, all with correct domain-dedup and independence rules applied.
-        mistral_sources_eval, _, mistral_has_qualifying, mistral_indep_secondary, mistral_verifying_tiers = _process_sources(
+        (mistral_sources_eval, _, mistral_has_qualifying, mistral_indep_secondary,
+         mistral_verifying_tiers, mistral_verifying, mistral_debunking) = _process_sources(
             mistral_data.get("sources", [])
         )
         mistral_source_quality = _source_quality_score(mistral_sources_eval)
 
         # Threshold cap: enforce THE RULE on model-declared VERIFIED (Mistral). Only caps downward.
-        if mistral_rating is EpistemicRating.VERIFIED and not verified_threshold_met(
-            mistral_verifying_tiers, mistral_indep_secondary
-        ):
-            logger.warning(
-                "[THRESHOLD-CAP] claim %s (Mistral): model said VERIFIED but threshold not met "
-                "(verifying=%d counted_non_tertiary=%d indep_secondary=%d) → SPECULATIVE.",
-                claim_id, len(mistral_verifying_tiers), counted_verifying(mistral_verifying_tiers),
-                mistral_indep_secondary,
-            )
+        if mistral_rating is not None:
+            mistral_rating, _cap = apply_threshold_caps(mistral_rating, mistral_verifying, mistral_debunking)
+        else:
+            _cap = None
+        if _cap:
+            _log_threshold_cap(claim_id, "Mistral", _cap, mistral_verifying, mistral_debunking)
             if len(mistral_verifying_tiers) == 0:
                 _raw_mistral = mistral_data.get("sources") or []
                 logger.warning(
@@ -924,7 +948,6 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                     claim_id,
                     [(s.get("url", ""), s.get("relevance_score")) for s in _raw_mistral if isinstance(s, dict)],
                 )
-            mistral_rating = EpistemicRating.SPECULATIVE
 
         # Hard quality gate — identical logic to Claude's gate above (lines 612-619).
         if not mistral_has_qualifying and mistral_rating in (EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED):

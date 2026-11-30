@@ -16,8 +16,8 @@ except ImportError:
     _LANGDETECT_AVAILABLE = False
 
 from backend.analysis.rating import (
-    EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier,
-    counted_verifying, derive_rating, verified_threshold_met,
+    EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier, ThresholdCount,
+    apply_threshold_caps, counted_sources, derive_rating,
 )
 from backend.config import settings
 from backend.db.models import Claim, EvaluatedSource, Judgment
@@ -171,6 +171,17 @@ def independence_bool(val) -> bool:
     return True
 
 
+STATE_PRESSURE_FIELD = "political_pressure_documented"
+
+
+def is_soft_state_source(src: dict) -> bool:
+    """Not-independent state source WITHOUT documented political pressure (registry field
+    political_pressure_documented=False). At most one may count toward a threshold, only
+    alongside ≥2 independent sources (rating.counted_sources). Shared with consensus.py."""
+    return (not independence_bool(src.get("is_independent", True))
+            and src.get(STATE_PRESSURE_FIELD) is False)
+
+
 def independence_label(val) -> str:
     """
     Return the three-state display label for is_independent.
@@ -224,10 +235,10 @@ judgment — not advocacy for any political side.
 CURRENT DATE (Europe/Zurich): {current_date}. Use this as 'today' for all temporal reasoning. Do not rely on your training cutoff for what is past or future.
 
 EPISTEMIC RATINGS:
-  VERIFIED    — factually correct; backed by ≥3 relevant verifying sources AND (≥1 independent Primary OR ≥2 independent Secondary sources)
+  VERIFIED    — factually correct; backed by ≥3 relevant INDEPENDENT primary or secondary sources (see SOURCE QUALITY REQUIREMENT)
   SPECULATIVE — plausible but not conclusively provable with current evidence
-  DEBUNKED    — factually false; primary or secondary counter-evidence documented
-  MISSING     — insufficient evidence; fewer than 2 sources with relevance ≥0.6 found
+  DEBUNKED    — factually false; ≥3 relevant INDEPENDENT primary or secondary sources with direct counter-evidence
+  MISSING     — insufficient evidence: fewer than 2 sources with relevance ≥0.6 found, or the evidence contradicts the claim but does not reach the DEBUNKED threshold
 
 SOURCE TIERS:
   primary   — original data, official documents, government records, peer-reviewed studies
@@ -261,7 +272,7 @@ SOURCE INDEPENDENCE:
 HARD RULES — never violate:
   1. Your own unverified analysis counts as zero sources.
   2. Only sources with relevance_score ≥0.6 count toward rating thresholds.
-  3. VERIFIED requires ≥3 relevant sources; DEBUNKED requires ≥2.
+  3. VERIFIED and DEBUNKED each require ≥3 relevant independent sources (see SOURCE QUALITY REQUIREMENT).
   4. Return at most 8 sources total. Prioritise primary and independent sources.
   5. Only tertiary sources → rating is capped at SPECULATIVE, never VERIFIED.
   6. Apply identical scrutiny regardless of political direction (symmetry).
@@ -324,18 +335,20 @@ conclusion in plain descriptive language — describe what the evidence shows, n
 verdict label to assign. The verdict belongs exclusively in the structured rating field.
 
 SOURCE QUALITY REQUIREMENT:
-  - VERIFIED requires ≥3 relevant verifying sources AND (≥1 INDEPENDENT Primary OR ≥2 INDEPENDENT Secondary sources).
-    Not-independent Primary sources (government agencies, state-controlled institutions) do NOT count
-    toward either requirement. Fewer than 3 relevant verifying sources, or none independent → SPECULATIVE.
-  - DEBUNKED requires at least 2 Primary or independent Secondary sources with direct counter-evidence
-  - Tertiary sources (aggregators, Wikipedia, commercial portals, industry associations)
-    may appear in the sources list for context but do NOT count toward the rating threshold
-  - If only Tertiary sources are available → maximum rating is SPECULATIVE, never VERIFIED or DEBUNKED
-  - Actively seek Primary sources first: official statistics, government data,
-    peer-reviewed research, court decisions
-  - Then seek Secondary sources: reputable journalism, academic analysis,
-    established research institutes
-  - Tertiary sources may be listed but must be clearly labeled and never used as sole evidence basis
+  - VERIFIED requires ≥3 relevant INDEPENDENT primary or secondary sources that verify the claim.
+    Several pages of the same institution, or reprints of the same wire-agency story, count once.
+  - DEBUNKED requires exactly the same: ≥3 relevant INDEPENDENT primary or secondary sources with
+    direct counter-evidence (symmetric to VERIFIED).
+  - Not-independent sources do NOT count. Single exception: at most ONE not-independent official
+    source of a government, parliament or public authority may count as the third source, and only
+    together with at least 2 independent sources. Official sources of governments under documented
+    political pressure, of parties to an ongoing armed conflict, and of intelligence services never count.
+  - Below the threshold: if the evidence supports the claim → SPECULATIVE; if the evidence contradicts
+    the claim → MISSING (never present a contradicted claim as plausible).
+  - Tertiary sources (aggregators, Wikipedia, commercial portals, industry associations) and sources
+    not yet reviewed may appear in the sources list for context but NEVER count toward a rating threshold.
+  - Seek independent sources: official statistics offices, courts, archives, peer-reviewed research,
+    reputable journalism, academic analysis, established research institutes.
 
 TIMEZONE RULE:
 When evaluating date claims, interpret the date in the timezone of the country/institution named in the claim — not in the timezone of the sources.
@@ -1518,12 +1531,13 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     # A tertiary source never blocks a primary/secondary source of the same domain
     # (e.g. geschichtewiki.wien.gv.at vs wien.gv.at): it is ignored instead. Order-independent.
     strong_domains = _strong_source_domains(sources_data)
-    seen_agencies: set[str] = set()        # first occurrence per wire agency
+    seen_agencies: set[tuple[bool, str]] = set()  # first occurrence per (side, wire agency)
     agency_skip_count: dict[str, int] = {}  # tracks skips for audit logging
     verifying_tiers: list[SourceTier] = []
     debunking_tiers: list[SourceTier] = []
     has_independent_qualifying = False
     independent_secondary_verifying_count = 0
+    side_counts = {True: {"independent": 0, "soft_state": 0}, False: {"independent": 0, "soft_state": 0}}
 
     for src in sources_data:
         relevance = float(src.get("relevance_score", 0.0))
@@ -1539,9 +1553,9 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
             tier = SourceTier.TERTIARY
         effective_tier = SourceTier.SECONDARY if (not is_indep and tier is SourceTier.PRIMARY) else tier
 
-        # Wire-agency attribution — only relevant for independent secondary verifying sources.
+        # Wire-agency attribution — independent secondary sources, on both sides (symmetric).
         _src_agency: str | None = None
-        if supports and is_indep and effective_tier is SourceTier.SECONDARY:
+        if is_indep and effective_tier is SourceTier.SECONDARY:
             _src_agency = detect_wire_agency(src.get("title", ""), src.get("excerpt", ""))
 
         skip_reason = None
@@ -1551,7 +1565,7 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
             skip_reason = f"tertiary; domain '{domain}' has a primary/secondary source"
         elif domain and domain in seen_domains:
             skip_reason = f"domain '{domain}' already counted"
-        elif _src_agency and _src_agency in seen_agencies:
+        elif _src_agency and (bool(supports), _src_agency) in seen_agencies:
             skip_reason = f"agency '{_src_agency}' already counted"
             agency_skip_count[_src_agency] = agency_skip_count.get(_src_agency, 0) + 1
 
@@ -1569,7 +1583,13 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
         if domain:
             seen_domains.add(domain)
         if _src_agency:
-            seen_agencies.add(_src_agency)
+            seen_agencies.add((bool(supports), _src_agency))
+        if tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+            _side = side_counts[bool(supports)]
+            if is_indep:
+                _side["independent"] += 1
+            elif is_soft_state_source(src):
+                _side["soft_state"] += 1
         tier = effective_tier
         if is_indep and tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
             has_independent_qualifying = True
@@ -1581,10 +1601,12 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     for _agency, _n_skipped in agency_skip_count.items():
         logger.warning("[AGENCY-DEDUP] agency=%s collapsed=%d", _agency, _n_skipped + 1)
 
+    verifying_count = ThresholdCount(**side_counts[True])
+    debunking_count = ThresholdCount(**side_counts[False])
     logger.warning(
         "claim %s [hard rule pre-check] has_independent_qualifying=%s "
-        "indep_secondary_verifying=%d verifying_tiers=%s debunking_tiers=%s",
-        claim_id, has_independent_qualifying, independent_secondary_verifying_count,
+        "verifying=%s debunking=%s verifying_tiers=%s debunking_tiers=%s",
+        claim_id, has_independent_qualifying, verifying_count, debunking_count,
         [t.value for t in verifying_tiers],
         [t.value for t in debunking_tiers],
     )
@@ -1593,7 +1615,8 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
         verifying_tiers=verifying_tiers,
         debunking_tiers=debunking_tiers,
         has_independent_qualifying_source=has_independent_qualifying,
-        independent_secondary_verifying_count=independent_secondary_verifying_count,
+        verifying=verifying_count,
+        debunking=debunking_count,
     ))
 
     # Model's explicit rating always takes precedence; derive_rating() is fallback only.
@@ -1610,21 +1633,18 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     else:
         rating = derived_rating
 
-    # Threshold cap (Step 3): enforce THE RULE on model-declared VERIFIED.
+    # Threshold caps: enforce THE RULE on model-declared VERIFIED and DEBUNKED (symmetric).
     # Only caps downward — never upgrades a lower rating.
-    if rating is EpistemicRating.VERIFIED and not verified_threshold_met(
-        verifying_tiers, independent_secondary_verifying_count
-    ):
+    rating, _cap = apply_threshold_caps(rating, verifying_count, debunking_count)
+    if _cap:
         logger.warning(
-            "[THRESHOLD-CAP] claim %s: model said VERIFIED but threshold not met "
-            "(verifying=%d counted_non_tertiary=%d indep_primary=%d indep_secondary=%d) → SPECULATIVE.",
-            claim_id,
-            len(verifying_tiers),
-            counted_verifying(verifying_tiers),
-            sum(1 for t in verifying_tiers if t is SourceTier.PRIMARY),
-            independent_secondary_verifying_count,
+            "[THRESHOLD-CAP] claim %s: %s (verifying independent=%d soft_state=%d counted=%d; "
+            "debunking independent=%d soft_state=%d counted=%d; need %d).",
+            claim_id, _cap,
+            verifying_count.independent, verifying_count.soft_state, counted_sources(verifying_count),
+            debunking_count.independent, debunking_count.soft_state, counted_sources(debunking_count),
+            MIN_VERIFIED_SOURCES,
         )
-        rating = EpistemicRating.SPECULATIVE
 
     # Hard quality gate — cannot be overridden by model judgment.
     # VERIFIED and DEBUNKED require at least one independent primary or secondary source.

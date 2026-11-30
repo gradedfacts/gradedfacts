@@ -507,6 +507,21 @@ _THREE_DISTINCT_PRIMARIES = [
 ]
 
 
+# The same three sources as counter-evidence (supports_claim=False) — DEBUNKED needs ≥3
+# counted independent counter-sources since 2026-11-30 (symmetric to VERIFIED).
+_THREE_DISTINCT_DEBUNKING = [dict(s, supports_claim=False) for s in _THREE_DISTINCT_PRIMARIES]
+# Three independent SECONDARY counter-sources (no primary) — weaker than _THREE_DISTINCT_PRIMARIES
+# in the tiebreak tuple, used where a polarity margin must be met.
+_THREE_SECONDARY_DEBUNKING = [
+    {"url": "https://www.nzz.ch/a", "tier": "secondary", "is_independent": True,
+     "relevance_score": 0.9, "supports_claim": False},
+    {"url": "https://www.theguardian.com/b", "tier": "secondary", "is_independent": True,
+     "relevance_score": 0.9, "supports_claim": False},
+    {"url": "https://www.bbc.com/c", "tier": "secondary", "is_independent": True,
+     "relevance_score": 0.9, "supports_claim": False},
+]
+
+
 def _make_mock_session(claim_text: str = "Test claim"):
     mock_claim = MagicMock()
     mock_claim.text = claim_text
@@ -607,9 +622,10 @@ class TestAnalyzeClaimWithConsensus:
         """
         Full cascade with zero sources on both legs:
           1. Claude's THRESHOLD-CAP fires (0 verifying sources) → VERIFIED → SPECULATIVE.
-          2. Mistral's hard quality gate fires (no independent qualifying source) → DEBUNKED → SPECULATIVE.
-          3. Both models agree on SPECULATIVE after their individual gates.
-          4. The 0-combined-sources gate fires (evaluated_sources is empty) → SPECULATIVE → MISSING.
+          2. Mistral's debunking threshold cap fires (0 counted counter-sources) → DEBUNKED → MISSING
+             (changed 2026-11-30: below the threshold a contradicted claim is MISSING).
+          3. The models disagree (SPECULATIVE vs MISSING); consensus resolves.
+          4. The 0-combined-sources gate turns any remaining SPECULATIVE into MISSING.
 
         evaluated_sources is empty because both legs supplied sources=[] — zero EvaluatedSource
         rows were produced. This is the genuine 0-source case (not "sources present but none
@@ -622,14 +638,13 @@ class TestAnalyzeClaimWithConsensus:
 
         assert j.rating == EpistemicRating.MISSING
         assert j.consensus_rating == EpistemicRating.MISSING
-        # Both legs independently capped to SPECULATIVE before the 0-sources gate fires.
-        assert j.models_agree is True
+        assert j.mistral_rating == EpistemicRating.MISSING.value
 
     def test_models_disagree_rationale_includes_both_verdicts(self):
-        # Mistral must have a qualifying source so DEBUNKED survives the hard quality gate;
-        # Claude has 3 primaries, Mistral has 1 → polarity conflict with clear margin.
+        # Both legs must survive their threshold caps (≥3 counted sources each);
+        # Claude has an independent primary, Mistral only secondaries → polarity margin met.
         claude_j = {"rationale": "Claude says verified.", "sources": _THREE_DISTINCT_PRIMARIES, "rating": "verified"}
-        mistral_j = {"rationale": "Mistral says debunked.", "sources": [_THREE_DISTINCT_PRIMARIES[0]], "rating": "debunked"}
+        mistral_j = {"rationale": "Mistral says debunked.", "sources": _THREE_SECONDARY_DEBUNKING, "rating": "debunked"}
 
         j, _ = _run_consensus(claude_j, mistral_j)
 
@@ -642,7 +657,7 @@ class TestAnalyzeClaimWithConsensus:
         # Equal source quality (3 independent primaries each) → polarity margin not met → SPECULATIVE.
         # Claude needs sources to survive the threshold cap and keep its VERIFIED rating.
         claude_j = {"rationale": "Claude says verified.", "sources": _THREE_DISTINCT_PRIMARIES, "rating": "verified"}
-        mistral_j = {"rationale": "Mistral says debunked.", "sources": _THREE_DISTINCT_PRIMARIES, "rating": "debunked"}
+        mistral_j = {"rationale": "Mistral says debunked.", "sources": _THREE_DISTINCT_DEBUNKING, "rating": "debunked"}
 
         j, _ = _run_consensus(claude_j, mistral_j)
 
@@ -879,10 +894,10 @@ class TestAnalyzeClaimWithConsensus:
 
         claude_j = {
             "rationale": "Claude debunked.",
-            "sources": _THREE_INDEPENDENT_PRIMARIES,
+            "sources": _THREE_DISTINCT_DEBUNKING,
             "rating": "debunked",
         }
-        mistral_j = {"rationale": "Mistral debunked.", "sources": [_THREE_DISTINCT_PRIMARIES[0]], "rating": "debunked"}
+        mistral_j = {"rationale": "Mistral debunked.", "sources": _THREE_DISTINCT_DEBUNKING, "rating": "debunked"}
 
         j, sources = _run_consensus(claude_j, mistral_j)
 
@@ -1196,8 +1211,9 @@ class TestBraveIntegration:
 
     def test_mistral_hard_quality_gate_debunked_no_qualifying_downgraded(self):
         """
-        FIX 2: Mistral declares DEBUNKED but has no independent qualifying source.
-        The gate must downgrade to SPECULATIVE — same rule as for VERIFIED.
+        Mistral declares DEBUNKED but has no counted counter-source. Changed 2026-11-30:
+        the debunking threshold cap fires first → MISSING (not SPECULATIVE, which would
+        present a contradicted claim as plausible).
         """
         claude_j = {"rationale": "Claude speculative.", "sources": [], "rating": "speculative"}
         mistral_j = {
@@ -1208,17 +1224,17 @@ class TestBraveIntegration:
 
         j, _ = _run_consensus(claude_j, mistral_j)
 
-        assert j.mistral_rating == EpistemicRating.SPECULATIVE.value
+        assert j.mistral_rating == EpistemicRating.MISSING.value
 
     def test_mistral_hard_quality_gate_does_not_fire_when_qualifying_source_present(self):
         """
-        FIX 2: Mistral DEBUNKED with an independent primary source must NOT be downgraded.
-        The gate only fires when mistral_has_qualifying is False.
+        Mistral DEBUNKED with ≥3 independent counter-sources must NOT be downgraded —
+        neither by the threshold cap nor by the hard quality gate.
         """
         claude_j = {"rationale": "Claude speculative.", "sources": [], "rating": "speculative"}
         mistral_j = {
             "rationale": "Mistral says debunked.",
-            "sources": [_THREE_DISTINCT_PRIMARIES[0]],
+            "sources": _THREE_DISTINCT_DEBUNKING,
             "rating": "debunked",
         }
 
@@ -1268,17 +1284,19 @@ class TestBraveIntegration:
         # evaluate_source() may downgrade it. To guarantee verifying=0 we patch
         # _process_sources to return empty tiers while keeping the raw source list intact.
         from unittest.mock import patch
-        from backend.analysis.rating import EpistemicRating as ER, SourceTier
+        from backend.analysis.rating import EpistemicRating as ER, SourceTier, ThresholdCount
+        from backend.analysis import consensus as cons
 
-        empty_result = (
+        empty_result = cons.ProcessedSources(
             [{"url": "https://example.com/x", "tier": "primary",
               "is_independent": True, "relevance_score": 0.9, "supports_claim": True}],
             ER.SPECULATIVE,  # derived
             False,           # has_independent_qualifying
-            0,               # indep_secondary_verifying_count
-            [],              # verifying_tiers — empty → cap will fire
+            0,               # independent_secondary_verifying
+            [],              # verifying_tiers — empty
+            ThresholdCount(),  # verifying — nothing counted → cap will fire
+            ThresholdCount(),  # debunking
         )
-        from backend.analysis import consensus as cons
         with patch.object(cons, "_process_sources", return_value=empty_result), \
              caplog.at_level(logging.WARNING):
             _run_consensus(claude_j, None, mistral_key="")

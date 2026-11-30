@@ -215,7 +215,7 @@ def _sort_sources(sources: list) -> list:
 def _counts_for_rating(source) -> bool:
     """Display rule: only primary/secondary sources at or above the relevance threshold
     can enter the rating. Tertiary sources (incl. unregistered ones) and low-relevance
-    sources never count (see rating.counted_verifying) and are listed separately as
+    sources never count (see rating.counted_sources) and are listed separately as
     'not counted', so the visible source count matches what the rating is based on.
     """
     from backend.analysis.engine import MIN_RELEVANCE_SCORE

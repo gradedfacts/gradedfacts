@@ -127,6 +127,7 @@ def apply_registry_override(source: dict) -> dict:
         updated["is_independent"] = "neutral"
         updated["counts_for_threshold"] = False
         updated.pop("affiliation_note", None)
+        updated.pop("political_pressure_documented", None)
         return updated
 
     updated = dict(source)
@@ -134,7 +135,7 @@ def apply_registry_override(source: dict) -> dict:
     updated["tier"] = entry["tier"]
     if "counts_for_threshold" in entry:
         updated["counts_for_threshold"] = entry["counts_for_threshold"]
-    for field in ("country", "region", "institution_type"):
+    for field in ("country", "region", "institution_type", "political_pressure_documented"):
         if field in entry:
             updated[field] = entry[field]
     if "affiliation_note" in entry:

@@ -62,9 +62,9 @@ def _sec(url: str, title: str, excerpt: str = "") -> dict:
 
 
 def _nonindep_sec(url: str) -> dict:
-    """Non-independent secondary verifying source: counts toward the ≥3 requirement,
-    but toward NO independence path. Used as neutral filler so agency-dedup tests keep
-    their meaning after tertiary sources stopped counting (2026-11-30)."""
+    """Non-independent, non-state secondary verifying source. Since 2026-11-30 it never
+    counts toward any threshold (only independent sources and at most one soft state
+    source count). Kept as a filler that must NOT change the outcome."""
     return {
         "url": url,
         "title": "Some context",
@@ -225,10 +225,11 @@ class TestAgencyDedupThreshold:
         sources = [
             _sec("https://paper-alpha.example/a1", "Bericht (dpa)"),
             _sec("https://paper-beta.example/a1", "Report (Reuters)"),
+            _sec("https://paper-gamma.example/a1", "Own reporting"),
             _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
-        # indep_secondary=2, verifying_tiers=[S,S,S(ni)] (≥3) → VERIFIED
+        # dpa + Reuters + own reporting = 3 independent (would be 2 if the two agencies collapsed)
         assert j.rating == EpistemicRating.VERIFIED
 
     def test_agency_without_attribution_not_deduped(self):
@@ -239,10 +240,11 @@ class TestAgencyDedupThreshold:
         sources = [
             _sec("https://alpha-news.example/a1", "Independent analysis of the claim"),
             _sec("https://beta-news.example/a1", "Investigation report"),
+            _sec("https://gamma-news.example/a1", "Field reporting"),
             _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
-        # Both secondaries count: indep_secondary=2 → VERIFIED
+        # All three unattributed secondaries count: 3 independent → VERIFIED
         assert j.rating == EpistemicRating.VERIFIED
 
     def test_three_dpa_secondaries_still_count_as_one(self):
@@ -279,8 +281,9 @@ class TestDedupComposition:
             _sec("https://beta.example/article1", "Meldung (dpa)"),
             # Source 4: gamma.example, Reuters — different agency → counted
             _sec("https://gamma.example/article1", "By Reuters – Bericht"),
-            # Source 5: non-independent secondary for minimum total
-            _nonindep_sec("https://delta.example/c"),
+            # Source 5: third independent secondary (own reporting, no agency)
+            _sec("https://delta.example/c", "Eigene Recherche"),
+            _nonindep_sec("https://epsilon.example/c"),
         ]
         j = _run_engine(sources)
         # After both dedups:
@@ -288,8 +291,8 @@ class TestDedupComposition:
         #   source 2 (alpha dup)    → domain-deduped: skipped
         #   source 3 (beta/dpa)     → agency-deduped: skipped
         #   source 4 (gamma/Reuters)→ counted: verifying=[S,S], indep_secondary=2
-        #   source 5 (non-indep S)  → counted: verifying=[S,S,S(ni)]
-        # → 3 in verifying_tiers, indep_secondary=2 → VERIFIED
+        #   source 5 (delta, no agency) → counted: 3 independent
+        # → 3 independent → VERIFIED
         assert j.rating == EpistemicRating.VERIFIED
 
     def test_agency_dedup_does_not_block_non_secondary_sources(self):
@@ -315,14 +318,15 @@ class TestDedupComposition:
             _sec("https://paper-a.example/a", "laut AFP"),
             # Second AFP secondary — should be skipped by agency dedup
             _sec("https://paper-b.example/a", "Quelle: AFP"),
+            _sec("https://paper-c.example/a", "Eigene Recherche"),
             _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
-        # primary (no agency tracking) → verifying=[P], indep_secondary=0
-        # paper-a AFP secondary (first AFP) → verifying=[P,S], indep_secondary=1
+        # primary (no agency tracking) → 1 independent
+        # paper-a AFP secondary (first AFP) → 2 independent
         # paper-b AFP secondary (AFP already seen) → AGENCY-DEDUPED: skipped
-        # non-indep secondary → verifying=[P,S,S(ni)]
-        # VERIFIED: ≥3 verifying AND ≥1 independent primary → VERIFIED
+        # paper-c (no agency) → 3 independent → VERIFIED
+        # (if the primary had consumed the AFP slot, paper-a would be skipped → 2 → SPECULATIVE)
         assert j.rating == EpistemicRating.VERIFIED
 
 
@@ -363,9 +367,9 @@ class TestVerifiedRegressionSameAgency:
             _sec("https://outlet-a.example/a", "Bericht (dpa)"),
             _sec("https://outlet-b.example/a", "Meldung (dpa)"),
             _sec("https://outlet-c.example/a", "Eigene Recherche — independent reporting"),
+            _sec("https://outlet-d.example/a", "Analyse — independent reporting"),
             _nonindep_sec("https://context.example/c"),
         ]
         j = _run_engine(sources)
-        # dpa counted once (indep_secondary=1), dpa skipped, outlet-c counted (indep_secondary=2)
-        # verifying=[S, S, S(ni)], indep_secondary=2, total=3 → VERIFIED
+        # dpa counted once, second dpa skipped, outlet-c and outlet-d counted → 3 independent → VERIFIED
         assert j.rating == EpistemicRating.VERIFIED

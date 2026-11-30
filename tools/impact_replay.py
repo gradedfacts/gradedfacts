@@ -51,8 +51,10 @@ def cmd_compute(repo, export_path, out_path):
     logging.disable(logging.CRITICAL)
     from unittest.mock import patch
     from backend.analysis import consensus as cons
-    from backend.analysis.rating import SourceTier, verified_threshold_met
+    from backend.analysis import rating as rt
+    from backend.analysis.rating import SourceTier
     from backend.sources import evaluator as ev
+    new_rule = hasattr(rt, "threshold_met")   # rule of 2026-11-30 (independent threshold, symmetric)
 
     results = {}
     # never write the unregistered-source tracking file during a replay
@@ -63,7 +65,9 @@ def cmd_compute(repo, export_path, out_path):
                 continue
             j = json.loads(line)
             srcs = j.get("sources") or []
-            if any(s.get("supports_claim") is None for s in srcs):
+            # pre-migration rows (supports_claim NULL) and judgments without linked sources
+            # (judgment_id NULL in evaluated_sources) cannot be replayed
+            if not srcs or any(s.get("supports_claim") is None for s in srcs):
                 results[j["id"]] = {"measurable": False}
                 continue
             raw = [{
@@ -75,14 +79,26 @@ def cmd_compute(repo, export_path, out_path):
                 "relevance_score": float(s.get("relevance_score") or 0.0),
                 "supports_claim": bool(s.get("supports_claim")),
             } for s in srcs]
-            _, _, _, indep_sec, tiers = cons._process_sources(raw)
+            res = cons._process_sources(raw)
+            _, _, _, indep_sec, tiers = tuple(res)[:5]
+            if new_rule:
+                ver, deb = res.verifying, res.debunking
+                met, deb_met = bool(rt.threshold_met(ver)), bool(rt.threshold_met(deb))
+                extra = {"independent": ver.independent, "soft_state": ver.soft_state,
+                         "deb_independent": deb.independent, "deb_soft_state": deb.soft_state}
+            else:
+                met = bool(rt.verified_threshold_met(tiers, indep_sec))
+                deb_met = True   # before 2026-11-30 DEBUNKED was never capped in code
+                extra = {}
             results[j["id"]] = {
                 "measurable": True,
-                "met": bool(verified_threshold_met(tiers, indep_sec)),
+                "met": met,
+                "deb_met": deb_met,
                 "n_verifying": len(tiers),
                 "n_non_tertiary": sum(1 for t in tiers if t is not SourceTier.TERTIARY),
                 "n_primary": sum(1 for t in tiers if t is SourceTier.PRIMARY),
                 "indep_sec": indep_sec,
+                **extra,
             }
     head = os.popen(f"git -C '{repo}' log -1 --format='%h %s'").read().strip()
     json.dump({"code": head, "results": results}, open(out_path, "w", encoding="utf-8"))
@@ -100,7 +116,7 @@ def cmd_compare(old_path, new_path, report_path, export_path=None):
     o, n = old["results"], new["results"]
     ids = sorted(set(o) & set(n))
     stats = Counter()
-    down, up, other = [], [], []
+    down, up, other, deb_down = [], [], [], []
     for i in ids:
         a, b = o[i], n[i]
         if not a["measurable"]:
@@ -112,6 +128,8 @@ def cmd_compare(old_path, new_path, report_path, export_path=None):
         legs = {str(m.get("claude_rating") or "").lower(), str(m.get("mistral_rating") or "").lower()}
         if final == "verified":
             stats["final_verified"] += 1
+        if final == "debunked" and a.get("deb_met", True) and not b.get("deb_met", True):
+            deb_down.append((i, m.get("claim", "")[:90], final, m.get("claude_rating"), m.get("mistral_rating"), a, b))
         if a["met"] == b["met"]:
             continue
         row = (i, m.get("claim", "")[:90], final, m.get("claude_rating"), m.get("mistral_rating"), a, b)
@@ -143,6 +161,9 @@ Upward is only a possibility: consensus and the other gates are not replayed.
 ## C. Threshold flips without effect on the label (e.g. no model said verified): {len(other)}
 {fmt(other)}
 
+## D. Would LOSE DEBUNKED → MISSING (final = debunked, counter-evidence below the threshold after): {len(deb_down)}
+{fmt(deb_down)}
+
 ## Limits
 Sources of both models are stored mixed per judgment and replayed as one list; per-leg caps,
 consensus resolution and quality gates are not replayed. Titles are not stored (wire-agency
@@ -151,6 +172,7 @@ registry tracking file written.
 """
     open(report_path, "w", encoding="utf-8").write(rep)
     print(f"A lose VERIFIED: {len(down)} | B could gain: {len(up)} | C no label effect: {len(other)} | "
+          f"D lose DEBUNKED: {len(deb_down)} | "
           f"measurable {stats['measurable']}, not measurable {stats['not_measurable']}")
 
 

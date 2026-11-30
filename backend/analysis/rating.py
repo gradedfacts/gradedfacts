@@ -33,93 +33,88 @@ class SourceTier(str, Enum):
 # Minimum relevant sources before any verdict other than MISSING can be issued.
 MIN_EVIDENCE_SOURCES = 2
 
-# Minimum relevant sources required to reach VERIFIED (stricter than any-verdict threshold).
+# THE RULE (Marc decisions 2026-11-30, REGISTRY_GOVERNANCE §3.6): VERIFIED and — symmetrically —
+# DEBUNKED each require this many COUNTED sources on their side.
 MIN_VERIFIED_SOURCES = 3
+# At most this many soft state sources (not independent, political_pressure_documented=False)
+# may count, and only when at least MIN_INDEPENDENT_FOR_SOFT independent sources are present.
+MAX_SOFT_STATE_SOURCES = 1
+MIN_INDEPENDENT_FOR_SOFT = 2
+
+
+@dataclass(frozen=True)
+class ThresholdCount:
+    """Sources on ONE side (verifying or debunking) after relevance filter and dedup.
+
+    independent: independent (incl. registry "neutral") primary/secondary sources.
+    soft_state:  not-independent state sources marked political_pressure_documented=False.
+    Hard state sources, other not-independent sources and tertiary sources are never counted.
+    """
+    independent: int = 0
+    soft_state: int = 0
+
+
+def counted_sources(count: ThresholdCount) -> int:
+    """Sources that count toward the threshold: all independent ones plus at most one soft
+    state source, and the soft one only alongside ≥2 independent sources."""
+    soft = 0
+    if count.independent >= MIN_INDEPENDENT_FOR_SOFT:
+        soft = min(count.soft_state, MAX_SOFT_STATE_SOURCES)
+    return count.independent + soft
+
+
+def threshold_met(count: ThresholdCount) -> bool:
+    """THE RULE, identical for VERIFIED (verifying side) and DEBUNKED (debunking side)."""
+    return counted_sources(count) >= MIN_VERIFIED_SOURCES
+
+
+def apply_threshold_caps(
+    rating: "EpistemicRating", verifying: ThresholdCount, debunking: ThresholdCount,
+) -> tuple["EpistemicRating", str | None]:
+    """Cap a model-declared rating to what the counted sources support (downward only).
+
+    VERIFIED below the threshold → SPECULATIVE (evidence supports the claim, not enough of it).
+    DEBUNKED below the threshold → MISSING (evidence contradicts the claim, not enough of it;
+    a contradicted claim must never be presented as plausible). Returns (rating, reason|None).
+    """
+    if rating is EpistemicRating.VERIFIED and not threshold_met(verifying):
+        return EpistemicRating.SPECULATIVE, "VERIFIED→SPECULATIVE"
+    if rating is EpistemicRating.DEBUNKED and not threshold_met(debunking):
+        return EpistemicRating.MISSING, "DEBUNKED→MISSING"
+    return rating, None
 
 
 @dataclass(frozen=True)
 class EvidenceSummary:
-    """Aggregated source tiers passed to derive_rating."""
+    """Aggregated sources passed to derive_rating."""
     verifying_tiers: list[SourceTier] = field(default_factory=list)
     debunking_tiers: list[SourceTier] = field(default_factory=list)
-    # Hard quality gate: True when at least one qualifying source passes
-    # (tier PRIMARY and is_independent=True) OR (tier SECONDARY and is_independent=True).
-    # Defaults to True for backward compatibility; engines must set it explicitly.
+    # Hard quality gate: True when at least one independent primary/secondary source passes.
     has_independent_qualifying_source: bool = True
-    # Count of independent secondary verifying sources (after domain dedup + relevance filter).
-    # Required for the secondary path to VERIFIED (≥2 indep secondary can substitute for ≥1 primary).
-    independent_secondary_verifying_count: int = 0
-
-
-def counted_verifying(verifying_tiers: list[SourceTier]) -> int:
-    """Number of verifying sources that count toward the ≥3 requirement.
-
-    Tertiary sources (aggregators, Wikipedia, unregistered domains) are listed for
-    transparency but never count toward the rating threshold (Marc decision 2026-11-23).
-    """
-    return sum(1 for t in verifying_tiers if t is not SourceTier.TERTIARY)
-
-
-def verified_threshold_met(
-    verifying_tiers: list[SourceTier],
-    independent_secondary_verifying_count: int,
-) -> bool:
-    """THE RULE: VERIFIED requires ≥3 verifying primary/secondary sources
-    AND (≥1 indep primary OR ≥2 indep secondary).
-
-    Tertiary entries in verifying_tiers are ignored for the ≥3 count.
-    Non-independent primaries appear as SECONDARY in verifying_tiers (downgraded upstream),
-    so any PRIMARY entry already implies independence.
-    """
-    if counted_verifying(verifying_tiers) < MIN_VERIFIED_SOURCES:
-        return False
-    return (
-        any(t is SourceTier.PRIMARY for t in verifying_tiers)
-        or independent_secondary_verifying_count >= 2
-    )
+    verifying: ThresholdCount = field(default_factory=ThresholdCount)
+    debunking: ThresholdCount = field(default_factory=ThresholdCount)
 
 
 def derive_rating(evidence: EvidenceSummary) -> EpistemicRating:
     """
-    Map an EvidenceSummary to an EpistemicRating.
+    Fallback rating when the model returns no usable rating. Same rule as the caps:
 
-    Only sources that pass the relevance filter (>= MIN_RELEVANCE_SCORE) in the
-    analysis engine are included in the EvidenceSummary; this function sees only
-    the already-filtered tiers.
-
-    THE RULE for VERIFIED: ≥3 relevant verifying primary/secondary sources AND
-    (≥1 independent Primary OR ≥2 independent Secondary). Tertiary sources never
-    count toward the ≥3 (see counted_verifying / verified_threshold_met).
-    Non-independent primaries are downgraded to secondary
-    upstream, so PRIMARY entries in verifying_tiers always imply independence.
-
-    Rules applied in priority order:
       1. Fewer than MIN_EVIDENCE_SOURCES relevant sources → MISSING.
-      2. Hard quality gate: no independent primary/secondary source present
-         → VERIFIED and DEBUNKED are impossible; cap at SPECULATIVE.
-      3. Any primary or secondary debunking source → DEBUNKED.
-      4. No verifying sources → MISSING.
-      5. Fewer than MIN_VERIFIED_SOURCES relevant sources → SPECULATIVE.
-      6. THE RULE met (≥1 indep primary OR ≥2 indep secondary verifying) → VERIFIED.
-      7. Rule not met (only non-qualifying secondaries/tertiaries) → SPECULATIVE.
+      2. Debunking threshold met (and an independent source present) → DEBUNKED.
+      3. Verifying threshold met (and an independent source present) → VERIFIED.
+      4. Below both thresholds: more counted sources against than for → MISSING;
+         any verifying source → SPECULATIVE; otherwise → MISSING.
     """
     total = len(evidence.verifying_tiers) + len(evidence.debunking_tiers)
     if total < MIN_EVIDENCE_SOURCES:
         return EpistemicRating.MISSING
-
     _qualifying = evidence.has_independent_qualifying_source
-
-    strong_debunk = {SourceTier.PRIMARY, SourceTier.SECONDARY}
-    if any(t in strong_debunk for t in evidence.debunking_tiers):
+    if threshold_met(evidence.debunking):
         return EpistemicRating.DEBUNKED if _qualifying else EpistemicRating.SPECULATIVE
-
-    if not evidence.verifying_tiers:
-        return EpistemicRating.MISSING
-
-    if total < MIN_VERIFIED_SOURCES:
-        return EpistemicRating.SPECULATIVE
-
-    if verified_threshold_met(evidence.verifying_tiers, evidence.independent_secondary_verifying_count):
+    if threshold_met(evidence.verifying):
         return EpistemicRating.VERIFIED if _qualifying else EpistemicRating.SPECULATIVE
-
-    return EpistemicRating.SPECULATIVE
+    if counted_sources(evidence.debunking) > counted_sources(evidence.verifying):
+        return EpistemicRating.MISSING
+    if evidence.verifying_tiers:
+        return EpistemicRating.SPECULATIVE
+    return EpistemicRating.MISSING

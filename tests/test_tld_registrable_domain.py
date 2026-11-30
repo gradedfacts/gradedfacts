@@ -105,7 +105,7 @@ def test_consensus_counts_both_go_jp_primaries():
     from backend.analysis import consensus as cons
     sources = [_src("https://www.stat.go.jp/a"), _src("https://www.ndl.go.jp/b")]
     with patch("backend.analysis.consensus.evaluate_source", side_effect=lambda s: s):
-        *_, tiers = cons._process_sources(sources)
+        tiers = cons._process_sources(sources).verifying_tiers
     assert tiers.count(SourceTier.PRIMARY) == 2
 
 
@@ -122,5 +122,5 @@ def test_tertiary_on_other_go_jp_host_is_not_skipped_by_unrelated_primary():
     from backend.analysis import consensus as cons
     sources = [_src("https://www.stat.go.jp/a"), _src("https://www.kantei.go.jp/b", "tertiary")]
     with patch("backend.analysis.consensus.evaluate_source", side_effect=lambda s: s):
-        *_, tiers = cons._process_sources(sources)
+        tiers = cons._process_sources(sources).verifying_tiers
     assert SourceTier.TERTIARY in tiers

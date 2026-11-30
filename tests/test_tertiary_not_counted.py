@@ -8,9 +8,7 @@ Covers:
 """
 from unittest.mock import MagicMock, patch
 
-from backend.analysis.rating import (
-    EpistemicRating, SourceTier, counted_verifying, verified_threshold_met,
-)
+from backend.analysis.rating import EpistemicRating, SourceTier, ThresholdCount, threshold_met
 
 P, S, T = SourceTier.PRIMARY, SourceTier.SECONDARY, SourceTier.TERTIARY
 
@@ -21,31 +19,31 @@ def _src(url, tier, indep=True):
 
 
 # Tertiary (wiki subdomain) + independent primary on the SAME registrable domain,
-# plus two non-independent secondaries. Correct: P counts → [P, S, S] → VERIFIED.
-# If the tertiary took the domain slot: [T, S, S] → only 2 counted → SPECULATIVE.
+# plus two independent secondaries. Correct: P counts → 3 independent → VERIFIED.
+# If the tertiary took the domain slot: only 2 counted → SPECULATIVE.
 def _same_domain_sources(tertiary_first: bool):
     ter = _src("https://wiki.alpha.example/page", "tertiary")
     pri = _src("https://alpha.example/report", "primary")
-    rest = [_src("https://beta.example/a", "secondary", indep=False),
-            _src("https://gamma.example/a", "secondary", indep=False)]
+    rest = [_src("https://beta.example/a", "secondary"),
+            _src("https://gamma.example/a", "secondary")]
     return ([ter, pri] if tertiary_first else [pri, ter]) + rest
 
 
 # ── rating.py ─────────────────────────────────────────────────────────────────
 
-def test_counted_verifying_ignores_tertiary():
-    assert counted_verifying([P, T, T, T, T]) == 1
-    assert counted_verifying([P, S, S]) == 3
+def test_threshold_needs_three_counted_sources():
+    assert threshold_met(ThresholdCount(independent=3)) is True
+    assert threshold_met(ThresholdCount(independent=2)) is False
+    assert threshold_met(ThresholdCount(independent=2, soft_state=1)) is True
+    assert threshold_met(ThresholdCount(independent=1, soft_state=2)) is False
+    assert threshold_met(ThresholdCount(independent=2, soft_state=5)) is True   # max one soft counts
 
 
-def test_primary_plus_tertiaries_not_enough():
+def test_primary_plus_tertiaries_not_enough_in_pipeline():
     # Eisenhower pattern (23.10.): 1 indep primary + tertiaries used to pass ≥3.
-    assert verified_threshold_met([P, T, T], 0) is False
-
-
-def test_three_primary_secondary_still_enough():
-    assert verified_threshold_met([P, S, S], 0) is True
-    assert verified_threshold_met([S, S, S], 2) is True
+    res = _process([_src("https://alpha.example/r", "primary"),
+                    _src("https://t1.example/a", "tertiary"), _src("https://t2.example/a", "tertiary")])
+    assert res.verifying == ThresholdCount(independent=1) and threshold_met(res.verifying) is False
 
 
 # ── engine.py (single-model path) ─────────────────────────────────────────────
@@ -100,24 +98,24 @@ def _process(sources):
 
 
 def test_consensus_tertiary_first_does_not_block_primary_same_domain():
-    _, _, _, indep_sec, tiers = _process(_same_domain_sources(tertiary_first=True))
-    assert P in tiers and T not in tiers
-    assert verified_threshold_met(tiers, indep_sec) is True
+    res = _process(_same_domain_sources(tertiary_first=True))
+    assert P in res.verifying_tiers and T not in res.verifying_tiers
+    assert threshold_met(res.verifying) is True
 
 
 def test_consensus_primary_first_same_result():
-    _, _, _, indep_sec, tiers = _process(_same_domain_sources(tertiary_first=False))
-    assert P in tiers and T not in tiers
-    assert verified_threshold_met(tiers, indep_sec) is True
+    res = _process(_same_domain_sources(tertiary_first=False))
+    assert P in res.verifying_tiers and T not in res.verifying_tiers
+    assert threshold_met(res.verifying) is True
 
 
 def test_consensus_tertiary_filler_no_longer_reaches_verified():
-    _, _, _, indep_sec, tiers = _process([
+    res = _process([
         _src("https://alpha.example/r", "primary"),
         _src("https://t1.example/a", "tertiary"),
         _src("https://t2.example/a", "tertiary"),
     ])
-    assert verified_threshold_met(tiers, indep_sec) is False
+    assert threshold_met(res.verifying) is False
 
 
 def test_strong_domain_helper_is_shared_object():

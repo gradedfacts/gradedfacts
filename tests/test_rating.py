@@ -4,8 +4,11 @@ from backend.analysis.rating import (
     EpistemicRating,
     EvidenceSummary,
     SourceTier,
+    ThresholdCount,
     derive_rating,
 )
+
+TC = ThresholdCount
 
 
 # ── MISSING ───────────────────────────────────────────────────────────────────
@@ -30,17 +33,28 @@ def test_no_verifying_sources_returns_missing():
 
 # ── DEBUNKED ──────────────────────────────────────────────────────────────────
 
-def test_primary_debunking_source_returns_debunked():
+def test_three_independent_debunking_sources_return_debunked():
+    # Symmetric to VERIFIED (Marc decision 2026-11-30): ≥3 independent counter-sources.
     assert derive_rating(EvidenceSummary(
         verifying_tiers=[SourceTier.TERTIARY, SourceTier.TERTIARY],
-        debunking_tiers=[SourceTier.PRIMARY],
+        debunking_tiers=[SourceTier.PRIMARY, SourceTier.SECONDARY, SourceTier.SECONDARY],
+        debunking=TC(independent=3),
     )) == EpistemicRating.DEBUNKED
 
 
-def test_secondary_debunking_source_returns_debunked():
+def test_debunking_below_threshold_returns_missing_not_speculative():
+    # Changed 2026-11-30: one or two counter-sources used to give DEBUNKED. Below the
+    # threshold a contradicted claim is MISSING — never presented as plausible.
     assert derive_rating(EvidenceSummary(
-        verifying_tiers=[SourceTier.TERTIARY, SourceTier.TERTIARY],
-        debunking_tiers=[SourceTier.SECONDARY],
+        debunking_tiers=[SourceTier.PRIMARY, SourceTier.SECONDARY],
+        debunking=TC(independent=2),
+    )) == EpistemicRating.MISSING
+
+
+def test_two_independent_plus_soft_state_debunking_returns_debunked():
+    assert derive_rating(EvidenceSummary(
+        debunking_tiers=[SourceTier.PRIMARY, SourceTier.SECONDARY, SourceTier.SECONDARY],
+        debunking=TC(independent=2, soft_state=1),
     )) == EpistemicRating.DEBUNKED
 
 
@@ -60,32 +74,39 @@ def test_three_sources_only_secondary_tertiary_no_indep_count_returns_speculativ
     )) == EpistemicRating.SPECULATIVE
 
 
-def test_three_sources_two_indep_secondary_returns_verified():
-    # THE RULE secondary path: ≥3 verifying (primary/secondary) AND ≥2 independent secondary → VERIFIED
+def test_three_independent_secondary_returns_verified():
+    # THE RULE (2026-11-30): ≥3 counted independent primary/secondary sources → VERIFIED.
     assert derive_rating(EvidenceSummary(
         verifying_tiers=[SourceTier.SECONDARY, SourceTier.SECONDARY, SourceTier.SECONDARY],
         has_independent_qualifying_source=True,
-        independent_secondary_verifying_count=2,
+        verifying=TC(independent=3),
     )) == EpistemicRating.VERIFIED
 
 
 def test_tertiary_does_not_fill_the_three_source_minimum():
-    # Changed 2026-11-30 (Marc decision 2026-11-23): this exact input used to return
-    # VERIFIED because the tertiary source counted toward ≥3. Tertiary never counts.
+    # Tertiary never counts (Marc decision 2026-11-23): two independent + one tertiary → 2 counted.
     assert derive_rating(EvidenceSummary(
         verifying_tiers=[SourceTier.SECONDARY, SourceTier.SECONDARY, SourceTier.TERTIARY],
         has_independent_qualifying_source=True,
-        independent_secondary_verifying_count=2,
+        verifying=TC(independent=2),
     )) == EpistemicRating.SPECULATIVE
 
 
-def test_three_sources_only_one_indep_secondary_stays_speculative():
-    # Only 1 independent secondary (< 2 required) and no primary → SPECULATIVE
+def test_soft_state_sources_need_two_independent():
+    # One independent + two soft state sources: soft ones count only alongside ≥2 independent.
     assert derive_rating(EvidenceSummary(
-        verifying_tiers=[SourceTier.SECONDARY, SourceTier.SECONDARY, SourceTier.TERTIARY],
+        verifying_tiers=[SourceTier.PRIMARY, SourceTier.SECONDARY, SourceTier.SECONDARY],
         has_independent_qualifying_source=True,
-        independent_secondary_verifying_count=1,
+        verifying=TC(independent=1, soft_state=2),
     )) == EpistemicRating.SPECULATIVE
+
+
+def test_at_most_one_soft_state_source_counts():
+    assert derive_rating(EvidenceSummary(
+        verifying_tiers=[SourceTier.PRIMARY, SourceTier.SECONDARY, SourceTier.SECONDARY],
+        has_independent_qualifying_source=True,
+        verifying=TC(independent=2, soft_state=1),
+    )) == EpistemicRating.VERIFIED
 
 
 def test_only_tertiary_verifying_returns_speculative():
@@ -99,12 +120,14 @@ def test_only_tertiary_verifying_returns_speculative():
 def test_three_sources_with_primary_returns_verified():
     assert derive_rating(EvidenceSummary(
         verifying_tiers=[SourceTier.PRIMARY, SourceTier.SECONDARY, SourceTier.SECONDARY],
+        verifying=TC(independent=3),
     )) == EpistemicRating.VERIFIED
 
 
 def test_four_primary_sources_returns_verified():
     assert derive_rating(EvidenceSummary(
         verifying_tiers=[SourceTier.PRIMARY] * 4,
+        verifying=TC(independent=4),
     )) == EpistemicRating.VERIFIED
 
 
@@ -132,6 +155,7 @@ def test_qualifying_source_present_allows_verified():
     assert derive_rating(EvidenceSummary(
         verifying_tiers=[SourceTier.PRIMARY, SourceTier.SECONDARY, SourceTier.SECONDARY],
         has_independent_qualifying_source=True,
+        verifying=TC(independent=3),
     )) == EpistemicRating.VERIFIED
 
 
@@ -139,8 +163,9 @@ def test_qualifying_source_present_allows_debunked():
     """DEBUNKED is reachable when has_independent_qualifying_source=True (explicit)."""
     assert derive_rating(EvidenceSummary(
         verifying_tiers=[SourceTier.TERTIARY, SourceTier.TERTIARY],
-        debunking_tiers=[SourceTier.PRIMARY],
+        debunking_tiers=[SourceTier.PRIMARY, SourceTier.PRIMARY, SourceTier.SECONDARY],
         has_independent_qualifying_source=True,
+        debunking=TC(independent=3),
     )) == EpistemicRating.DEBUNKED
 
 
@@ -194,8 +219,10 @@ def test_model_cannot_override_quality_gate_to_verified():
 
 def test_model_cannot_override_quality_gate_to_debunked():
     """
-    Even when the model explicitly returns 'debunked', the hard quality gate must
-    override it to SPECULATIVE if no independent primary/secondary source is present.
+    Even when the model explicitly returns 'debunked', a DEBUNKED without ≥3 counted
+    counter-sources is capped. Changed 2026-11-30: the debunking threshold cap now fires
+    first and caps to MISSING (contradicted, but not enough independent counter-evidence),
+    not SPECULATIVE (which would present the claim as plausible).
     """
     from unittest.mock import MagicMock, patch
     from backend.analysis import engine as eng
@@ -220,7 +247,7 @@ def test_model_cannot_override_quality_gate_to_debunked():
          patch.object(eng, "_get_client", return_value=MagicMock()):
         eng.analyze_claim("claim-1", mock_session)
 
-    assert captured["judgment"].rating == EpistemicRating.SPECULATIVE
+    assert captured["judgment"].rating == EpistemicRating.MISSING
 
 
 # ── Relevance filtering (engine responsibility, rating sees pre-filtered) ──────
@@ -486,12 +513,11 @@ def test_independent_primary_source_enables_verified():
     assert judgment.rating == EpistemicRating.VERIFIED
 
 
-def test_mixed_independent_and_compromised_can_reach_verified():
+def test_one_independent_plus_two_state_sources_is_not_verified():
     """
-    One independent primary + two compromised sources from different domains with total ≥3 →
-    VERIFIED because there IS one independent primary.
-    Uses bls.gov (registry-confirmed primary) as the independent source.
-    FBI and DOJ are compromised but still count as unique domains for the threshold.
+    Changed 2026-11-30 (Marc decision, "case X"): one independent primary (BLS) plus two
+    not-independent state sources (FBI, DOJ — soft) used to reach VERIFIED. Now: soft state
+    sources count only alongside ≥2 independent sources, and at most one → 1 counted → SPECULATIVE.
     """
     sources = [
         {
@@ -517,9 +543,7 @@ def test_mixed_independent_and_compromised_can_reach_verified():
         },
     ]
     judgment = _run_engine_with_sources(sources)
-    # BLS (independent primary) + FBI + DOJ (both downgraded to secondary) = 3 unique domains
-    # 3 total relevant, has independent primary → VERIFIED
-    assert judgment.rating == EpistemicRating.VERIFIED
+    assert judgment.rating == EpistemicRating.SPECULATIVE
 
 
 def test_registry_override_stored_in_evaluated_source():

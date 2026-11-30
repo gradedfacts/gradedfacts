@@ -15,7 +15,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from backend.analysis.rating import EpistemicRating, SourceTier, verified_threshold_met
+from backend.analysis.rating import EpistemicRating, SourceTier, ThresholdCount, threshold_met
 from backend.sources.evaluator import extract_domain, institution_slot
 
 _REGISTRY = Path(__file__).resolve().parents[1] / "backend/sources/registries/registry.json"
@@ -127,20 +127,23 @@ def _process(sources):
 
 
 def test_consensus_three_eu_institutions_count_three_times():
-    *_, indep_sec, tiers = _process(_EU_THREE)
-    assert tiers.count(P) == 3
-    assert verified_threshold_met(tiers, indep_sec) is True
+    """Three registered EU institutions get three slots (evaluate_source is mocked here, so
+    the test dicts' independence is used as given; the soft/hard registry rule is covered in
+    tests/test_independent_threshold.py with the real registry)."""
+    res = _process(_EU_THREE)
+    assert res.verifying == ThresholdCount(independent=3)
+    assert threshold_met(res.verifying) is True
 
 
 def test_consensus_same_institution_counts_once():
-    *_, tiers = _process([_src("https://www.bbc.com/a", "secondary"),
-                          _src("https://www.bbc.co.uk/b", "secondary")])
-    assert len(tiers) == 1
+    res = _process([_src("https://www.bbc.com/a", "secondary"),
+                    _src("https://www.bbc.co.uk/b", "secondary")])
+    assert len(res.verifying_tiers) == 1 and res.verifying.independent == 1
 
 
 def test_consensus_tertiary_pubmed_skipped_when_ncbi_secondary_present():
-    *_, tiers = _process([_src("https://pubmed.ncbi.nlm.nih.gov/1", "tertiary"),
-                          _src("https://www.ncbi.nlm.nih.gov/pmc/2", "secondary")])
+    tiers = _process([_src("https://pubmed.ncbi.nlm.nih.gov/1", "tertiary"),
+                      _src("https://www.ncbi.nlm.nih.gov/pmc/2", "secondary")]).verifying_tiers
     assert T not in tiers and len(tiers) == 1
 
 
