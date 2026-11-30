@@ -62,7 +62,7 @@ under public suffixes such as go.jp counted separately, while ECB / CJEU / Europ
 | Field     | Value |
 |-----------|-------|
 | Scope     | No tier or independence change. New optional schema field `same_institution_as` on 19 entries; dedup/grouping key changed from registrable domain to institution slot (`evaluator.institution_slot`). |
-| Commit    | *(filled in by follow-up commit)* |
+| Commit    | `c22de8e` |
 
 ### 1. Rule (code, not data)
 
