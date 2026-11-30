@@ -19,6 +19,7 @@
       "country": "ISO 3166-1 alpha-2, EU for EU institutions, INT for international bodies",
       "region": "geographic region",
       "institution_type": "OPTIONAL — functional classification: statistics_agency | parliament | central_bank | court | government | audit_office | election_authority | media | ngo | think_tank | academic | aggregator | company | other. Absent field = null. NO pipeline logic may read this field yet.",
+      "same_institution_as": "OPTIONAL domain of another registry entry — set when this entry is a further domain or sub-site of the SAME institution (e.g. portal.ksh.hu → ksh.hu, bbc.co.uk → bbc.com). Both entries then share one dedup/grouping slot (evaluator.institution_slot); tier and independence still come from each entry. The target must exist and must not itself carry same_institution_as.",
       "parent_override": "OPTIONAL boolean — set to true on a subdomain entry whose tier or is_independent intentionally differs from its parent domain's registry entry. Required to suppress the subdomain-collision consistency check."
     }
   },
@@ -162,6 +163,7 @@
     {
       "name": "MSNBC",
       "domain": "msnbc.com",
+      "same_institution_as": "ms.now",
       "tier": "secondary",
       "is_independent": false,
       "category": "broadcaster",
@@ -306,6 +308,7 @@
     {
       "name": "PubMed / National Library of Medicine",
       "domain": "pubmed.ncbi.nlm.nih.gov",
+      "same_institution_as": "ncbi.nlm.nih.gov",
       "tier": "tertiary",
       "is_independent": "neutral",
       "counts_for_threshold": false,
@@ -424,6 +427,7 @@
     {
       "name": "Eurostat — Statistical Office of the European Union",
       "domain": "eurostat.ec.europa.eu",
+      "same_institution_as": "ec.europa.eu",
       "tier": "primary",
       "is_independent": false,
       "counts_for_threshold": true,
@@ -671,6 +675,7 @@
     {
       "name": "Hungarian Central Statistical Office (KSH — Központi Statisztikai Hivatal)",
       "domain": "portal.ksh.hu",
+      "same_institution_as": "ksh.hu",
       "tier": "primary",
       "is_independent": false,
       "counts_for_threshold": true,
@@ -1276,6 +1281,7 @@
     {
       "name": "Swiss Federal Supreme Court — bundesgericht.ch",
       "domain": "bundesgericht.ch",
+      "same_institution_as": "bger.ch",
       "tier": "primary",
       "is_independent": true,
       "counts_for_threshold": true,
@@ -1395,6 +1401,7 @@
     {
       "name": "BBC (UK)",
       "domain": "bbc.co.uk",
+      "same_institution_as": "bbc.com",
       "tier": "secondary",
       "is_independent": true,
       "country": "GB",
@@ -1637,6 +1644,7 @@
     {
       "name": "LeMO — Lebendiges Museum Online",
       "domain": "lemo.dhm.de",
+      "same_institution_as": "dhm.de",
       "tier": "secondary",
       "is_independent": true,
       "counts_for_threshold": true,
@@ -1877,6 +1885,7 @@
     {
       "name": "OECD Statistics (stats.oecd.org)",
       "domain": "stats.oecd.org",
+      "same_institution_as": "oecd.org",
       "tier": "primary",
       "is_independent": true,
       "counts_for_threshold": true,
@@ -2048,6 +2057,7 @@
     {
       "name": "World Bank Open Knowledge Repository",
       "domain": "openknowledge.worldbank.org",
+      "same_institution_as": "worldbank.org",
       "tier": "secondary",
       "is_independent": true,
       "counts_for_threshold": true,
@@ -2350,6 +2360,7 @@
     {
       "name": "TÜİK — Türkiye İstatistik Kurumu (Turkish Statistical Institute)",
       "domain": "turkstat.gov.tr",
+      "same_institution_as": "tuik.gov.tr",
       "tier": "primary",
       "is_independent": false,
       "counts_for_threshold": true,
@@ -2588,6 +2599,7 @@
     {
       "name": "UN Press (United Nations Department of Global Communications)",
       "domain": "press.un.org",
+      "same_institution_as": "un.org",
       "tier": "primary",
       "is_independent": false,
       "counts_for_threshold": true,
@@ -4079,6 +4091,7 @@
     {
       "name": "Nordic Statistics (Norden.org)",
       "domain": "nordicstatistics.org",
+      "same_institution_as": "norden.org",
       "tier": "secondary",
       "is_independent": "neutral",
       "institution_type": "academic",
@@ -4503,6 +4516,7 @@
     {
       "name": "EU vs Disinfo (EEAS)",
       "domain": "euvsdisinfo.eu",
+      "same_institution_as": "eeas.europa.eu",
       "tier": "secondary",
       "is_independent": false,
       "institution_type": "ngo",
@@ -6261,6 +6275,7 @@
     },
     {
       "domain": "ukrstat.gov.ua",
+      "same_institution_as": "stat.gov.ua",
       "name": "Державна служба статистики України (State Statistics Service of Ukraine)",
       "country": "UA",
       "region": "Europe",
@@ -6597,6 +6612,7 @@
     {
       "name": "United Nations Regional Information Centre (UNRIC)",
       "domain": "unric.org",
+      "same_institution_as": "un.org",
       "tier": "primary",
       "is_independent": false,
       "institution_type": "government",
@@ -7587,6 +7603,7 @@
     {
       "name": "HanisauLand (bpb)",
       "domain": "hanisauland.de",
+      "same_institution_as": "bpb.de",
       "tier": "secondary",
       "is_independent": true,
       "institution_type": "government",
@@ -8114,6 +8131,7 @@
     {
       "name": "Amnesty International Deutschland — Koordinationsgruppe gegen die Todesstrafe",
       "domain": "amnesty-todesstrafe.de",
+      "same_institution_as": "amnesty.de",
       "tier": "secondary",
       "is_independent": true,
       "institution_type": "ngo",
@@ -8293,6 +8311,7 @@
     {
       "name": "International Energy Agency (IEA) — report storage (Azure)",
       "domain": "iea.blob.core.windows.net",
+      "same_institution_as": "iea.org",
       "tier": "primary",
       "is_independent": true,
       "counts_for_threshold": true,
@@ -8739,6 +8758,7 @@
     {
       "name": "The Independent (US edition)",
       "domain": "the-independent.com",
+      "same_institution_as": "independent.co.uk",
       "tier": "secondary",
       "is_independent": true,
       "institution_type": "media",

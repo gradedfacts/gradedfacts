@@ -22,7 +22,7 @@ from backend.analysis.rating import (
 from backend.config import settings
 from backend.db.models import Claim, EvaluatedSource, Judgment
 from backend.sources.agencies import detect_wire_agency
-from backend.sources.evaluator import evaluate_source, extract_domain
+from backend.sources.evaluator import evaluate_source, institution_slot
 from backend.sources.search import search_claim
 
 logger = logging.getLogger(__name__)
@@ -206,7 +206,7 @@ def _strong_source_domains(sources: list[dict]) -> set[str]:
             continue
         if src.get("tier") not in ("primary", "secondary"):
             continue
-        d = extract_domain(src.get("url", ""))
+        d = institution_slot(src.get("url", ""))
         if d:
             domains.add(d)
     return domains
@@ -1528,7 +1528,7 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     for src in sources_data:
         relevance = float(src.get("relevance_score", 0.0))
         url = src.get("url", "")
-        domain = extract_domain(url)
+        domain = institution_slot(url)
         raw_tier = src.get("tier", "tertiary")
         is_indep_raw = src.get("is_independent", True)
         is_indep = independence_bool(is_indep_raw)

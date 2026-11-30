@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, joinedload
 from backend import schemas
 from backend.analysis.consensus import analyze_claim_with_consensus
 from backend.analysis.engine import analyze_claim, _get_client, independence_bool, independence_label
-from backend.sources.evaluator import extract_domain
+from backend.sources.evaluator import institution_slot
 from backend.sources.registries import lookup_source_all_registries
 from backend.db.models import Base, Claim, EvaluatedSource, Judgment
 from backend.db.rate_limit import check_and_increment, check_followup_rate_limit
@@ -230,7 +230,7 @@ def _group_sources_by_domain(sources: list) -> list[dict]:
     seen: dict[str, list] = {}
     order: list[str] = []
     for source in sources:
-        dom = extract_domain(source.url) or source.url
+        dom = institution_slot(source.url) or source.url
         if dom not in seen:
             seen[dom] = []
             order.append(dom)

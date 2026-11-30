@@ -140,6 +140,40 @@ def extract_domain(url: str) -> str | None:
     return two_part
 
 
+def institution_slot(url: str) -> str | None:
+    """
+    Return the dedup/grouping key ("slot") of a source URL: one slot per institution.
+
+    Rule (Marc decision 2026-11-30, option C — the registry defines institutions):
+      1. Start from the registrable domain (extract_domain).
+      2. If the host matches a registry entry that is the registrable domain itself
+         or a subdomain of it, that entry's domain is the slot — so separately
+         registered institutions under one umbrella domain (ecb.europa.eu /
+         curia.europa.eu, bfs.admin.ch / seco.admin.ch) count separately, while
+         unregistered subdomains fall back to the umbrella (www.admin.ch → admin.ch).
+         A registry entry BROADER than the registrable domain (portal entries such
+         as gov.uk for cabinetoffice.gov.uk) is ignored: public-suffix splits win.
+      3. If that entry has `same_institution_as`, the referenced domain is the slot
+         (portal.ksh.hu → ksh.hu, bbc.co.uk → bbc.com): one institution, one slot,
+         even across different registrable domains.
+
+    Used ONLY for domain dedup, the tertiary-skip rule and UI grouping. Blacklist
+    checks and unregistered-source tracking keep using extract_domain().
+    Returns None exactly when extract_domain() does.
+    """
+    reg = extract_domain(url)
+    if reg is None:
+        return None
+    entry = lookup_source_all_registries(url)
+    if entry is None:
+        return reg
+    dom = (entry.get("domain") or "").lower()
+    if not dom or not (dom == reg or dom.endswith("." + reg)):
+        return reg
+    canonical = entry.get("same_institution_as")
+    return canonical.lower() if canonical else dom
+
+
 _SOCIAL_MEDIA_BLACKLIST: frozenset[str] = frozenset({
     "x.com",
     "twitter.com",

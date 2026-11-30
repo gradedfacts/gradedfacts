@@ -242,6 +242,12 @@ Registry expansions covering more than 10 domains in a single commit must includ
 
 Registry-Erweiterungen, die mehr als 10 Domains in einem einzigen Commit abdecken, müssen innerhalb von 30 Tagen nach der Erweiterung einen Audit gemäß Abschnitt 5 umfassen. Massenänderungen, die bestehende Einträge neu klassifizieren — im Gegensatz zum Hinzufügen neuer — unterliegen individueller Begründung für jeden geänderten Eintrag; eine einzelne Begründung für mehrere Neuklassifikationen wird nicht akzeptiert.
 
+### 3.5 Schema Fields and Institution Links / Schema-Felder und Institutions-Verknüpfungen
+
+Adding a new field to the registry schema (`_meta.schema`), or setting a field that changes how sources are counted without changing tier or independence — in particular `same_institution_as` — is a registry change under §3.3: it requires a `REGISTRY_CHANGELOG.md` entry with a per-domain rationale before the commit. `same_institution_as` may only be set when the entry's own name or notes, or named evidence, show that both domains belong to the **same institution**; being related, affiliated, or funded by the same body is not sufficient. It must be applied by the same criterion to every institution regardless of country or orientation (§3.2 Q3, §6.5). Such changes are neither expansions nor reclassifications for the purposes of §3.4.
+
+Das Hinzufügen eines neuen Felds zum Registry-Schema (`_meta.schema`) oder das Setzen eines Felds, das die Zählung von Quellen ändert, ohne Tier oder Unabhängigkeit zu ändern — insbesondere `same_institution_as` —, ist eine Registry-Änderung im Sinne von §3.3: Vor dem Commit ist ein Eintrag in `REGISTRY_CHANGELOG.md` mit Begründung pro Domain erforderlich. `same_institution_as` darf nur gesetzt werden, wenn Name oder Notiz des Eintrags oder benannte Belege zeigen, dass beide Domains zur **selben Institution** gehören; Verwandtschaft, Zugehörigkeit oder gemeinsame Finanzierung genügen nicht. Das Kriterium gilt für jede Institution gleich, unabhängig von Land oder Ausrichtung (§3.2 F3, §6.5). Solche Änderungen gelten im Sinne von §3.4 weder als Erweiterung noch als Neuklassifikation.
+
 ---
 
 ## 4. Changelog Format / Changelog-Format
@@ -403,6 +409,7 @@ Wenn eine Klassifikation extern angefochten wird, ist die Reaktion, die formalen
 
 | Version | Date | Summary |
 |---------|------|---------|
+| **v1.1** | 2026-11-30 | Added §3.5: schema fields and `same_institution_as` links require a changelog entry; "same institution" criterion. |
 | **v1.0** | June 2026 | Initial release. Establishes formal classification criteria, the change protocol, mandatory changelog format, audit procedures, and the five prohibited actions. Companion to EPISTEMIC_CONSTITUTION.md v1.0 and the introduction of `registry_version` tracking in Judgment metadata. |
 
 ---

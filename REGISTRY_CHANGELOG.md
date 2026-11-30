@@ -52,6 +52,74 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-11-30 — Institution slots: new optional field `same_institution_as` (19 entries)
+
+Basis: Marc's decision of 2026-11-30 ("option C — the registry defines institutions"), following the
+TLD fix `ffb4319` and the Claude Code review of it (asymmetry finding: after the TLD fix, institutions
+under public suffixes such as go.jp counted separately, while ECB / CJEU / European Parliament under
+`europa.eu` and BFS / SECO under `admin.ch` still shared one dedup slot).
+
+| Field     | Value |
+|-----------|-------|
+| Scope     | No tier or independence change. New optional schema field `same_institution_as` on 19 entries; dedup/grouping key changed from registrable domain to institution slot (`evaluator.institution_slot`). |
+| Commit    | *(filled in by follow-up commit)* |
+
+### 1. Rule (code, not data)
+
+The dedup / tertiary-skip / UI-grouping key of a source is its **institution slot**: the most specific
+registry entry that matches the host and is not broader than its registrable domain; otherwise the
+registrable domain. Consequences, identical for every country:
+- separately registered institutions under one umbrella domain count separately (e.g. `ecb.europa.eu`,
+  `curia.europa.eu`, `bfs.admin.ch`, `seco.admin.ch`, `echr.coe.int`, `rosstat.gov.ru`, `duma.gov.ru`);
+- unregistered subdomains fall back to the umbrella (`www.admin.ch`, `fedlex.admin.ch` → `admin.ch`);
+- portal entries that are themselves public suffixes (`gov.uk`, `gouv.fr`, …) never re-merge what the
+  TLD fix split (`cabinetoffice.gov.uk` stays its own slot).
+Tier and independence still come from each entry; a non-independent institution (e.g. Commission, EEAS)
+still cannot satisfy the independence condition — it only counts toward the ≥3 minimum, as before.
+Blacklists and unregistered-source tracking keep using the registrable domain.
+
+### 2. `same_institution_as` — one institution, several registry domains
+
+| Domain | same_institution_as | Rationale |
+|---|---|---|
+| `portal.ksh.hu` | `ksh.hu` | Both entries are the Hungarian Central Statistical Office (KSH). |
+| `stats.oecd.org` | `oecd.org` | OECD statistics portal of the OECD. |
+| `press.un.org` | `un.org` | UN Secretariat press service (entry note: part of the UN Secretariat). |
+| `openknowledge.worldbank.org` | `worldbank.org` | World Bank's own publication repository. |
+| `lemo.dhm.de` | `dhm.de` | Entry note: LeMO is a joint online portal of DHM and Haus der Geschichte, hosted on dhm.de; it has no institutional identity of its own, so it takes the DHM slot (host institution). |
+| `pubmed.ncbi.nlm.nih.gov` | `ncbi.nlm.nih.gov` | PubMed is an NCBI database (both entries named "PubMed / NCBI" resp. "PubMed / NLM"). |
+| `eurostat.ec.europa.eu` | `ec.europa.eu` | Entry note: Eurostat is a Directorate-General of the European Commission. Judgement call, approved by Marc 2026-11-30. |
+| `bundesgericht.ch` | `bger.ch` | Both domains are the Swiss Federal Supreme Court. |
+| `turkstat.gov.tr` | `tuik.gov.tr` | Both domains are TÜİK (Turkish Statistical Institute). |
+| `ukrstat.gov.ua` | `stat.gov.ua` | Both domains are the State Statistics Service of Ukraine (Derzhstat). |
+| `bbc.co.uk` | `bbc.com` | BBC. |
+| `iea.blob.core.windows.net` | `iea.org` | Entry name: IEA report storage (Azure). |
+| `the-independent.com` | `independent.co.uk` | US edition of The Independent (verified 2026-11-30, Batch G). |
+| `msnbc.com` | `ms.now` | Same outlet under a new name (entry notes, NewscastStudio 2025-11-15). |
+| `unric.org` | `un.org` | Entry note: UN regional information centre, structurally part of the UN Secretariat — same basis as `press.un.org`. Added after Claude Code review 2026-11-30. |
+| `hanisauland.de` | `bpb.de` | Entry name: "HanisauLand (bpb)" — the bpb's children's site. Added after review. |
+| `amnesty-todesstrafe.de` | `amnesty.de` | Entry name: coordination group of Amnesty International Deutschland. Added after review. |
+| `euvsdisinfo.eu` | `eeas.europa.eu` | Entry note: service of the EEAS East StratCom Task Force. Added after review. |
+| `nordicstatistics.org` | `norden.org` | Entry name: "Nordic Statistics (Norden.org)" — statistics service of the Nordic Council of Ministers. Added after review. |
+
+Effect: before this change, each pair could count as two independent sources for the same institution
+(pre-existing double counting); now each pair shares one slot. The registry was searched for further
+same-institution pairs (review 2026-11-30); all candidates found are either linked above or listed in §3 below.
+
+**§3.2 Q4 (affected judgments):** captured by the pre-deploy impact measurement on the production DB
+(rating changes caused by the dedup key change are a superset of the judgments citing these 19 domains).
+**§3.4:** no new entries and no reclassification — the audit duty for >10-domain expansions does not apply (see
+REGISTRY_GOVERNANCE.md §3.5). **§3.2 Q3:** the field is applied by the
+same criterion — "same institution" — regardless of country or orientation.
+
+### 3. Reviewed and deliberately NOT merged (to be reviewed case by case in the next batch)
+
+`zdf.de` / `zdfheute.de`, `deutschlandfunk.de` / `deutschlandfunkkultur.de`, `politico.com` / `politico.eu`,
+national Amnesty sections (`amnesty.org`, `.de`, `.ch`, `.at`, `.nl`) — separate newsrooms or separate legal
+entities possible; no decision yet.
+
+---
+
 ## 2026-11-30 — Registry Batch G: +6 entries, 1 reclassification, 1 blacklist addition
 
 Basis: open domains from `tools/registry_unknown_sources.py` on the production DB (2026-11-30: 26 unregistered,

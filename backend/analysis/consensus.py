@@ -63,7 +63,7 @@ from backend.analysis.engine import independence_bool, independence_label
 from backend.config import settings
 from backend.db.models import Claim, EvaluatedSource, Judgment
 from backend.sources.agencies import detect_wire_agency
-from backend.sources.evaluator import evaluate_source, extract_domain
+from backend.sources.evaluator import evaluate_source, institution_slot
 from backend.sources.search import search_claim
 
 logger = logging.getLogger(__name__)
@@ -495,7 +495,7 @@ def _process_sources(
     for src in sources_data:
         if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
             continue
-        domain = extract_domain(src.get("url", ""))
+        domain = institution_slot(src.get("url", ""))
         try:
             tier = SourceTier(src["tier"])
         except (KeyError, ValueError):
