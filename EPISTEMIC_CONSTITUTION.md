@@ -177,7 +177,7 @@ Harte Regeln können nicht durch das Urteil des Modells außer Kraft gesetzt wer
 8. **Official ≠ Independent:** Government agencies, law enforcement bodies, and official institutions are not automatically independent. Institutional independence is assessed separately from document tier.
 9. **Absence ≠ Debunked:** A claim cannot be rated DEBUNKED because no evidence supporting it was found. DEBUNKED requires direct, affirmative counter-evidence.
 10. **Consensus floor:** When Claude and Mistral disagree without a source-quality resolution, the consensus rating is SPECULATIVE — except VERIFIED vs DEBUNKED without a clear margin (MISSING) and DEBUNKED vs SPECULATIVE (DEBUNKED, or MISSING when the SPECULATIVE side meets the VERIFIED threshold).
-11. **Independent threshold (RULE_VERSION 2.0, 30 Nov 2026):** VERIFIED and DEBUNKED each require ≥3 counted independent sources (see 3.2). Sources classified as neutral count as independent.
+11. **Independent threshold (RULE_VERSION 2.0, 30 Nov 2026):** VERIFIED and DEBUNKED each require ≥3 counted independent sources (see 3.2). Sources classified as neutral are never weighted as primary and share one extra place with soft official sources: at most one source from both groups together counts, only alongside ≥2 independent sources; they do not count in the consensus source-quality comparison.
 
 ---
 

@@ -163,7 +163,8 @@ def independence_bool(val) -> bool:
       True              → True   (independently verified)
       False             → False  (confirmed not-independent / compromised)
       "not_independent" → False  (tertiary confirmed not-independent)
-      "neutral"         → True   (unregistered; not confirmed compromised)
+      "neutral"         → True   (unregistered or registry-neutral; not confirmed compromised.
+                                  Counting treats neutral separately — rating.ThresholdCount)
       anything else     → True   (safe default: don't downgrade unknown sources)
     """
     if val is False or val == "not_independent":
@@ -1537,7 +1538,8 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     debunking_tiers: list[SourceTier] = []
     has_independent_qualifying = False
     independent_secondary_verifying_count = 0
-    side_counts = {True: {"independent": 0, "soft_state": 0}, False: {"independent": 0, "soft_state": 0}}
+    side_counts = {True: {"independent": 0, "soft_state": 0, "neutral": 0},
+                   False: {"independent": 0, "soft_state": 0, "neutral": 0}}
 
     for src in sources_data:
         relevance = float(src.get("relevance_score", 0.0))
@@ -1586,12 +1588,15 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
             seen_agencies.add((bool(supports), _src_agency))
         if tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
             _side = side_counts[bool(supports)]
-            if is_indep:
+            if src.get("is_independent") == "neutral":
+                _side["neutral"] += 1   # shared extra place with soft state sources
+            elif is_indep:
                 _side["independent"] += 1
             elif is_soft_state_source(src):
                 _side["soft_state"] += 1
         tier = effective_tier
-        if is_indep and tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+        if (is_indep and src.get("is_independent") != "neutral"
+                and tier in (SourceTier.PRIMARY, SourceTier.SECONDARY)):
             has_independent_qualifying = True
         if supports and is_indep and tier is SourceTier.SECONDARY:
             independent_secondary_verifying_count += 1

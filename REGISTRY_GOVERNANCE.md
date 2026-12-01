@@ -142,9 +142,9 @@ Keine dokumentierten institutionellen Interessenkonflikte. Die Organisation hat 
 
 #### Neutral (Neutral)
 
-Independence status is **unconfirmed** — the institution is not documented as compromised, but has also not been assessed as definitively independent. Neutral is the default for sources not present in the registry. Neutral sources are not algorithmically downgraded; they are treated as independent for threshold purposes but carry reduced epistemic weight in the overall judgment.
+Independence status is **unconfirmed** — the institution is not documented as compromised, but has also not been assessed as definitively independent. Neutral is the default for sources not present in the registry. Unregistered sources are additionally treated as tertiary and never count. Registered neutral primary/secondary sources (Marc decision 2026-12-01): a neutral source is never weighted as primary (a neutral primary is treated as secondary, enforced in code); neutral and soft state sources share ONE extra place — at most one source from both groups together counts toward a VERIFIED or DEBUNKED threshold, and only alongside ≥2 independent sources; neutral sources are not counted in the consensus source-quality comparison between the two models.
 
-Der Unabhängigkeitsstatus ist **unbestätigt** — die Institution ist nicht als kompromittiert dokumentiert, wurde aber auch nicht als definitiv unabhängig bewertet. Neutral ist der Standard für Quellen, die nicht im Registry vorhanden sind. Neutrale Quellen werden nicht algorithmisch herabgestuft; sie werden für Schweckzwecke als unabhängig behandelt, tragen aber im Gesamturteil ein geringeres epistemisches Gewicht.
+Der Unabhängigkeitsstatus ist **unbestätigt** — die Institution ist nicht als kompromittiert dokumentiert, wurde aber auch nicht als definitiv unabhängig bewertet. Neutral ist der Standard für Quellen, die nicht im Registry vorhanden sind. Nicht registrierte Quellen gelten zusätzlich als tertiär und zählen nie. Registrierte neutrale Primär-/Sekundärquellen (Entscheid Marc, 01.12.2026): Eine neutrale Quelle wird nie als Primärquelle gewichtet (eine neutrale Primärquelle wird im Code als Sekundärquelle behandelt); neutrale und weiche staatliche Quellen teilen sich EINEN Zusatzplatz — aus beiden Gruppen zusammen zählt höchstens eine Quelle für eine VERIFIED- oder DEBUNKED-Schwelle, und nur neben ≥2 unabhängigen Quellen; beim Konsens-Vergleich der Quellenqualität der beiden Modelle zählen neutrale Quellen nicht.
 
 #### Not Independent (Nicht-Unabhängig)
 
@@ -360,7 +360,7 @@ Jeder Audit produziert eine schriftliche Zusammenfassung mit:
 - Sources examined and their current classifications
 - Any misclassifications found and their corrections
 - Any sources added or modified as a result
-- Confirmation that no Tertiary or Neutral source was found to be contributing to a VERIFIED or DEBUNKED threshold calculation
+- Confirmation that no Tertiary source, and per side at most one Neutral or soft state source (alongside ≥2 independent sources), contributed to a VERIFIED or DEBUNKED threshold calculation
 - Assessment of overall registry integrity
 
 The audit summary is committed to the project repository alongside any resulting registry changes.
@@ -369,9 +369,9 @@ Die Audit-Zusammenfassung wird zusammen mit resultierenden Registry-Änderungen 
 
 ### 5.4 Threshold Verification / Schwellenwertverifizierung
 
-A core audit check is the **threshold verification**: confirm that no source classified as Tertiary or Neutral is contributing to a VERIFIED or DEBUNKED rating threshold. This is enforced algorithmically by the Hard Rules (EPISTEMIC_CONSTITUTION.md §3.3), but the audit verifies that the registry classifications feeding into those Hard Rules are themselves correct.
+A core audit check is the **threshold verification**: confirm that no Tertiary source, and per side at most one Neutral or soft state source, is contributing to a VERIFIED or DEBUNKED rating threshold. This is enforced algorithmically by the Hard Rules (EPISTEMIC_CONSTITUTION.md §3.3), but the audit verifies that the registry classifications feeding into those Hard Rules are themselves correct.
 
-Eine zentrale Audit-Prüfung ist die **Schwellenwertverifizierung**: Bestätigung, dass keine als Tertiär oder Neutral klassifizierte Quelle zu einem VERIFIED- oder DEBUNKED-Bewertungsschwellenwert beiträgt. Dies wird algorithmisch durch die Harten Regeln durchgesetzt, aber der Audit überprüft, dass die Registry-Klassifikationen, die in diese Harten Regeln einfließen, selbst korrekt sind.
+Eine zentrale Audit-Prüfung ist die **Schwellenwertverifizierung**: Bestätigung, dass keine Tertiärquelle und pro Seite höchstens eine neutrale oder weiche staatliche Quelle zu einem VERIFIED- oder DEBUNKED-Bewertungsschwellenwert beiträgt. Dies wird algorithmisch durch die Harten Regeln durchgesetzt, aber der Audit überprüft, dass die Registry-Klassifikationen, die in diese Harten Regeln einfließen, selbst korrekt sind.
 
 ---
 

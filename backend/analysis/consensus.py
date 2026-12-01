@@ -320,6 +320,8 @@ def _source_quality_score(sources: list[dict]) -> tuple[int, int]:
             continue
         if not independence_bool(src.get("is_independent", True)):
             continue
+        if src.get("is_independent") == "neutral":
+            continue   # neutral sources never decide a model comparison (2026-12-01)
         tier = src.get("tier", "tertiary")
         if tier == "primary":
             primary += 1
@@ -549,7 +551,8 @@ def _process_sources(
     side_quality: dict[bool, list[int]] = {True: [0, 0], False: [0, 0]}
     has_independent_qualifying = False
     independent_secondary_verifying_count = 0
-    side_counts = {True: {"independent": 0, "soft_state": 0}, False: {"independent": 0, "soft_state": 0}}
+    side_counts = {True: {"independent": 0, "soft_state": 0, "neutral": 0},
+                   False: {"independent": 0, "soft_state": 0, "neutral": 0}}
 
     for src in sources_data:
         if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
@@ -583,15 +586,19 @@ def _process_sources(
                     agency_skip_count[_agency] = agency_skip_count.get(_agency, 0) + 1
                     continue
                 seen_agencies.add((bool(supports), _agency))
-        if is_indep and tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+        if (is_indep and src.get("is_independent") != "neutral"
+                and tier in (SourceTier.PRIMARY, SourceTier.SECONDARY)):
             has_independent_qualifying = True
         if supports and is_indep and tier is SourceTier.SECONDARY:
             independent_secondary_verifying_count += 1
-        if is_indep and orig_tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+        if (is_indep and src.get("is_independent") != "neutral"
+                and orig_tier in (SourceTier.PRIMARY, SourceTier.SECONDARY)):
             side_quality[bool(supports)][0 if orig_tier is SourceTier.PRIMARY else 1] += 1
         if orig_tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
             _side = side_counts[bool(supports)]
-            if is_indep:
+            if src.get("is_independent") == "neutral":
+                _side["neutral"] += 1   # shared extra place with soft state sources
+            elif is_indep:
                 _side["independent"] += 1
             elif is_soft_state_source(src):
                 _side["soft_state"] += 1

@@ -113,4 +113,5 @@ def test_methodology_missing_text_no_unbacked_claim():
     en = json.loads((root / "frontend/locales/en/translation.json").read_text(encoding="utf-8"))["methodology"]
     assert "never shown as" not in en["rating_missing_p"]
     assert "opposite verdicts" in en["rating_missing_p"]
-    assert "neutral are treated as independent" in en["independence_p3"]
+    # neutral rule replaced on 2026-12-01, see tests/test_neutral_sources.py
+    assert "never weighted as primary" in en["independence_p3"]

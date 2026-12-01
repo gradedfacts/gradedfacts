@@ -133,6 +133,9 @@ def apply_registry_override(source: dict) -> dict:
     updated = dict(source)
     updated["is_independent"] = entry["is_independent"]
     updated["tier"] = entry["tier"]
+    if entry["is_independent"] == "neutral" and entry["tier"] == "primary":
+        # Marc decision 2026-12-01: neutral sources are never weighted as primary.
+        updated["tier"] = "secondary"
     if "counts_for_threshold" in entry:
         updated["counts_for_threshold"] = entry["counts_for_threshold"]
     for field in ("country", "region", "institution_type", "political_pressure_documented"):

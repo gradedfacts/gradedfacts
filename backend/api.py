@@ -233,8 +233,9 @@ def _split_counted_sources(sources: list) -> tuple[list, list]:
     """Display mirror of THE RULE (rating.counted_sources), so the visible "counted" list
     matches what the rating is based on:
       - independent primary/secondary sources at or above the relevance threshold count;
-      - per side (supporting / contradicting) at most ONE soft state source counts, and only
-        when that side has ≥2 independent counted sources (distinct institutions);
+      - per side (supporting / contradicting) at most ONE source from soft state and neutral
+        sources together counts (shared extra place), and only when that side has ≥2
+        independent counted sources (distinct institutions);
       - everything else (tertiary, low relevance, hard state sources, other not-independent
         sources, surplus soft state sources) is listed as "not counted".
     Order of the input list is preserved in both outputs.
@@ -250,6 +251,9 @@ def _split_counted_sources(sources: list) -> tuple[list, list]:
         if not _counts_for_rating(s):
             continue
         side = s.supports_claim is not False
+        if getattr(s, "independence_label", None) == "neutral":
+            soft[side].append(s)   # shares the one extra place with soft state sources
+            continue
         if s.is_independent:
             counted_ids.add(id(s))
             indep_slots[side].add(institution_slot(s.url) or s.url)

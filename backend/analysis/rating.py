@@ -51,21 +51,26 @@ MIN_INDEPENDENT_FOR_SOFT = 2
 class ThresholdCount:
     """Sources on ONE side (verifying or debunking) after relevance filter and dedup.
 
-    independent: independent (incl. registry "neutral") primary/secondary sources.
+    independent: registry-confirmed independent primary/secondary sources.
     soft_state:  not-independent state sources marked political_pressure_documented=False.
+    neutral:     registry "neutral" primary/secondary sources (independence not confirmed;
+                 never weighted as primary — see registries.apply_registry_override).
+    soft_state and neutral share ONE extra place (Marc decision 2026-12-01).
     Hard state sources, other not-independent sources and tertiary sources are never counted.
     """
     independent: int = 0
     soft_state: int = 0
+    neutral: int = 0
 
 
 def counted_sources(count: ThresholdCount) -> int:
-    """Sources that count toward the threshold: all independent ones plus at most one soft
-    state source, and the soft one only alongside ≥2 independent sources."""
-    soft = 0
+    """Sources that count toward the threshold: all independent ones plus at most ONE source
+    from soft state and neutral sources together (shared extra place), and that one only
+    alongside ≥2 independent sources."""
+    extra = 0
     if count.independent >= MIN_INDEPENDENT_FOR_SOFT:
-        soft = min(count.soft_state, MAX_SOFT_STATE_SOURCES)
-    return count.independent + soft
+        extra = min(count.soft_state + count.neutral, MAX_SOFT_STATE_SOURCES)
+    return count.independent + extra
 
 
 def threshold_met(count: ThresholdCount) -> bool:
