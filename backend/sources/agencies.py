@@ -36,6 +36,21 @@ _AGENCIES: dict[str, tuple[str, ...]] = {
 }
 # fmt: on
 
+# The agencies' OWN websites (Marc 2026-12-01): a page there is the agency's own reporting,
+# never a "reprint" — it takes the agency's institution place and its agency place.
+AGENCY_HOME_DOMAINS: dict[str, tuple[str, ...]] = {
+    "AP": ("apnews.com", "ap.org"),
+    "AFP": ("afp.com",),
+    "Reuters": ("reuters.com",),
+    "dpa": ("dpa.com", "dpa.de"),
+    "SDA": ("keystone-sda.ch",),
+    "APA": ("apa.at",),
+    "EFE": ("efe.com",),
+    "ANSA": ("ansa.it",),
+    "TASS": ("tass.ru", "tass.com"),
+}
+assert set(AGENCY_HOME_DOMAINS) == set(_AGENCIES)
+
 
 def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
     """

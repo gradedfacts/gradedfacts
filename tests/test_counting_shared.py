@@ -45,7 +45,7 @@ def test_both_pipelines_use_the_same_function():
     src_e = open(eng.__file__, encoding="utf-8").read()
     # no second counting loop left in either pipeline (institution-slot dedup only in count_sources)
     assert "seen_domains" not in src_c
-    assert src_e.count("seen_domains: set") == 1
+    assert src_e.count("own: dict[bool, dict[str, dict]]") == 1   # the one counting loop
     assert "_c = count_sources(sources_data" in src_c and "_c = count_sources(sources_data" in src_e
 
 
@@ -213,9 +213,10 @@ def test_reprint_never_takes_the_outlets_own_place():
         assert c.debunking.independent == 3 and c.verifying.independent == 1
 
 
-def test_reprint_and_own_report_on_same_side_both_count():
+def test_reprint_and_own_report_on_same_side_count_once_variant_b():
+    # Marc 2026-12-01, variant B: an outlet contributes at most one source per side.
     srcs = [_s("https://www.spiegel.de/a", excerpt="London (Reuters) - x"), _s("https://www.spiegel.de/b")]
-    assert eng.count_sources(srcs).verifying.independent == 2
+    assert eng.count_sources(srcs).verifying.independent == 1
 
 
 def test_reprint_counts_once_per_agency_and_side():
@@ -266,3 +267,53 @@ def test_same_url_both_sides_with_one_agency_copy_is_not_a_conflict_marc_decisio
     c = eng.count_sources(srcs)
     assert "spiegel.de" not in c.conflicted_slots
     assert c.verifying.independent == 1 and c.debunking.independent == 1
+
+
+# ── Review 9 (2026-12-01): agency own site, variant B ──────────────────────────
+
+def test_agency_own_site_is_never_a_reprint_and_counts_once():
+    srcs = [_s("https://www.reuters.com/a", excerpt="London (Reuters) - x"), _s("https://www.reuters.com/b")]
+    assert eng._reprint_agency(srcs[0]) is None
+    assert eng.count_sources(srcs).verifying.independent == 1
+
+
+def test_agency_own_site_on_both_sides_is_an_institution_conflict():
+    srcs = [_s("https://www.reuters.com/a", True, excerpt="London (Reuters) - x"),
+            _s("https://www.reuters.com/b", False)]
+    c = eng.count_sources(srcs)
+    assert "reuters.com" in c.conflicted_slots
+    assert c.verifying.independent == 0 and c.debunking.independent == 0
+
+
+def test_agency_own_site_takes_the_agency_place():
+    srcs = [_s("https://www.reuters.com/a"), _s("https://www.spiegel.de/r", excerpt="London (Reuters) - x")]
+    assert eng.count_sources(srcs).verifying.independent == 1
+
+
+def test_variant_b_one_outlet_cannot_reach_the_threshold_alone():
+    srcs = [_s("https://www.spiegel.de/own"), _s("https://www.spiegel.de/r", excerpt="London (Reuters) - x"),
+            _s("https://www.spiegel.de/f", excerpt="Paris (AFP) - y")]
+    assert eng.count_sources(srcs).verifying.independent == 1
+
+
+def test_variant_b_counts_the_most_distinct_origins_independent_of_names():
+    # spiegel reprints Reuters and AFP, zeit reprints Reuters: best = spiegel/AFP + zeit/Reuters = 2,
+    # whatever the URLs are called.
+    for a, f, z in [("a", "b", "c"), ("z", "a", "m"), ("m", "z", "a")]:
+        srcs = [_s(f"https://www.spiegel.de/{a}", excerpt="London (Reuters) - x"),
+                _s(f"https://www.spiegel.de/{f}", excerpt="Paris (AFP) - y"),
+                _s(f"https://www.zeit.de/{z}", excerpt="London (Reuters) - x")]
+        for p in itertools.permutations(srcs):
+            assert eng.count_sources(list(p)).verifying.independent == 2
+
+
+def test_variant_b_prefers_independent_reprint_over_neutral():
+    srcs = [_s("https://www.zeit.de/a", excerpt="London (Reuters) - x"),
+            _s("https://www.cfr.org/a", True, "neutral", excerpt="London (Reuters) - x")]
+    c = eng.count_sources(srcs)
+    assert c.verifying == ThresholdCount(independent=1, soft_state=0, neutral=0)
+
+
+def test_agency_home_domains_cover_all_agencies():
+    from backend.sources import agencies
+    assert set(agencies.AGENCY_HOME_DOMAINS) == set(agencies._AGENCIES)

@@ -268,16 +268,73 @@ def _count_rank(src: dict) -> tuple:
     return (cls, tier_rank, str(src.get("url") or ""), not bool(src.get("supports_claim", False)))
 
 
+_AGENCY_HOME_CACHE: dict[str, str] | None = None
+
+
+def _agency_home_slots() -> dict[str, str]:
+    """institution slot → agency, for the agencies' own websites (agencies.AGENCY_HOME_DOMAINS)."""
+    global _AGENCY_HOME_CACHE
+    if _AGENCY_HOME_CACHE is None:
+        from backend.sources.agencies import AGENCY_HOME_DOMAINS
+        homes: dict[str, str] = {}
+        for agency, domains in AGENCY_HOME_DOMAINS.items():
+            for d in domains:
+                slot = institution_slot(f"https://{d}/")
+                if slot:
+                    homes[slot] = agency
+        _AGENCY_HOME_CACHE = homes
+    return _AGENCY_HOME_CACHE
+
+
 def _reprint_agency(src: dict) -> str | None:
     """Wire agency whose report this source reprints — only for independent secondary
-    sources (exactly the sources the agency dedup applies to). A reprint counts for the
-    AGENCY, not for the outlet (Marc 2026-12-01): it never takes or needs the outlet's
-    institution place and is left out of the institution-conflict check."""
+    sources with an agency byline (the sources the agency dedup applies to), and never on
+    an agency's own website (Marc 2026-12-01: reuters.com is Reuters' own reporting).
+    A reprint counts for the AGENCY, not for the outlet, and is left out of the
+    institution-conflict check."""
     if not independence_bool(src.get("is_independent", True)):
         return None
     if src.get("tier") != "secondary":
         return None
+    if institution_slot(src.get("url", "")) in _agency_home_slots():
+        return None
     return detect_wire_agency(src.get("title", ""), src.get("excerpt", ""))
+
+
+def _best_reprint_set(avail: list[tuple]) -> list[tuple]:
+    """Pick the reprints that count on one side: each outlet and each agency at most once
+    (Marc 2026-12-01, variant B). Maximise the number of counted origins, then prefer better
+    counting classes/tiers. The aggregate result depends only on (outlet, agency, class,
+    tier), never on URL names or the model's order. Exact search for up to 14 candidates
+    (in practice a handful), deterministic greedy beyond."""
+    items = sorted(avail, key=lambda t: _count_rank(t[0]))
+
+    def score(sel: list[int]) -> tuple:
+        return (-len(sel), sorted(_count_rank(items[i][0])[:2] for i in sel))
+
+    if len(items) > 14:
+        sel, outs, ags = [], set(), set()
+        for i, (_, a, o) in enumerate(items):
+            if o not in outs and a not in ags:
+                sel.append(i); outs.add(o); ags.add(a)
+        return [items[i] for i in sel]
+    best: list[int] = []
+
+    def rec(i: int, sel: list[int], outs: frozenset, ags: frozenset) -> None:
+        nonlocal best
+        if i == len(items):
+            if score(sel) < score(best):
+                best = list(sel)
+            return
+        _, a, o = items[i]
+        if o not in outs and a not in ags:
+            sel.append(i)
+            rec(i + 1, sel, outs | {o}, ags | {a})
+            sel.pop()
+        rec(i + 1, sel, outs, ags)
+
+    rec(0, [], frozenset(), frozenset())
+    return [items[i] for i in best]
 
 
 def _merge_duplicate_urls(sources_data: list[dict]) -> list[dict]:
@@ -299,8 +356,9 @@ def _merge_duplicate_urls(sources_data: list[dict]) -> list[dict]:
         if len(copies) == 1:
             out.append(copies[0])
             continue
-        # Deterministic choice even if the copies differ in other fields: best counting
-        # class/tier first (_count_rank), then highest relevance, then full content.
+        # Deterministic choice even if the copies differ in other fields: a copy at/above
+        # the relevance threshold first, then best counting class/tier (_count_rank),
+        # then highest relevance, then full content.
         best = dict(min(copies, key=lambda s: (float(s.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE,
                                                _count_rank(s)[:2], -float(s.get("relevance_score", 0.0)),
                                                json.dumps(s, sort_keys=True, default=str))))
@@ -312,32 +370,56 @@ def _merge_duplicate_urls(sources_data: list[dict]) -> list[dict]:
 
 
 def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "") -> SourceCount:
-    """Apply THE RULE's counting to evaluated sources (relevance filter, tertiary-skip,
-    institution conflict, institution-slot dedup, wire-agency dedup per side).
+    """Apply THE RULE's counting to evaluated sources of ONE model's analysis.
 
-    Institution conflict (Marc decision 2026-12-01, option C): an institution cited both
-    for and against the claim counts on NEITHER side — a self-contradicting institution
-    is no evidence either way. Pages that reprint a wire-agency report are left out of this
-    check (Marc 2026-12-01): a reprint is the agency's position, not the institution's own,
-    and the agency is already deduplicated per side. Order-independent by construction
-    (_merge_duplicate_urls + _count_rank).
-
-    Deliberately NOT handled (Marc 2026-12-01): the same URL cited on both sides where only
-    one copy names an agency — the reprint copy counts for the agency, the other copy for
-    the outlet; no conflict. Option C (self-contradicting institution) stays in force."""
+    Steps (all independent of the model's source order and of URL names):
+      1. Same URL on the same side → one source (_merge_duplicate_urls).
+      2. Relevance filter (≥ MIN_RELEVANCE_SCORE); tertiary page of an institution that has
+         a primary/secondary own report → ignored.
+      3. Reprints (_reprint_agency: independent secondary page with an agency byline, not on
+         an agency's own website) count for the AGENCY, not for the outlet (Marc 2026-12-01).
+      4. Institution conflict, option C (Marc 2026-12-01): an institution whose OWN reporting
+         is cited both for and against the claim counts on neither side. Reprints are left
+         out of this check. Deliberately NOT handled: the same URL on both sides where only
+         one copy names an agency — the reprint copy counts for the agency, the other copy
+         for the outlet.
+      5. Per side: an institution's own reports count once (best class/tier); an agency's
+         own website also takes that agency's place.
+      6. Per side, variant B (Marc 2026-12-01): each outlet and each agency counts at most
+         once; reprints fill the remaining outlet/agency places, choosing the combination
+         with the most distinct origins (_best_reprint_set).
+    """
     sources_data = _merge_duplicate_urls(sources_data)
-    strong_domains = _strong_source_domains(sources_data)
+    homes = _agency_home_slots()
+
+    def _tier(src: dict) -> SourceTier:
+        try:
+            t = SourceTier(src.get("tier", "tertiary"))
+        except ValueError:
+            t = SourceTier.TERTIARY
+        if not independence_bool(src.get("is_independent", True)) and t is SourceTier.PRIMARY:
+            t = SourceTier.SECONDARY
+        return t
+
+    reprint_of = {id(s): _reprint_agency(s) for s in sources_data}
+    # Institutions with a relevant primary/secondary OWN report (reprints excluded).
+    strong_domains: set[str] = set()
+    for src in sources_data:
+        if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE or reprint_of[id(src)]:
+            continue
+        if src.get("tier") in ("primary", "secondary"):
+            slot = institution_slot(src.get("url", ""))
+            if slot:
+                strong_domains.add(slot)
     sides_by_slot: dict[str, set] = {}
     for src in sources_data:
-        if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
+        if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE or reprint_of[id(src)]:
             continue
         slot = institution_slot(src.get("url", ""))
         if not slot:
             continue
         if src.get("tier") not in ("primary", "secondary") and slot in strong_domains:
-            continue   # tertiary page of an institution that has a P/S source: ignored anyway
-        if _reprint_agency(src):
-            continue   # wire reprint: the agency's position, not the institution's own
+            continue
         sides_by_slot.setdefault(slot, set()).add(bool(src.get("supports_claim", False)))
     conflicted = frozenset(s for s, sides in sides_by_slot.items() if len(sides) > 1)
     for slot in sorted(conflicted):
@@ -346,9 +428,72 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
             "claim — counts on neither side.", claim_id, leg, slot,
         )
 
-    seen_domains: set[str] = set()
-    seen_agencies: set[tuple[bool, str]] = set()
+    ordered = sorted(sources_data, key=_count_rank)
+    reason: dict[int, str] = {}
+    own: dict[bool, dict[str, dict]] = {True: {}, False: {}}
+    reprints: dict[bool, list[tuple]] = {True: [], False: []}
+    for src in ordered:
+        side = bool(src.get("supports_claim", False))
+        slot = institution_slot(src.get("url", ""))
+        key = slot or str(src.get("url") or id(src))
+        relevance = float(src.get("relevance_score", 0.0))
+        if relevance < MIN_RELEVANCE_SCORE:
+            reason[id(src)] = f"relevance {relevance:.2f} < {MIN_RELEVANCE_SCORE}"
+            continue
+        if _tier(src) is SourceTier.TERTIARY and slot and slot in strong_domains:
+            reason[id(src)] = f"tertiary; domain '{slot}' has a primary/secondary source"
+            continue
+        agency = reprint_of[id(src)]
+        if agency:
+            reprints[side].append((src, agency, key))
+            continue
+        if slot and slot in conflicted:
+            reason[id(src)] = f"institution '{slot}' cited on both sides"
+            continue
+        if key in own[side]:
+            reason[id(src)] = f"domain '{key}' already counted"
+            continue
+        own[side][key] = src
+
+    selected: list[dict] = []
     agency_skip_count: dict[str, int] = {}
+    for side in (True, False):
+        used_outlets = set(own[side])
+        used_agencies = {homes[k] for k in own[side] if k in homes}
+        avail = []
+        for src, agency, outlet in reprints[side]:
+            if outlet in used_outlets:
+                reason[id(src)] = f"outlet '{outlet}' already counted on this side"
+            elif agency in used_agencies:
+                reason[id(src)] = f"agency '{agency}' already counted"
+                agency_skip_count[agency] = agency_skip_count.get(agency, 0) + 1
+            else:
+                avail.append((src, agency, outlet))
+        chosen = _best_reprint_set(avail)
+        chosen_ids = {id(t[0]) for t in chosen}
+        for src, agency, outlet in avail:
+            if id(src) not in chosen_ids:
+                reason[id(src)] = f"agency '{agency}' / outlet '{outlet}' already counted"
+                agency_skip_count[agency] = agency_skip_count.get(agency, 0) + 1
+        selected.extend(own[side].values())
+        selected.extend(t[0] for t in chosen)
+
+    selected_ids = {id(s) for s in selected}
+    for src in ordered:
+        is_indep_raw = src.get("is_independent", True)
+        logger.warning(
+            "claim %s%s [source eval] url=%r domain=%r tier=%s→%s is_independent=%r(%s) "
+            "relevance=%.2f supports=%s agency=%s %s",
+            claim_id, leg, src.get("url", ""), institution_slot(src.get("url", "")),
+            src.get("tier", "tertiary"), _tier(src).value, is_indep_raw,
+            "indep" if independence_bool(is_indep_raw) else "NOT-indep",
+            float(src.get("relevance_score", 0.0)), src.get("supports_claim", False),
+            reprint_of[id(src)],
+            "COUNTED" if id(src) in selected_ids else f"SKIPPED({reason.get(id(src), '?')})",
+        )
+    for _agency, _n_skipped in sorted(agency_skip_count.items()):
+        logger.warning("[AGENCY-DEDUP] agency=%s collapsed=%d", _agency, _n_skipped + 1)
+
     verifying_tiers: list[SourceTier] = []
     debunking_tiers: list[SourceTier] = []
     has_independent_qualifying = False
@@ -356,62 +501,23 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
     side_counts = {True: {"independent": 0, "soft_state": 0, "neutral": 0},
                    False: {"independent": 0, "soft_state": 0, "neutral": 0}}
     side_quality: dict[bool, list[int]] = {True: [0, 0], False: [0, 0]}
-
-    for src in sorted(sources_data, key=_count_rank):
-        relevance = float(src.get("relevance_score", 0.0))
-        url = src.get("url", "")
-        domain = institution_slot(url)
-        raw_tier = src.get("tier", "tertiary")
+    for src in sorted(selected, key=_count_rank):
+        supports = bool(src.get("supports_claim", False))
         is_indep_raw = src.get("is_independent", True)
         is_indep = independence_bool(is_indep_raw)
         is_neutral = is_indep_raw == "neutral"
-        supports = src.get("supports_claim", False)
         try:
-            tier = SourceTier(raw_tier)
+            tier = SourceTier(src.get("tier", "tertiary"))
         except ValueError:
             tier = SourceTier.TERTIARY
-        effective_tier = SourceTier.SECONDARY if (not is_indep and tier is SourceTier.PRIMARY) else tier
-
-        # A reprint counts for its agency (deduplicated per side), never for the outlet:
-        # it neither takes nor is blocked by the outlet's institution place.
-        _src_agency = _reprint_agency(src)
-
-        skip_reason = None
-        if relevance < MIN_RELEVANCE_SCORE:
-            skip_reason = f"relevance {relevance:.2f} < {MIN_RELEVANCE_SCORE}"
-        elif effective_tier is SourceTier.TERTIARY and domain and domain in strong_domains:
-            skip_reason = f"tertiary; domain '{domain}' has a primary/secondary source"
-        elif not _src_agency and domain and domain in conflicted:
-            skip_reason = f"institution '{domain}' cited on both sides"
-        elif not _src_agency and domain and domain in seen_domains:
-            skip_reason = f"domain '{domain}' already counted"
-        elif _src_agency and (bool(supports), _src_agency) in seen_agencies:
-            skip_reason = f"agency '{_src_agency}' already counted"
-            agency_skip_count[_src_agency] = agency_skip_count.get(_src_agency, 0) + 1
-
-        logger.warning(
-            "claim %s%s [source eval] url=%r domain=%r tier=%s→%s is_independent=%r(%s) "
-            "relevance=%.2f supports=%s %s",
-            claim_id, leg, url, domain, raw_tier, effective_tier.value,
-            is_indep_raw, "indep" if is_indep else "NOT-indep",
-            relevance, supports,
-            f"SKIPPED({skip_reason})" if skip_reason else "COUNTED",
-        )
-        if skip_reason:
-            continue
-        # Slot and agency are claimed only by a source that is actually counted; a reprint
-        # claims only its agency place.
-        if domain and not _src_agency:
-            seen_domains.add(domain)
-        if _src_agency:
-            seen_agencies.add((bool(supports), _src_agency))
+        effective_tier = _tier(src)
         if tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
-            _side = side_counts[bool(supports)]
+            _side = side_counts[supports]
             if is_neutral:
                 _side["neutral"] += 1   # shared extra place with soft state sources
             elif is_indep:
                 _side["independent"] += 1
-                side_quality[bool(supports)][0 if tier is SourceTier.PRIMARY else 1] += 1
+                side_quality[supports][0 if tier is SourceTier.PRIMARY else 1] += 1
             elif is_soft_state_source(src):
                 _side["soft_state"] += 1
         if is_indep and not is_neutral and effective_tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
@@ -419,9 +525,6 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         if supports and is_indep and effective_tier is SourceTier.SECONDARY:
             independent_secondary_verifying += 1
         (verifying_tiers if supports else debunking_tiers).append(effective_tier)
-
-    for _agency, _n_skipped in agency_skip_count.items():
-        logger.warning("[AGENCY-DEDUP] agency=%s collapsed=%d", _agency, _n_skipped + 1)
 
     return SourceCount(
         verifying_tiers, debunking_tiers, has_independent_qualifying, independent_secondary_verifying,
