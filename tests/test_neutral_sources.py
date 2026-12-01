@@ -142,7 +142,7 @@ def test_engine_result_independent_of_source_order(order):
     from backend.analysis import engine
     src = open(engine.__file__, encoding="utf-8").read()
     # superseded by tests/test_counting_shared.py (shared count_sources, behavioural tests)
-    assert "_c = count_sources(sources_data, claim_id=claim_id)" in src
+    assert '_c = count_sources(sources_data, claim_id=claim_id, leg=" (engine)")' in src
 
 
 def test_live_registry_view_never_shows_neutral_primary():

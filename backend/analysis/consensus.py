@@ -496,7 +496,7 @@ class ProcessedSources(NamedTuple):
 
 
 def _process_sources(
-    sources_raw: list[dict],
+    sources_raw: list[dict], *, claim_id: str = "-", leg: str = "",
 ) -> ProcessedSources:
     """
     Apply evaluate_source(), filter by relevance, downgrade non-independent primaries,
@@ -543,7 +543,7 @@ def _process_sources(
     logger.debug("_process_sources: %d raw → %d evaluated", len(sources_raw), len(sources_data))
 
     # THE counting rule — the same function as engine.py (engine.count_sources).
-    _c = count_sources(sources_data)
+    _c = count_sources(sources_data, claim_id=claim_id, leg=leg)
     verifying_tiers, debunking_tiers = _c.verifying_tiers, _c.debunking_tiers
     has_independent_qualifying = _c.has_independent_qualifying
     independent_secondary_verifying_count = _c.independent_secondary_verifying
@@ -776,7 +776,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         assert mistral_data is not None  # guaranteed by the both-None gate above
         logger.warning("[SINGLE-MODEL] Claude unavailable for claim %s; Mistral decides alone.", claim_id)
         (m_sources, m_derived, m_has_qualifying, m_indep_secondary, m_verifying_tiers,
-         m_verifying, m_debunking, _, _) = _process_sources(mistral_data.get("sources") or [])
+         m_verifying, m_debunking, _, _) = _process_sources(mistral_data.get("sources") or [], claim_id=claim_id, leg=" (Mistral)")
         _pending_judgment_id = str(uuid.uuid4())
         evaluated_sources = [
             EvaluatedSource(
@@ -847,7 +847,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     # (claude_data is guaranteed non-None beyond this point)
     (claude_sources, claude_derived, claude_has_qualifying, claude_indep_secondary_verifying,
      claude_verifying_tiers, claude_verifying, claude_debunking,
-     claude_verifying_quality, claude_debunking_quality) = _process_sources(claude_data.get("sources") or [])
+     claude_verifying_quality, claude_debunking_quality) = _process_sources(claude_data.get("sources") or [], claim_id=claim_id, leg=" (Claude)")
 
     # Pre-generate the consensus judgment ID so all source rows (both Claude's and
     # Mistral's) can reference it before the Judgment object is created.
@@ -931,7 +931,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         (mistral_sources_eval, _, mistral_has_qualifying, mistral_indep_secondary,
          mistral_verifying_tiers, mistral_verifying, mistral_debunking,
          mistral_verifying_quality, mistral_debunking_quality) = _process_sources(
-            mistral_data.get("sources", [])
+            mistral_data.get("sources", []), claim_id=claim_id, leg=" (Mistral)",
         )
         mistral_source_quality = _source_quality_score(mistral_sources_eval)
 

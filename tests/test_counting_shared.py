@@ -127,5 +127,72 @@ def test_locales_have_conflict_reason_and_rule3_sentence():
         d = json.loads(p.read_text(encoding="utf-8"))
         assert d["result"]["reason_institution_conflict"], p
     en = json.loads((root / "frontend/locales/en/translation.json").read_text(encoding="utf-8"))["methodology"]
-    assert "counts on neither side" in en["rule3"]
+    assert "Within one model's analysis" in en["rule3"] and "counts on neither side" in en["rule3"]
     assert "requirement of at least one independent source" not in en["independence_p3"]
+
+
+# ── Review 7 (2026-12-01): duplicate URLs, wire reprints, shuffle test, display ─
+
+def test_same_url_twice_is_one_source_in_any_order():
+    srcs = [_s("https://apnews.com/x", excerpt="Berlin (Reuters) - x"), _s("https://apnews.com/x"),
+            _s("https://www.spiegel.de/y", excerpt="Berlin (Reuters) - x"), _s("https://www.bbc.co.uk/z")]
+    results = {_key(eng.count_sources(list(p))) for p in itertools.permutations(srcs)}
+    assert len(results) == 1
+
+
+def test_wire_reprint_does_not_trigger_institution_conflict():
+    # Spiegel reprints a Reuters story that supports the claim; Spiegel's own reporting contradicts.
+    srcs = [_s("https://apnews.com/a"), _s("https://www.bbc.com/b"),
+            _s("https://www.reuters.com/c", excerpt="London (Reuters) - x"),
+            _s("https://www.spiegel.de/r", excerpt="London (Reuters) - x"),
+            _s("https://www.spiegel.de/own", False), _s("https://www.theguardian.com/g", False),
+            _s("https://www.nytimes.com/n", False)]
+    c = eng.count_sources(srcs)
+    assert "spiegel.de" not in c.conflicted_slots
+    assert c.debunking.independent == 3
+
+
+def test_institution_conflict_still_applies_to_own_reporting():
+    srcs = [_s("https://www.spiegel.de/a"), _s("https://www.spiegel.de/b", False)]
+    assert "spiegel.de" in eng.count_sources(srcs).conflicted_slots
+
+
+_POOL = ["https://www.reuters.com/{}", "https://apnews.com/{}", "https://www.bbc.com/{}",
+         "https://www.spiegel.de/{}", "https://www.cfr.org/{}", "https://www.nytimes.com/{}",
+         "https://www.un.org/{}", "http://kremlin.ru/{}"]
+
+
+def test_random_source_sets_are_order_independent():
+    import random
+    rng = random.Random(20261201)
+    for _ in range(300):
+        n = rng.randint(1, 7)
+        srcs = []
+        for i in range(n):
+            url = rng.choice(_POOL).format(rng.choice(["a", "b", "c"]))
+            srcs.append({"url": url, "tier": rng.choice(["primary", "secondary", "tertiary"]),
+                         "is_independent": rng.choice([True, False, "neutral"]),
+                         "relevance_score": rng.choice([0.5, 0.7, 0.9]),
+                         "supports_claim": rng.choice([True, False]), "title": "",
+                         "excerpt": rng.choice(["", "Paris (AFP) - x", "Berlin (Reuters) - y"]),
+                         "political_pressure_documented": rng.choice([None, False, True])})
+        ref = _key(eng.count_sources(list(srcs)))
+        for _ in range(6):
+            sh = list(srcs); rng.shuffle(sh)
+            assert _key(eng.count_sources(sh)) == ref, srcs
+
+
+def test_display_does_not_mark_institution_conflict_variant_a():
+    from types import SimpleNamespace
+    from backend.api import _split_counted_sources
+    rows = [SimpleNamespace(url=u, tier=SimpleNamespace(value="secondary"), relevance_score=0.9,
+                            supports_claim=sup, is_independent=True, independence_label="independent")
+            for u, sup in [("https://www.cfr.org/a", True), ("https://www.cfr.org/b", False)]]
+    counted, rest = _split_counted_sources(rows)
+    assert len(counted) == 2 and rest == []
+    assert not any(getattr(r, "institution_conflict", False) for r in rows)
+
+
+def test_consensus_logs_carry_claim_and_model():
+    src = open(cons.__file__, encoding="utf-8").read()
+    assert src.count('leg=" (Mistral)"') == 2 and src.count('leg=" (Claude)"') == 1

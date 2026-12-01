@@ -156,8 +156,6 @@
                 {% endif %}
               {% elif (source.relevance_score or 0) < 0.6 %}
                 <span class="badge badge-neutral" data-i18n="result.reason_low_relevance">Relevance below 60% — not counted</span>
-              {% elif source.institution_conflict %}
-                <span class="badge badge-not-indep" data-i18n="result.reason_institution_conflict">Same institution cited on both sides — not counted</span>
               {% elif source.independence_label == 'neutral' %}
                 <span class="badge badge-neutral" data-i18n="result.reason_extra_slot">Neutral — counts only as the one extra source alongside at least two independent ones</span>
               {% else %}

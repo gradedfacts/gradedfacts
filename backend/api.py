@@ -249,21 +249,11 @@ def _split_counted_sources(sources: list) -> tuple[list, list]:
     counted_ids: set[int] = set()
     indep_slots: dict[bool, set] = {True: set(), False: set()}
     soft: dict[bool, list] = {True: [], False: []}
-    # Institution cited both for and against the claim counts on neither side (as in
-    # engine.count_sources). Marked for the "not counted" reason badge.
-    sides_by_slot: dict[str, set] = {}
-    for s in sources:
-        if _counts_for_rating(s):
-            sides_by_slot.setdefault(institution_slot(s.url) or s.url, set()).add(s.supports_claim is not False)
-    conflicted = {k for k, v in sides_by_slot.items() if len(v) > 1}
+    # NOTE: the institution-conflict rule (engine.count_sources) is NOT mirrored here: it
+    # applies within ONE model's analysis, and stored rows do not record which model cited
+    # them (Marc 2026-12-01, variant A: no badge until the counted ids are persisted).
     for s in sources:
         if not _counts_for_rating(s):
-            continue
-        if (institution_slot(s.url) or s.url) in conflicted:
-            try:
-                s.institution_conflict = True
-            except Exception:
-                pass
             continue
         side = s.supports_claim is not False
         if getattr(s, "independence_label", None) == "neutral":

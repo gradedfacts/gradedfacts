@@ -249,7 +249,12 @@ class SourceCount(_typing.NamedTuple):
 def _count_rank(src: dict) -> tuple:
     """Total, model-order-independent processing order for the dedup steps:
     independent < soft state / neutral (shared extra place) < everything else; then
-    primary < secondary < tertiary; then URL and side as deterministic tie-breakers."""
+    primary < secondary < tertiary; then URL and side as deterministic tie-breakers.
+
+    Deliberately different from the DISPLAY order (api._source_sort_key: primary before
+    secondary, regardless of independence — for the reader's overview, Marc 2026-12-01).
+    Counting puts independence first so that an independent source always wins a
+    conflict for the same place (institution slot, wire agency). Not a contradiction."""
     raw = src.get("is_independent", True)
     if raw == "neutral":
         cls = 1
@@ -263,13 +268,45 @@ def _count_rank(src: dict) -> tuple:
     return (cls, tier_rank, str(src.get("url") or ""), not bool(src.get("supports_claim", False)))
 
 
+def _merge_duplicate_urls(sources_data: list[dict]) -> list[dict]:
+    """The same URL cited more than once on the same side is ONE source (review 7): keep the
+    copy with the highest relevance and join the distinct titles/excerpts, so that wire-agency
+    detection sees all of them. Sources without a URL are kept as they are. Deterministic."""
+    groups: dict[tuple, list[dict]] = {}
+    out: list[dict] = []
+    for src in sources_data:
+        url = str(src.get("url") or "")
+        if not url:
+            out.append(src)
+            continue
+        groups.setdefault((url, bool(src.get("supports_claim", False))), []).append(src)
+    for key in sorted(groups):
+        copies = groups[key]
+        if len(copies) == 1:
+            out.append(copies[0])
+            continue
+        # Deterministic choice even if the copies differ in other fields: best counting
+        # class/tier first (_count_rank), then highest relevance, then full content.
+        best = dict(min(copies, key=lambda s: (_count_rank(s)[:2], -float(s.get("relevance_score", 0.0)),
+                                               json.dumps(s, sort_keys=True, default=str))))
+        for field in ("title", "excerpt"):
+            parts = sorted({str(s.get(field) or "") for s in copies} - {""})
+            best[field] = " | ".join(parts)
+        out.append(best)
+    return out
+
+
 def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "") -> SourceCount:
     """Apply THE RULE's counting to evaluated sources (relevance filter, tertiary-skip,
     institution conflict, institution-slot dedup, wire-agency dedup per side).
 
     Institution conflict (Marc decision 2026-12-01, option C): an institution cited both
     for and against the claim counts on NEITHER side — a self-contradicting institution
-    is no evidence either way. Order-independent by construction (_count_rank)."""
+    is no evidence either way. Pages that reprint a wire-agency report are left out of this
+    check (Marc 2026-12-01): a reprint is the agency's position, not the institution's own,
+    and the agency is already deduplicated per side. Order-independent by construction
+    (_merge_duplicate_urls + _count_rank)."""
+    sources_data = _merge_duplicate_urls(sources_data)
     strong_domains = _strong_source_domains(sources_data)
     sides_by_slot: dict[str, set] = {}
     for src in sources_data:
@@ -280,6 +317,8 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
             continue
         if src.get("tier") not in ("primary", "secondary") and slot in strong_domains:
             continue   # tertiary page of an institution that has a P/S source: ignored anyway
+        if detect_wire_agency(src.get("title", ""), src.get("excerpt", "")):
+            continue   # wire reprint: the agency's position, not the institution's own
         sides_by_slot.setdefault(slot, set()).add(bool(src.get("supports_claim", False)))
     conflicted = frozenset(s for s, sides in sides_by_slot.items() if len(sides) > 1)
     for slot in sorted(conflicted):
@@ -1667,7 +1706,7 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     session.add_all(evaluated_sources)
 
     # THE counting rule — one shared function for both pipelines (count_sources above).
-    _c = count_sources(sources_data, claim_id=claim_id)
+    _c = count_sources(sources_data, claim_id=claim_id, leg=" (engine)")
     verifying_tiers, debunking_tiers = _c.verifying_tiers, _c.debunking_tiers
     has_independent_qualifying = _c.has_independent_qualifying
     independent_secondary_verifying_count = _c.independent_secondary_verifying
