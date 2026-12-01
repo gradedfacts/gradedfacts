@@ -139,7 +139,7 @@ def lookup(url: str) -> CompromisedEntry | None:
     if "://" not in raw:
         raw = "https://" + raw
     try:
-        host = urlparse(raw).hostname or ""
+        host = (urlparse(raw).hostname or "").rstrip(".")  # FQDN form "rt.com." == "rt.com"
     except ValueError:
         return None
     # Host match (exact domain or a subdomain of it). Substring matching wrongly hit

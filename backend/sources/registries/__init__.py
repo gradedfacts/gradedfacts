@@ -52,7 +52,7 @@ def _hostname(url: str) -> str:
     if "://" not in url:
         url = "https://" + url
     try:
-        return urlparse(url).hostname or ""
+        return (urlparse(url).hostname or "").rstrip(".")  # FQDN form "bpb.de." == "bpb.de"
     except Exception:
         return ""
 

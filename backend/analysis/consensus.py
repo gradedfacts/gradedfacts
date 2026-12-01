@@ -368,7 +368,8 @@ def _resolve_consensus(
       4. VERIFIED + DEBUNKED (polarity conflict)    → quality tiebreaker with clear-margin requirement:
            - stronger side wins only if it has ≥1 more independent primary, OR equal primaries
              AND ≥2 more independent secondaries; logs [CONSENSUS-POLARITY]; models_agree=False.
-           - otherwise → SPECULATIVE; logs [CONSENSUS-POLARITY]; models_agree=False.
+           - otherwise → MISSING (strong evidence both ways, consistent with 3b; Marc decision
+             2026-12-01); logs [CONSENSUS-POLARITY]; models_agree=False.
       5. Lexicographic source quality tiebreaker for all other conflicts: compare
          (primary_indep, secondary_indep); strictly higher tuple wins;
          logs [CONSENSUS-TIEBREAK]; models_agree=False.
@@ -418,13 +419,13 @@ def _resolve_consensus(
             )
             return mistral_rating, False
         logger.warning(
-            "[CONSENSUS-POLARITY] claude=%s mistral=%s → speculative (margin-not-met: "
+            "[CONSENSUS-POLARITY] claude=%s mistral=%s → missing (margin-not-met: "
             "claude P/I=%d S/I=%d vs mistral P/I=%d S/I=%d)",
             claude_rating.value, mistral_rating.value,
             claude_source_quality[0], claude_source_quality[1],
             mistral_source_quality[0], mistral_source_quality[1],
         )
-        return EpistemicRating.SPECULATIVE, False
+        return EpistemicRating.MISSING, False
 
     # Lexicographic source quality tiebreaker for all other conflicts.
     if claude_source_quality > mistral_source_quality:
@@ -1049,11 +1050,13 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                                if consensus_rating is EpistemicRating.DEBUNKED
                                else "[RESOLUTION:consensus.debunked_conflict_missing]")
         elif pair == {EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED}:
-            # Polarity conflict: margin-met note when a winner was picked, margin-not-met otherwise.
-            if consensus_rating != EpistemicRating.SPECULATIVE:
-                resolution_note = "[RESOLUTION:consensus.polarity_margin_met]"
+            # Polarity conflict: margin-met note when a winner was picked; MISSING otherwise
+            # (strong evidence both ways). polarity_margin_not_met stays for judgments stored
+            # before 2026-12-01, when this case resolved to SPECULATIVE.
+            if consensus_rating == EpistemicRating.MISSING:
+                resolution_note = "[RESOLUTION:consensus.polarity_conflict_missing]"
             else:
-                resolution_note = "[RESOLUTION:consensus.polarity_margin_not_met]"
+                resolution_note = "[RESOLUTION:consensus.polarity_margin_met]"
         elif (
             claude_source_quality > mistral_source_quality
             and consensus_rating == claude_rating

@@ -73,7 +73,7 @@
       the search indices themselves, which may return slightly different results at different times;
       this variance is visible in each claim&rsquo;s public judgment history.
     </li>
-    <li data-i18n="methodology.pipeline_li3" data-i18n-target="html"><strong>Structured judgment.</strong> Two models evaluate the evidence in parallel and independently. <strong>Claude</strong> (Anthropic) acts as the primary pipeline; <strong>Mistral</strong> acts as the secondary pipeline, using its own Brave Search + SearXNG results. Each produces a structured verdict: a rating, a rationale, and a scored, tiered source list. Both pipelines run at <strong>temperature 0</strong>. Where the two models agree, that rating is returned. Where they disagree, the verdict follows the analysis backed by stronger independent sources; without a clear difference it is <strong>Speculative</strong>. Exception: if one model finds the claim refuted by at least three independent sources and the other only rates it Speculative, the verdict is <strong>Debunked</strong>. If one model is unavailable, the other decides alone and the result is marked as a single-model judgment.</li>
+    <li data-i18n="methodology.pipeline_li3" data-i18n-target="html"><strong>Structured judgment.</strong> Two models evaluate the evidence in parallel and independently. <strong>Claude</strong> (Anthropic) acts as the primary pipeline; <strong>Mistral</strong> acts as the secondary pipeline, using its own Brave Search + SearXNG results. Each produces a structured verdict: a rating, a rationale, and a scored, tiered source list. Both pipelines run at <strong>temperature 0</strong>. Where the two models agree, that rating is returned. Where they disagree, the verdict follows the analysis with more independent primary sources, then more independent secondary sources; if both are equal, it is <strong>Speculative</strong>. Exceptions: Verified against Debunked requires a clear lead in independent sources — without one, the verdict is <strong>Missing</strong>, because there is strong evidence in both directions. Debunked against Missing is always <strong>Debunked</strong>. Debunked against Speculative is <strong>Debunked</strong>, or <strong>Missing</strong> if the Speculative side also has at least three independent supporting sources. If one model is unavailable, the other decides alone.</li>
   </ol>
 </div>
 
@@ -129,7 +129,7 @@
         <span class="status-dot missing"></span>
         <strong data-i18n="methodology.rating_missing_label">Missing</strong>
       </div>
-      <p data-i18n="methodology.rating_missing_p">The evidence is insufficient to reach a judgment: fewer than two sources with a relevance score of 0.6 or higher were found, the evidence does not directly address the claim, or the evidence contradicts the claim but does not reach the threshold for Debunked. A contradicted claim is never shown as Speculative, because Speculative means plausible. Missing is not a verdict — it is a statement that the puzzle is incomplete. “We don’t know” is a valid and important answer.</p>
+      <p data-i18n="methodology.rating_missing_p">The evidence is insufficient to reach a judgment: fewer than two sources with a relevance score of 0.6 or higher were found, the evidence does not directly address the claim, or the evidence contradicts the claim but does not reach the threshold for Debunked. Missing is also the result when strong independent evidence points in both directions. Within a single analysis, a contradicted claim is never shown as Speculative, because Speculative means plausible; when the two models disagree, the consensus rule in the pipeline section applies. Missing is not a verdict — it is a statement that the puzzle is incomplete. “We don’t know” is a valid and important answer.</p>
     </div>
   </div>
 </div>
@@ -161,11 +161,7 @@
     </div>
     <div class="tier-entry">
       <span class="badge badge-tertiary" data-i18n="tier.tertiary">Tertiary</span>
-      <p data-i18n="methodology.tier_tertiary_p">
-        Aggregations, opinion pieces, summaries, or commentary without independent
-        verification of the underlying data. A claim supported only by tertiary sources
-        is capped at Speculative &mdash; it cannot be rated Verified.
-      </p>
+      <p data-i18n="methodology.tier_tertiary_p">Aggregations, opinion pieces, summaries, Wikipedia, or commentary without independent verification of the underlying data. Tertiary sources are listed for transparency but never count toward Verified or Debunked; a claim supported only by tertiary sources cannot be rated higher than Speculative.</p>
     </div>
   </div>
 </div>
@@ -211,7 +207,7 @@
       higher (on a 0&ndash;1 scale) count toward rating thresholds. Sources below this threshold
       are stored for transparency but excluded from the verdict.
     </li>
-    <li data-i18n="methodology.rule3" data-i18n-target="html"><strong>Minimum source counts.</strong> Verified and Debunked each require at least 3 relevant independent sources — the same threshold in both directions. These floors prevent single-source conclusions.</li>
+    <li data-i18n="methodology.rule3" data-i18n-target="html"><strong>Minimum source counts.</strong> Verified and Debunked each require at least 3 relevant independent sources — the same threshold in both directions. At most one of the three may be an official source without documented political pressure, and only alongside two independent ones. These floors prevent single-source conclusions.</li>
     <li data-i18n="methodology.rule4" data-i18n-target="html">
       <strong>Source cap.</strong> A maximum of 8 sources are collected per claim, prioritising
       primary and independent sources. This prevents the verdict from being determined by

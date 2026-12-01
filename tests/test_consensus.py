@@ -49,9 +49,10 @@ class TestResolveConsensus:
         assert rating == EpistemicRating.MISSING
         assert agree is True
 
-    def test_disagree_downgrades_to_speculative(self):
+    def test_polarity_without_margin_resolves_missing(self):
+        # VERIFIED vs DEBUNKED, no quality data → no margin → MISSING (Marc decision 2026-12-01)
         rating, agree = self._fn(EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED)
-        assert rating == EpistemicRating.SPECULATIVE
+        assert rating == EpistemicRating.MISSING
         assert agree is False
 
     def test_disagree_verified_vs_missing(self):
@@ -130,14 +131,14 @@ class TestResolveConsensus:
         assert rating == EpistemicRating.VERIFIED
         assert agree is False
 
-    def test_disagree_equal_quality_falls_back_to_speculative(self):
-        # Equal quality (1 primary each) → no tiebreaker winner → SPECULATIVE
+    def test_disagree_equal_quality_polarity_resolves_missing(self):
+        # Equal quality (1 primary each) → no polarity margin → MISSING
         rating, agree = self._fn(
             EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED,
             claude_source_quality=(1, 0),
             mistral_source_quality=(1, 0),
         )
-        assert rating == EpistemicRating.SPECULATIVE
+        assert rating == EpistemicRating.MISSING
         assert agree is False
 
     def test_disagree_debunked_missing_source_quality_does_not_override(self):
@@ -158,15 +159,15 @@ class TestResolveConsensus:
         assert rating == EpistemicRating.DEBUNKED
         assert agree is False
 
-    def test_debunked_verified_equal_primary_resolves_speculative(self):
+    def test_debunked_verified_equal_primary_resolves_missing(self):
         # Both models have 1 independent primary (equal). Margin requires ≥1 MORE primary
-        # OR equal primaries AND ≥2 more secondaries — not met here → SPECULATIVE.
+        # OR equal primaries AND ≥2 more secondaries — not met here → MISSING.
         rating, agree = self._fn(
             EpistemicRating.DEBUNKED, EpistemicRating.VERIFIED,
             claude_source_quality=(1, 0),
             mistral_source_quality=(1, 0),
         )
-        assert rating == EpistemicRating.SPECULATIVE
+        assert rating == EpistemicRating.MISSING
         assert agree is False
 
     def test_tiebreak_more_primary_wins(self):
@@ -200,10 +201,12 @@ class TestResolveConsensus:
         assert agree is False
 
     def test_real_conflicts_downgrade_to_speculative(self):
-        # Pairs that are genuine conflicts (not DEBUNKED+MISSING) → SPECULATIVE
+        # Non-polarity conflicts without a quality winner → SPECULATIVE.
+        # VERIFIED+DEBUNKED → MISSING since 2026-12-01, see test_polarity_without_margin_resolves_missing.
+        for r1, r2 in [(EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED),
+                       (EpistemicRating.DEBUNKED, EpistemicRating.VERIFIED)]:
+            assert self._fn(r1, r2) == (EpistemicRating.MISSING, False)
         real_conflicts = [
-            (EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED),
-            (EpistemicRating.DEBUNKED, EpistemicRating.VERIFIED),
             (EpistemicRating.VERIFIED, EpistemicRating.SPECULATIVE),
             (EpistemicRating.SPECULATIVE, EpistemicRating.VERIFIED),
             # DEBUNKED+SPECULATIVE no longer resolves to SPECULATIVE (2026-11-30), see
@@ -218,17 +221,17 @@ class TestResolveConsensus:
 
     # ── Polarity margin tests (FIX 3) ─────────────────────────────────────────
 
-    def test_polarity_eu_claim_comparable_quality_resolves_speculative(self):
+    def test_polarity_eu_claim_comparable_quality_resolves_missing(self):
         """
         EU-claim scenario: (1,4) vs (1,3) — equal primaries, S_diff=1 < 2 required.
-        Margin NOT met → SPECULATIVE.
+        Margin NOT met → MISSING (strong evidence both ways; Marc decision 2026-12-01).
         """
         rating, agree = self._fn(
             EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED,
             claude_source_quality=(1, 4),
             mistral_source_quality=(1, 3),
         )
-        assert rating == EpistemicRating.SPECULATIVE
+        assert rating == EpistemicRating.MISSING
         assert agree is False
 
     def test_polarity_two_more_primary_wins(self):
@@ -667,16 +670,17 @@ class TestAnalyzeClaimWithConsensus:
         # Polarity conflict with clear margin (3 primaries vs 1) → polarity_margin_met note.
         assert "[RESOLUTION:consensus.polarity_margin_met]" in j.rationale
 
-    def test_models_disagree_rationale_speculative_note_when_no_advantage(self):
-        # Equal source quality (3 independent primaries each) → polarity margin not met → SPECULATIVE.
+    def test_models_disagree_rationale_missing_note_when_no_advantage(self):
+        # Equal source quality (3 independent primaries each) → polarity margin not met → MISSING.
         # Claude needs sources to survive the threshold cap and keep its VERIFIED rating.
         claude_j = {"rationale": "Claude says verified.", "sources": _THREE_DISTINCT_PRIMARIES, "rating": "verified"}
         mistral_j = {"rationale": "Mistral says debunked.", "sources": _THREE_DISTINCT_DEBUNKING, "rating": "debunked"}
 
         j, _ = _run_consensus(claude_j, mistral_j)
 
-        # Polarity conflict with comparable source quality → polarity_margin_not_met note.
-        assert "[RESOLUTION:consensus.polarity_margin_not_met]" in j.rationale
+        # Polarity conflict with comparable source quality → MISSING with its own note.
+        assert j.rating == EpistemicRating.MISSING
+        assert "[RESOLUTION:consensus.polarity_conflict_missing]" in j.rationale
 
     def test_mistral_phase2_raises_falls_back_to_claude(self):
         claude_j = {"rationale": "Claude only.", "sources": _THREE_DISTINCT_PRIMARIES, "rating": "verified"}
