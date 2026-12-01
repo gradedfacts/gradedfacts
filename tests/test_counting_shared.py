@@ -128,6 +128,7 @@ def test_locales_have_conflict_reason_and_rule3_sentence():
         assert d["result"]["reason_institution_conflict"], p
     en = json.loads((root / "frontend/locales/en/translation.json").read_text(encoding="utf-8"))["methodology"]
     assert "Within one model's analysis" in en["rule3"] and "counts on neither side" in en["rule3"]
+    assert "institution or news agency" in en["rule3"] and "with the agency's classification" in en["rule3"]
     assert "requirement of at least one independent source" not in en["independence_p3"]
 
 
@@ -317,3 +318,73 @@ def test_variant_b_prefers_independent_reprint_over_neutral():
 def test_agency_home_domains_cover_all_agencies():
     from backend.sources import agencies
     assert set(agencies.AGENCY_HOME_DOMAINS) == set(agencies._AGENCIES)
+
+
+# ── Review 10 (2026-12-01): rule 1, home domains, option C for agencies, agency class ──
+
+@pytest.fixture
+def no_agency_registry():
+    # agency classification unknown → reprint keeps the outlet's classification
+    with patch.object(eng, "_agency_entry", lambda a: None):
+        yield
+
+
+def test_non_counting_agency_site_does_not_block_a_reprint(no_agency_registry):
+    srcs = [_s("https://www.ansa.it/a", tier="tertiary", indep="neutral"),
+            _s("https://www.corriere.it/b", excerpt="Roma (ANSA) - x")]
+    c = eng.count_sources(srcs)
+    assert c.verifying.independent + c.verifying.neutral + c.verifying.soft_state == 1
+
+
+def test_hard_own_page_does_not_block_a_reprint(no_agency_registry):
+    hard = {"url": "https://www.tass.ru/a", "tier": "secondary", "is_independent": False,
+            "political_pressure_documented": True, "relevance_score": 0.9,
+            "supports_claim": True, "title": "", "excerpt": ""}
+    srcs = [hard, _s("https://www.zeit.de/z", excerpt="Moskau (TASS) - x")]
+    assert eng.count_sources(srcs).verifying.independent == 1
+
+
+def test_all_own_domains_of_an_agency_count_once():
+    srcs = [_s("https://apnews.com/a"), _s("https://www.ap.org/b")]
+    assert eng.count_sources(srcs).verifying.independent == 1
+
+
+def test_option_c_for_agencies_via_reprints(no_agency_registry):
+    srcs = [_s("https://www.spiegel.de/a", True, excerpt="London (Reuters) - x"),
+            _s("https://www.zeit.de/b", False, excerpt="London (Reuters) - y")]
+    c = eng.count_sources(srcs)
+    assert c.verifying.independent == 0 and c.debunking.independent == 0
+
+
+def test_option_c_for_agencies_own_site_blocks_its_reprints(no_agency_registry):
+    srcs = [_s("https://www.reuters.com/a", True), _s("https://www.reuters.com/b", False),
+            _s("https://www.spiegel.de/c", True, excerpt="London (Reuters) - x")]
+    c = eng.count_sources(srcs)
+    assert c.verifying.independent == 0 and c.debunking.independent == 0
+
+
+def test_reprint_takes_the_agency_classification():
+    hard_entry = {"is_independent": False, "political_pressure_documented": True, "tier": "secondary"}
+    with patch.object(eng, "_agency_entry", lambda a: hard_entry if a == "TASS" else None):
+        srcs = [_s("https://www.zeit.de/z", excerpt="Moskau (TASS) - x")]
+        assert eng.count_sources(srcs).verifying == ThresholdCount()
+
+
+def test_best_reprint_set_prefers_independent_over_more_sources(no_agency_registry):
+    # Outlet O has an independent page (Reuters) and a neutral page (AFP); outlet N (neutral)
+    # reprints Reuters. "Most sources" would take O/AFP + N/Reuters (0 independent);
+    # independence first takes O/Reuters (1 independent).
+    srcs = [_s("https://o.example/1", excerpt="London (Reuters) - x"),
+            _s("https://o.example/2", True, "neutral", excerpt="Paris (AFP) - y"),
+            _s("https://n.example/1", True, "neutral", excerpt="London (Reuters) - x")]
+    assert eng.count_sources(srcs).verifying.independent == 1
+
+
+def test_soft_state_and_neutral_in_one_institution_do_not_depend_on_names():
+    for a, b in [("a", "b"), ("b", "a")]:
+        soft = {"url": f"https://www.cfr.org/{a}", "tier": "secondary", "is_independent": False,
+                "political_pressure_documented": False, "relevance_score": 0.9,
+                "supports_claim": True, "title": "", "excerpt": ""}
+        neutral = _s(f"https://www.cfr.org/{b}", True, "neutral")
+        c = eng.count_sources([soft, neutral, _s("https://www.reuters.com/x"), _s("https://www.bbc.com/y")])
+        assert c.verifying == ThresholdCount(independent=2, soft_state=1, neutral=0)
