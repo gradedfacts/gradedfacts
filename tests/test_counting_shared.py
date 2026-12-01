@@ -256,3 +256,13 @@ def test_url_renaming_within_an_institution_does_not_change_the_result():
         mapping = {"a": "zz-a", "b": "0-b", "c": "c"}
         ren = [dict(x, url=x["url"].rsplit("/", 1)[0] + "/" + mapping[x["url"].rsplit("/", 1)[1]]) for x in srcs]
         assert _key(eng.count_sources(srcs))[:4] == _key(eng.count_sources(ren))[:4], srcs
+
+
+def test_same_url_both_sides_with_one_agency_copy_is_not_a_conflict_marc_decision():
+    # Marc 2026-12-01: contradictions from the same search are not handled in this special
+    # case; option C (own reporting on both sides) still applies.
+    srcs = [_s("https://www.spiegel.de/x", True, excerpt="Berlin (Reuters) - x"),
+            _s("https://www.spiegel.de/x", False)]
+    c = eng.count_sources(srcs)
+    assert "spiegel.de" not in c.conflicted_slots
+    assert c.verifying.independent == 1 and c.debunking.independent == 1

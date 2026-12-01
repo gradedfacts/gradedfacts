@@ -320,7 +320,11 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
     is no evidence either way. Pages that reprint a wire-agency report are left out of this
     check (Marc 2026-12-01): a reprint is the agency's position, not the institution's own,
     and the agency is already deduplicated per side. Order-independent by construction
-    (_merge_duplicate_urls + _count_rank)."""
+    (_merge_duplicate_urls + _count_rank).
+
+    Deliberately NOT handled (Marc 2026-12-01): the same URL cited on both sides where only
+    one copy names an agency — the reprint copy counts for the agency, the other copy for
+    the outlet; no conflict. Option C (self-contradicting institution) stays in force."""
     sources_data = _merge_duplicate_urls(sources_data)
     strong_domains = _strong_source_domains(sources_data)
     sides_by_slot: dict[str, set] = {}
