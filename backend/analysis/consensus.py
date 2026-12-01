@@ -499,7 +499,7 @@ def _process_sources(
     sources_raw: list[dict], *, claim_id: str = "-", leg: str = "",
 ) -> ProcessedSources:
     """
-    Apply evaluate_source(), filter by relevance, downgrade non-independent primaries,
+    Apply evaluate_source(), count via engine.count_sources() (the shared counting rule),
     and derive an algorithmic rating from the resulting tiers.
 
     Domain deduplication: multiple sources from the same root domain count as one

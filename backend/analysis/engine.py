@@ -243,7 +243,7 @@ class SourceCount(_typing.NamedTuple):
     debunking: "ThresholdCount"
     verifying_quality: tuple      # (independent primary, independent secondary), neutral excluded
     debunking_quality: tuple
-    conflicted_slots: frozenset   # institutions cited both for and against the claim
+    conflicted_slots: frozenset   # institutions (slot) and agencies ("agency:<name>") cited both for and against
 
 
 def _count_rank(src: dict) -> tuple:
@@ -269,6 +269,17 @@ def _count_rank(src: dict) -> tuple:
 
 
 _AGENCY_HOME_CACHE: dict[str, str] | None = None
+_AGENCY_ENTRY_CACHE: dict[str, dict | None] = {}
+
+
+def reset_agency_caches() -> None:
+    """Clear the agency caches. The registry itself is cached for the process lifetime
+    (registries.load_registry, lru_cache), so a registry change takes effect on restart;
+    the agency caches follow the same lifetime. Call this together with clearing the
+    registry caches (tests, or a future live registry reload)."""
+    global _AGENCY_HOME_CACHE
+    _AGENCY_HOME_CACHE = None
+    _AGENCY_ENTRY_CACHE.clear()
 
 
 def _agency_home_slots() -> dict[str, str]:
@@ -287,21 +298,19 @@ def _agency_home_slots() -> dict[str, str]:
 
 
 def _reprint_agency(src: dict) -> str | None:
-    """Wire agency whose report this source reprints — only for independent secondary
-    sources with an agency byline (the sources the agency dedup applies to), and never on
-    an agency's own website (Marc 2026-12-01: reuters.com is Reuters' own reporting).
-    A reprint counts for the AGENCY, not for the outlet, and is left out of the
-    institution-conflict check."""
-    if not independence_bool(src.get("is_independent", True)):
+    """Wire agency whose report this source reprints — only for secondary pages of
+    independent, neutral or soft-state outlets with an agency byline, and never on an
+    agency's own website (Marc 2026-12-01: reuters.com is Reuters' own reporting).
+    Pages of hard-state and other not-independent outlets are never reprints (Marc
+    2026-12-01); they stay the outlet's own page and do not count.
+    A reprint counts for the AGENCY, not for the outlet."""
+    if not (independence_bool(src.get("is_independent", True)) or is_soft_state_source(src)):
         return None
     if src.get("tier") != "secondary":
         return None
     if institution_slot(src.get("url", "")) in _agency_home_slots():
         return None
     return detect_wire_agency(src.get("title", ""), src.get("excerpt", ""))
-
-
-_AGENCY_ENTRY_CACHE: dict[str, dict | None] = {}
 
 
 def _agency_entry(agency: str) -> dict | None:
@@ -345,14 +354,22 @@ def _can_count(src: dict) -> bool:
     return independence_bool(raw) or is_soft_state_source(src)
 
 
+MAX_REPRINTS_EXHAUSTIVE = 16   # 2^16 = 65,536 combinations, still fast
+
+
 def _best_reprint_set(avail: list[tuple]) -> list[tuple]:
     """Pick the reprints that count on one side: each outlet and each agency at most once
     (Marc 2026-12-01, variant B). Items are (src, agency, outlet, counted_as). Preference:
     most independent sources, then most sources of the shared extra classes, then most
     sources, then better class/tier — "independent before not independent". Exhaustive
     search over all combinations; a model leg has at most MAX_SOURCES (8) sources, so this
-    is at most 256 combinations. The result depends only on (outlet, agency, class, tier),
+    is at most 256 combinations. More than MAX_REPRINTS_EXHAUSTIVE reprints → hard error
+    (Marc 2026-12-01: never an approximation, never a silent slow-down). The result depends only on (outlet, agency, class, tier),
     never on URL names or the model's order."""
+    if len(avail) > MAX_REPRINTS_EXHAUSTIVE:
+        raise ValueError(
+            f"_best_reprint_set: {len(avail)} reprints > {MAX_REPRINTS_EXHAUSTIVE}; "
+            "callers must cap sources at MAX_SOURCES")
     items = sorted(avail, key=lambda t: _count_rank(t[3]))
 
     def score(sel: list[int]) -> tuple:
@@ -382,7 +399,8 @@ def _best_reprint_set(avail: list[tuple]) -> list[tuple]:
 
 def _merge_duplicate_urls(sources_data: list[dict]) -> list[dict]:
     """The same URL cited more than once on the same side is ONE source (review 7). Kept copy:
-    first a copy at/above the relevance threshold, then the best counting class/tier
+    first a copy at/above the relevance threshold, then a copy that can count, then the
+    best counting class/tier
     (_count_rank), then the highest relevance, then full content (deterministic). Distinct
     titles/excerpts of all copies are joined so that wire-agency detection sees them.
     Sources without a URL are kept as they are."""
@@ -400,10 +418,11 @@ def _merge_duplicate_urls(sources_data: list[dict]) -> list[dict]:
             out.append(copies[0])
             continue
         # Deterministic choice even if the copies differ in other fields: a copy at/above
-        # the relevance threshold first, then best counting class/tier (_count_rank),
+        # the relevance threshold first, then a copy that can count (_can_count), then best
+        # counting class/tier (_count_rank),
         # then highest relevance, then full content.
         best = dict(min(copies, key=lambda s: (float(s.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE,
-                                               _count_rank(s)[:2], -float(s.get("relevance_score", 0.0)),
+                                               not _can_count(s), _count_rank(s)[:2], -float(s.get("relevance_score", 0.0)),
                                                json.dumps(s, sort_keys=True, default=str))))
         for field in ("title", "excerpt"):
             parts = sorted({str(s.get(field) or "") for s in copies} - {""})
@@ -418,10 +437,12 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
     Steps (all independent of the model's source order and of URL names):
       1. Same URL on the same side → one source (_merge_duplicate_urls).
       2. Relevance filter (≥ MIN_RELEVANCE_SCORE); tertiary page of an institution that has
-         a primary/secondary own report → ignored.
-      3. Reprints (_reprint_agency: independent secondary page with an agency byline, not on
-         an agency's own website) count for the AGENCY, with the agency's registry
-         classification (_as_agency), not for the outlet. All own websites of an agency
+         a primary/secondary own report, or of an agency that has a primary/secondary own
+         page or a countable reprint → ignored (also for the conflict check).
+      3. Reprints (_reprint_agency: secondary page of an independent, neutral or soft-state
+         outlet with an agency byline, not on an agency's own website) count for the AGENCY,
+         with the agency's registry classification (_as_agency; outlet's classification
+         while the agency is not registered), not for the outlet. All own websites of an agency
          count as that one agency.
       4. Option C, for institutions AND agencies (Marc 2026-12-01): an institution whose own
          reporting, or an agency (own website or reprints), cited both for and against the
@@ -455,9 +476,26 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
             if slot_of[id(src)]:
                 strong_domains.add(slot_of[id(src)])
 
+    # Same pre-step for agencies (Marc 2026-12-01): an agency with a primary/secondary own
+    # page or a countable reprint → its tertiary own pages are ignored.
+    strong_agencies: set[str] = set()
+    for src in sources_data:
+        if not _relevant(src):
+            continue
+        agency = reprint_of[id(src)]
+        if agency:
+            if _can_count(_as_agency(src, agency)):
+                strong_agencies.add(agency)
+        elif src.get("tier") in ("primary", "secondary") and slot_of[id(src)] in homes:
+            strong_agencies.add(homes[slot_of[id(src)]])
+
     def _tertiary_skipped(src: dict) -> bool:
+        if src.get("tier") in ("primary", "secondary"):
+            return False
         slot = slot_of[id(src)]
-        return src.get("tier") not in ("primary", "secondary") and bool(slot) and slot in strong_domains
+        if not slot:
+            return False
+        return slot in strong_domains or (slot in homes and homes[slot] in strong_agencies)
 
     # Option C — institutions (own reporting, agency sites excluded) and agencies.
     inst_sides: dict[str, set] = {}
@@ -478,6 +516,7 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         {k for k, s in inst_sides.items() if len(s) > 1}
         | {slot for slot, a in homes.items() if a in conflicted_agencies
            and any(slot_of[id(x)] == slot for x in sources_data)}
+        | {"agency:" + a for a in conflicted_agencies}     # also conflicts via reprints only
     )
     for slot in sorted(k for k, s in inst_sides.items() if len(s) > 1):
         logger.warning(
@@ -501,7 +540,8 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
             reason[id(src)] = f"relevance {float(src.get('relevance_score', 0.0)):.2f} < {MIN_RELEVANCE_SCORE}"
             continue
         if _tertiary_skipped(src):
-            reason[id(src)] = f"tertiary; domain '{slot}' has a primary/secondary source"
+            reason[id(src)] = (f"tertiary; domain '{slot}' has a primary/secondary source"
+                               " (agency: or a countable reprint)")
             continue
         agency = reprint_of[id(src)]
         if agency:

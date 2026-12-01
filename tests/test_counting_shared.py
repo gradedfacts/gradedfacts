@@ -129,6 +129,7 @@ def test_locales_have_conflict_reason_and_rule3_sentence():
     en = json.loads((root / "frontend/locales/en/translation.json").read_text(encoding="utf-8"))["methodology"]
     assert "Within one model's analysis" in en["rule3"] and "counts on neither side" in en["rule3"]
     assert "institution or news agency" in en["rule3"] and "with the agency's classification" in en["rule3"]
+    assert "Reprints in outlets that are not independent do not count" in en["rule3"]
     assert "requirement of at least one independent source" not in en["independence_p3"]
 
 
@@ -388,3 +389,77 @@ def test_soft_state_and_neutral_in_one_institution_do_not_depend_on_names():
         neutral = _s(f"https://www.cfr.org/{b}", True, "neutral")
         c = eng.count_sources([soft, neutral, _s("https://www.reuters.com/x"), _s("https://www.bbc.com/y")])
         assert c.verifying == ThresholdCount(independent=2, soft_state=1, neutral=0)
+
+
+# ── Review 11 (2026-12-01): agency tertiary pre-step; soft-state reprints; no hard-state reprints ──
+
+def test_tertiary_agency_page_ignored_when_agency_has_a_countable_reprint(no_agency_registry):
+    srcs = [_s("https://www.ansa.it/a", False, tier="tertiary"),
+            _s("https://www.corriere.it/b", excerpt="Roma (ANSA) - x")]
+    c = eng.count_sources(srcs)
+    assert c.verifying.independent == 1 and c.debunking == ThresholdCount()
+
+
+def test_soft_state_outlet_reprint_counts_for_the_agency():
+    soft = {"url": "https://www.rsi.ch/a", "tier": "secondary", "is_independent": False,
+            "political_pressure_documented": False, "relevance_score": 0.9,
+            "supports_claim": True, "title": "", "excerpt": "Lugano (Reuters) - x"}
+    assert eng._reprint_agency(soft) == "Reuters"
+    with patch.object(eng, "_agency_entry", lambda a: {"is_independent": True}):
+        c = eng.count_sources([soft])
+    assert c.verifying == ThresholdCount(independent=1)
+
+
+def test_hard_state_outlet_page_is_never_a_reprint(no_agency_registry):
+    hard = {"url": "https://www.rt.com/a", "tier": "secondary", "is_independent": False,
+            "political_pressure_documented": True, "relevance_score": 0.9,
+            "supports_claim": True, "title": "", "excerpt": "Moscow (Reuters) - x"}
+    assert eng._reprint_agency(hard) is None
+    c = eng.count_sources([hard, _s("https://www.spiegel.de/b", excerpt="London (Reuters) - x")])
+    assert c.verifying == ThresholdCount(independent=1)
+
+
+# ── Review 11b (2026-12-01): guard, merge, conflicted_slots, real rule 8 path, caches ──
+
+@pytest.fixture(autouse=True)
+def _fresh_agency_caches():
+    eng.reset_agency_caches()
+    yield
+    eng.reset_agency_caches()
+
+
+def test_callers_stay_within_the_exhaustive_limit():
+    assert eng.MAX_SOURCES <= eng.MAX_REPRINTS_EXHAUSTIVE
+
+
+def test_too_many_reprints_is_a_hard_error():
+    avail = [({"url": f"https://o{i}.example/"}, "Reuters", f"o{i}", {"tier": "secondary", "is_independent": True})
+             for i in range(eng.MAX_REPRINTS_EXHAUSTIVE + 1)]
+    with pytest.raises(ValueError):
+        eng._best_reprint_set(avail)
+
+
+def test_merge_keeps_the_copy_that_can_count():
+    soft_tertiary = {"url": "https://www.cfr.org/a", "tier": "tertiary", "is_independent": False,
+                     "political_pressure_documented": False, "relevance_score": 0.9,
+                     "supports_claim": True, "title": "", "excerpt": ""}
+    neutral_primary = _s("https://www.cfr.org/a", True, "neutral", tier="primary")
+    for order in ([soft_tertiary, neutral_primary], [neutral_primary, soft_tertiary]):
+        merged = eng._merge_duplicate_urls(order)
+        assert len(merged) == 1 and merged[0]["tier"] == "primary"
+
+
+def test_agency_conflict_via_reprints_is_in_conflicted_slots(no_agency_registry):
+    srcs = [_s("https://www.spiegel.de/a", True, excerpt="London (Reuters) - x"),
+            _s("https://www.zeit.de/b", False, excerpt="London (Reuters) - y")]
+    assert "agency:Reuters" in eng.count_sources(srcs).conflicted_slots
+
+
+def test_rule_8_real_registry_path():
+    # No patch: the agency classification comes from the real registry entry.
+    from backend.sources.registries import lookup_source_all_registries
+    entry = eng._agency_entry("Reuters")
+    assert entry is not None and entry is lookup_source_all_registries("https://reuters.com/")
+    src = _s("https://www.example-outlet.org/a", True, "neutral", excerpt="London (Reuters) - x")
+    counted = eng._as_agency(src, "Reuters")
+    assert counted["is_independent"] == entry["is_independent"]
