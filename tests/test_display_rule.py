@@ -79,7 +79,7 @@ def test_new_judgments_carry_the_rule_version():
 
 def test_old_rule_note_condition_in_template():
     tpl = (Path(__file__).resolve().parents[1] / "frontend/templates/partials/result.html").read_text(encoding="utf-8")
-    assert '(judgment.prompt_version or "0") | float(0) < 2' in tpl
+    assert '((judgment.prompt_version or "0") | string).split(".")[0] | int(0) < 2' in tpl
     assert 'data-i18n="result.old_rule_note"' in tpl
     for p in sorted(Path(__file__).resolve().parents[1].glob("frontend/locales/*/translation.json")):
         d = json.loads(p.read_text(encoding="utf-8"))

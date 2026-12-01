@@ -6,7 +6,7 @@ A politically independent fact-checking tool that helps citizens evaluate politi
 
 ## How it works
 
-Submit a political claim. GradedFacts searches for sources using **Brave Search**, then evaluates them in parallel with **Claude** (Anthropic, primary) and **Mistral** (secondary). Where both models agree the rating is returned directly; where they disagree the verdict defaults to Speculative. The result is a structured judgment using a four-status epistemic framework:
+Submit a political claim. GradedFacts searches for sources using **Brave Search**, then evaluates them in parallel with **Claude** (Anthropic, primary) and **Mistral** (secondary). Where both models agree the rating is returned directly; where they disagree, the analysis backed by stronger independent sources decides — without a clear winner the verdict is Speculative, or Missing when strong evidence points both ways. Verified and Debunked each require at least three independent sources. The result is a structured judgment using a four-status epistemic framework:
 
 | Status | Color | Meaning |
 |--------|-------|---------|

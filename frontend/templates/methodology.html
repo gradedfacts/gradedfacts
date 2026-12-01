@@ -3,95 +3,40 @@
 
 <div class="card meth-header">
   <h1 class="meth-title" data-i18n="methodology.title">Open Source Methodology</h1>
-  <p class="meth-subtitle" data-i18n="methodology.subtitle">
-    How GradedFacts evaluates political claims &mdash; written for journalists, researchers,
-    and anyone who wants to understand our process before trusting our conclusions.
-  </p>
+  <p class="meth-subtitle" data-i18n="methodology.subtitle">How GradedFacts evaluates political claims — written for journalists, researchers, and anyone who wants to understand our process before trusting our conclusions.</p>
 </div>
 
 <div class="card prose">
-  <h2 class="section-heading" data-i18n="methodology.section_what">What we are &mdash; and are not</h2>
-  <p data-i18n="methodology.what_p1" data-i18n-target="html">
-    GradedFacts is an epistemic tool, not a final arbiter of truth. We assess whether
-    a claim is <strong>supported by verifiable evidence at the time of analysis</strong>.
-    We do not determine whether a claim is morally right, politically convenient, or
-    widely believed.
-  </p>
-  <p class="human-review-notice" data-i18n="methodology.what_p2" data-i18n-target="html">
-    <strong>GradedFacts is an automated tool.</strong> For highly complex, contested,
-    or breaking-news claims, we recommend additional human expert review. Automated
-    analysis has inherent limits.
-  </p>
-  <p data-i18n="methodology.what_p3">
-    We are politically independent. We do not accept funding from political parties, PACs,
-    or ideologically dependent media. Our analysis applies identical scrutiny to claims
-    from every point on the political spectrum.
-  </p>
-  <p data-i18n="methodology.what_p4">
-    New evidence can change any judgment. When it does, the prior judgment is archived
-    with a timestamp and the reason for revision &mdash; it is never silently overwritten.
-    Transparency about uncertainty and revision is part of the methodology, not a weakness in it.
-  </p>
+  <h2 class="section-heading" data-i18n="methodology.section_what">What we are — and are not</h2>
+  <p data-i18n="methodology.what_p1" data-i18n-target="html">GradedFacts is an epistemic tool, not a final arbiter of truth. We assess whether a claim is <strong>supported by verifiable evidence at the time of analysis</strong>. We do not determine whether a claim is morally right, politically convenient, or widely believed.</p>
+  <p class="human-review-notice" data-i18n="methodology.what_p2" data-i18n-target="html"><strong>GradedFacts is an automated tool.</strong> For highly complex, contested, or breaking-news claims, we recommend additional human expert review. Automated analysis has inherent limits.</p>
+  <p data-i18n="methodology.what_p3">We are politically independent. We do not accept funding from political parties, PACs, or ideologically dependent media. Our analysis applies identical scrutiny to claims from every point on the political spectrum.</p>
+  <p data-i18n="methodology.what_p4">New evidence can change any judgment. When it does, the prior judgment is archived with a timestamp and the reason for revision — it is never silently overwritten. Transparency about uncertainty and revision is part of the methodology, not a weakness in it.</p>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_live">Live Analysis</h2>
-  <p data-i18n="methodology.live_p">
-    Live analysis running — live source search and evaluation. An epistemically correct analysis takes 1–2 minutes.
-  </p>
+  <p data-i18n="methodology.live_p">Live analysis running — live source search and evaluation. An epistemically precise analysis takes 1–2 minutes.</p>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_pipeline">Analysis Pipeline</h2>
-  <p data-i18n="methodology.pipeline_intro">
-    Every submitted claim passes through three sequential steps before a rating is issued.
-    Each step is logged and auditable.
-  </p>
+  <p data-i18n="methodology.pipeline_intro">Every submitted claim passes through three sequential steps before a rating is issued. Each step is logged and auditable.</p>
   <ol class="rule-list">
-    <li data-i18n="methodology.pipeline_li1" data-i18n-target="html">
-      <strong>Specificity pre-flight.</strong>
-      Before any web search or judgment is attempted, a fast preliminary check determines
-      whether the claim is specific enough to analyse meaningfully. Claims that name a real
-      person, event, organisation, document, or concrete action always proceed to full analysis
-      &mdash; even when the alleged actor is vague (&ldquo;the Deep State&rdquo; in the context
-      of the JFK assassination, for example). Only entirely content-free claims &mdash;
-      generalisations with no identifiable subject such as &ldquo;politicians lie&rdquo; or
-      &ldquo;the government is bad&rdquo; &mdash; are returned immediately with a Missing rating
-      and an explanation of what specific information would make the claim analysable. When in
-      doubt, the gate passes the claim and lets the evidence speak.
-    </li>
-    <li data-i18n="methodology.pipeline_li2" data-i18n-target="html">
-      <strong>Web search.</strong>
-      Both models use two independent search sources in parallel: <strong>Brave Search API</strong>
-      and a self-hosted <strong>SearXNG</strong> instance (hosted in Switzerland). Results are
-      merged and deduplicated. This ensures broader source coverage and reduces the risk of missing
-      evidence when one source returns insufficient results.
-      The two parallel analysis pipelines (Claude and Mistral) each run their own independent
-      search queries, so neither pipeline&rsquo;s findings influence the other. The search query is
-      deterministic: the claim text itself &mdash; plus an English translation for broader coverage
-      &mdash; is the query, identical for both pipelines. Run-to-run variation in results comes from
-      the search indices themselves, which may return slightly different results at different times;
-      this variance is visible in each claim&rsquo;s public judgment history.
-    </li>
+    <li data-i18n="methodology.pipeline_li1" data-i18n-target="html"><strong>Specificity pre-flight.</strong> Before any web search or judgment is attempted, a fast preliminary check determines whether the claim is specific enough to analyse meaningfully. Claims that name a real person, event, organisation, document, or concrete action always proceed to full analysis — even when the alleged actor is vague. Only entirely content-free claims are returned immediately with a Missing rating. When in doubt, the gate passes the claim and lets the evidence speak.</li>
+    <li data-i18n="methodology.pipeline_li2" data-i18n-target="html"><strong>Web search.</strong> Both models use two independent search sources in parallel: <strong>Brave Search API</strong> and a self-hosted <strong>SearXNG</strong> instance (hosted in Switzerland). Results are merged and deduplicated. The two parallel analysis pipelines (Claude and Mistral) each run their own independent search queries, so neither pipeline's findings influence the other.</li>
     <li data-i18n="methodology.pipeline_li3" data-i18n-target="html"><strong>Structured judgment.</strong> Two models evaluate the evidence in parallel and independently. <strong>Claude</strong> (Anthropic) acts as the primary pipeline; <strong>Mistral</strong> acts as the secondary pipeline, using its own Brave Search + SearXNG results. Each produces a structured verdict: a rating, a rationale, and a scored, tiered source list. Both pipelines run at <strong>temperature 0</strong>. Where the two models agree, that rating is returned. Where they disagree, the verdict follows the analysis with more independent primary sources, then more independent secondary sources; if both are equal, it is <strong>Speculative</strong>. Exceptions: Verified against Debunked requires a clear lead in independent sources — without one, the verdict is <strong>Missing</strong>, because there is strong evidence in both directions. Debunked against Missing is always <strong>Debunked</strong>. Debunked against Speculative is <strong>Debunked</strong>, or <strong>Missing</strong> if the Speculative side also has at least three independent supporting sources. If one model is unavailable, the other decides alone.</li>
   </ol>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_followup">Follow-up Questions</h2>
-  <p data-i18n="methodology.followup_p">
-    Follow-up questions are answered by Claude (Sonnet) alone, using the original claim and
-    judgment as context. No new source search is performed &mdash; follow-ups are contextual
-    clarifications, not new fact-checks.
-  </p>
+  <p data-i18n="methodology.followup_p">Follow-up questions are answered by Claude (Sonnet) alone, using the original claim and judgment as context. No new source search is performed — follow-ups are contextual clarifications, not new fact-checks.</p>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_ratings">Epistemic Ratings</h2>
-  <p data-i18n="methodology.ratings_intro">
-    Every claim receives exactly one of four ratings. These ratings reflect the state of
-    the evidence &mdash; not our opinion of the claimant.
-  </p>
+  <p data-i18n="methodology.ratings_intro">Every claim receives exactly one of four ratings. These ratings reflect the state of the evidence — not our opinion of the claimant.</p>
 
   <div class="rating-grid">
     <div class="rating-entry">
@@ -107,13 +52,7 @@
         <span class="status-dot speculative"></span>
         <strong data-i18n="methodology.rating_speculative_label">Speculative</strong>
       </div>
-      <p data-i18n="methodology.rating_speculative_p">
-        The claim is plausible but cannot be conclusively proved or disproved with currently
-        available evidence. This includes predictions about future events, claims where sources
-        are mixed or contested, and situations where evidence is suggestive but not sufficient
-        for a firm conclusion. Speculative is not a dismissal &mdash; it is an honest description
-        of epistemic uncertainty.
-      </p>
+      <p data-i18n="methodology.rating_speculative_p">The claim is plausible but cannot be conclusively proved or disproved with currently available evidence. This includes predictions about future events, claims where sources are mixed or contested, and situations where evidence is suggestive but not sufficient for a firm conclusion. Speculative is not a dismissal — it is an honest description of epistemic uncertainty.</p>
     </div>
 
     <div class="rating-entry">
@@ -129,35 +68,23 @@
         <span class="status-dot missing"></span>
         <strong data-i18n="methodology.rating_missing_label">Missing</strong>
       </div>
-      <p data-i18n="methodology.rating_missing_p">The evidence is insufficient to reach a judgment: fewer than two sources with a relevance score of 0.6 or higher were found, the evidence does not directly address the claim, or the evidence contradicts the claim but does not reach the threshold for Debunked. Missing is also the result when strong independent evidence points in both directions. Within a single analysis, a contradicted claim is never shown as Speculative, because Speculative means plausible; when the two models disagree, the consensus rule in the pipeline section applies. Missing is not a verdict — it is a statement that the puzzle is incomplete. “We don’t know” is a valid and important answer.</p>
+      <p data-i18n="methodology.rating_missing_p">The evidence is insufficient to reach a judgment: fewer than two sources with a relevance score of 0.6 or higher were found, the evidence does not directly address the claim, or the evidence contradicts the claim but does not reach the threshold for Debunked. Missing is also the result when the two models reach opposite verdicts that are both backed by strong independent evidence (see the consensus rule in the pipeline section). Missing is not a verdict — it is a statement that the puzzle is incomplete. “We don’t know” is a valid and important answer.</p>
     </div>
   </div>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_tiers">Source Tiers</h2>
-  <p data-i18n="methodology.tiers_intro" data-i18n-target="html">
-    Not all sources carry equal weight. We classify every source on two independent
-    dimensions: <strong>tier</strong> (document type) and <strong>independence</strong>
-    (institutional integrity). Tier and independence are evaluated separately.
-  </p>
+  <p data-i18n="methodology.tiers_intro" data-i18n-target="html">Not all sources carry equal weight. We classify every source on two independent dimensions: <strong>tier</strong> (document type) and <strong>independence</strong> (institutional integrity). Tier and independence are evaluated separately.</p>
 
   <div class="tier-list">
     <div class="tier-entry">
       <span class="badge badge-primary" data-i18n="tier.primary">Primary</span>
-      <p data-i18n="methodology.tier_primary_p">
-        Original data, official government records, court filings, peer-reviewed research,
-        or direct statements from the relevant institution. Primary sources are closest to
-        the original event or dataset.
-      </p>
+      <p data-i18n="methodology.tier_primary_p">Original data, official government records, court filings, peer-reviewed research, or direct statements from the relevant institution. Primary sources are closest to the original event or dataset.</p>
     </div>
     <div class="tier-entry">
       <span class="badge badge-secondary" data-i18n="tier.secondary">Secondary</span>
-      <p data-i18n="methodology.tier_secondary_p">
-        Journalism or analysis that cites and attributes primary sources with full
-        transparency. Secondary sources do not generate new data &mdash; they accurately
-        report and contextualise existing data.
-      </p>
+      <p data-i18n="methodology.tier_secondary_p">Journalism or analysis that cites and attributes primary sources with full transparency. Secondary sources do not generate new data — they accurately report and contextualise existing data.</p>
     </div>
     <div class="tier-entry">
       <span class="badge badge-tertiary" data-i18n="tier.tertiary">Tertiary</span>
@@ -168,18 +95,8 @@
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_independence">Source Independence</h2>
-  <p data-i18n="methodology.independence_p1" data-i18n-target="html">
-    A source&rsquo;s tier describes what kind of document it is. Independence describes whether
-    the institution that produced it is free from conflicts of interest that would bias
-    the output. <strong>These are separate dimensions. Official does not mean independent.</strong>
-  </p>
-  <p data-i18n="methodology.independence_p2">
-    A government agency, law enforcement body, or official institution is not automatically
-    independent. If the institution&rsquo;s leadership has documented political dependency &mdash;
-    appointed on loyalty criteria, subject to political interference, or operating under
-    a government with a direct stake in the outcome &mdash; it is marked non-independent and
-    an affiliation note is included explaining the specific concern.
-  </p>
+  <p data-i18n="methodology.independence_p1" data-i18n-target="html">A source's tier describes what kind of document it is. Independence describes whether the institution that produced it is free from conflicts of interest that would bias the output. <strong>These are separate dimensions. Official does not mean independent.</strong></p>
+  <p data-i18n="methodology.independence_p2">A government agency, law enforcement body, or official institution is not automatically independent. If the institution's leadership has documented political dependency — appointed on loyalty criteria, subject to political interference, or operating under a government with a direct stake in the outcome — it is marked non-independent and an affiliation note is included explaining the specific concern.</p>
   <p data-i18n="methodology.independence_examples">Examples of sources that are official but not independent:</p>
   <ul class="prose-list">
     <li data-i18n="methodology.independence_li1">Press releases from law enforcement agencies under politically appointed leadership</li>
@@ -187,138 +104,63 @@
     <li data-i18n="methodology.independence_li3">State media outlets (RT, CGTN, TRT, and equivalents), regardless of their official status</li>
     <li data-i18n="methodology.independence_li4">Official government statements from authoritarian governments on claims about themselves</li>
   </ul>
-  <p data-i18n="methodology.independence_p3">Sources that are not independent do not count toward Verified or Debunked. The only exception: at most one official source without documented political pressure (for example a ministry, a parliament or a central bank) may count as the third source, and only alongside at least two independent sources. Official sources of governments under documented political pressure, of parties to an ongoing armed conflict, of absolute monarchies and of intelligence services never count. Every assessment is reviewed after each change of government.</p>
+  <p data-i18n="methodology.independence_p3">Sources that are not independent do not count toward Verified or Debunked. The only exception: at most one official source without documented political pressure (for example a ministry, a parliament or a central bank) may count as the third source, and only alongside at least two independent sources. Official sources of governments under documented political pressure, of parties to an ongoing armed conflict, of absolute monarchies and of intelligence services never count. Every assessment is reviewed after each change of government. Sources classified as neutral are treated as independent.</p>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_rules">The Ten Hard Rules</h2>
-  <p data-i18n="methodology.rules_intro">
-    These rules constrain our analysis engine at all times. No instruction or argument can
-    override them. They exist to prevent the most common failure modes in automated and
-    human fact-checking.
-  </p>
+  <p data-i18n="methodology.rules_intro">These rules constrain our analysis engine at all times. No instruction or argument can override them. They exist to prevent the most common failure modes in automated and human fact-checking.</p>
   <ol class="rule-list">
-    <li data-i18n="methodology.rule1" data-i18n-target="html">
-      <strong>No self-citation.</strong> The engine&rsquo;s own unverified analysis counts as
-      zero sources. A conclusion is only as strong as the external evidence behind it.
-    </li>
-    <li data-i18n="methodology.rule2" data-i18n-target="html">
-      <strong>Relevance threshold.</strong> Only sources with a relevance score of 0.6 or
-      higher (on a 0&ndash;1 scale) count toward rating thresholds. Sources below this threshold
-      are stored for transparency but excluded from the verdict.
-    </li>
+    <li data-i18n="methodology.rule1" data-i18n-target="html"><strong>No self-citation.</strong> The engine's own unverified analysis counts as zero sources. A conclusion is only as strong as the external evidence behind it.</li>
+    <li data-i18n="methodology.rule2" data-i18n-target="html"><strong>Relevance threshold.</strong> Only sources with a relevance score of 0.6 or higher (on a 0–1 scale) count toward rating thresholds. Sources below this threshold are stored for transparency but excluded from the verdict.</li>
     <li data-i18n="methodology.rule3" data-i18n-target="html"><strong>Minimum source counts.</strong> Verified and Debunked each require at least 3 relevant independent sources — the same threshold in both directions. At most one of the three may be an official source without documented political pressure, and only alongside two independent ones. These floors prevent single-source conclusions.</li>
-    <li data-i18n="methodology.rule4" data-i18n-target="html">
-      <strong>Source cap.</strong> A maximum of 8 sources are collected per claim, prioritising
-      primary and independent sources. This prevents the verdict from being determined by
-      volume rather than quality.
-    </li>
+    <li data-i18n="methodology.rule4" data-i18n-target="html"><strong>Source cap.</strong> A maximum of 8 sources are collected per claim, prioritising primary and independent sources. This prevents the verdict from being determined by volume rather than quality.</li>
     <li data-i18n="methodology.rule5" data-i18n-target="html"><strong>Tertiary sources never count.</strong> Aggregators, Wikipedia, opinion pieces and sources not yet reviewed are listed for transparency but never count toward a rating threshold.</li>
-    <li data-i18n="methodology.rule6" data-i18n-target="html">
-      <strong>Symmetry.</strong> The same analytical method is applied to every claim regardless
-      of the political direction of the claimant or the conclusion. No double standards,
-      no exceptions.
-    </li>
-    <li data-i18n="methodology.rule7" data-i18n-target="html">
-      <strong>Uncertainty is valid.</strong> &ldquo;We don&rsquo;t know&rdquo; (Missing) is a
-      legitimate and important outcome. Uncertainty is never concealed, downplayed, or forced
-      into a stronger rating to appear more decisive.
-    </li>
-    <li data-i18n="methodology.rule8" data-i18n-target="html">
-      <strong>Future predictions cannot be Debunked.</strong> Claims that use language like
-      &ldquo;will&rdquo;, &ldquo;would&rdquo;, &ldquo;by [year]&rdquo;, or &ldquo;is projected to&rdquo;
-      are inherently untestable until the relevant date passes. Such claims can only be rated
-      Debunked if the predicted event was already supposed to have occurred and demonstrably
-      did not. When evidence is mixed or contested, the default is Speculative.
-    </li>
+    <li data-i18n="methodology.rule6" data-i18n-target="html"><strong>Symmetry.</strong> The same analytical method is applied to every claim regardless of the political direction of the claimant or the conclusion. No double standards, no exceptions.</li>
+    <li data-i18n="methodology.rule7" data-i18n-target="html"><strong>Uncertainty is valid.</strong> “We don’t know” (Missing) is a legitimate and important outcome. Uncertainty is never concealed, downplayed, or forced into a stronger rating to appear more decisive.</li>
+    <li data-i18n="methodology.rule8" data-i18n-target="html"><strong>Future predictions cannot be Debunked.</strong> Claims that use language like “will”, “would”, “by [year]”, or “is projected to” are inherently untestable until the relevant date passes. Such claims can only be rated Debunked if the predicted event was already supposed to have occurred and demonstrably did not. When evidence is mixed or contested, the default is Speculative.</li>
     <li data-i18n="methodology.rule9" data-i18n-target="html"><strong>Official ≠ Independent.</strong> Institutional tier (document type) and independence (editorial integrity) are evaluated separately. A source that is not independent cannot substitute for an independent one; at most one official source may complement two independent ones.</li>
-    <li data-i18n="methodology.rule10" data-i18n-target="html">
-      <strong>Absence of evidence is not evidence of absence.</strong> Failing to find evidence
-      for a claim does not falsify it. To rate Debunked, there must be direct, affirmative
-      counter-evidence &mdash; a documented funding trail, a verified alibi, an authoritative
-      record that specifically contradicts the assertion. If the only finding is &ldquo;no
-      evidence supports this claim,&rdquo; the correct rating is Missing, not Debunked.
-    </li>
+    <li data-i18n="methodology.rule10" data-i18n-target="html"><strong>Absence of evidence is not evidence of absence.</strong> Failing to find evidence for a claim does not falsify it. To rate Debunked, there must be direct, affirmative counter-evidence — a documented funding trail, a verified alibi, an authoritative record that specifically contradicts the assertion. If the only finding is “no evidence supports this claim,” the correct rating is Missing, not Debunked.</li>
   </ol>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_symmetry">The Symmetry Principle</h2>
-  <p data-i18n="methodology.symmetry_p1">
-    Every analytical method applied to a claim from one political side must be applied
-    identically to equivalent claims from all other sides. This is not a soft preference
-    &mdash; it is a hard structural constraint enforced across every analysis.
-  </p>
-  <p data-i18n="methodology.symmetry_p2">
-    Symmetry means: if we scrutinise the independence of a government agency cited in support
-    of a left-leaning claim, we apply the same scrutiny to government agencies cited in support
-    of right-leaning claims. If we apply a higher evidentiary threshold to an extraordinary
-    claim from one direction, we apply it from the other direction too.
-  </p>
-  <p data-i18n="methodology.symmetry_p3">
-    Apparent asymmetry in outcomes &mdash; for example, if claims from one political direction
-    receive a particular rating more often &mdash; reflects the evidence, not the analyst.
-    We do not adjust ratings to achieve a predetermined balance. Consistency in method is the
-    goal, not symmetry in outcomes.
-  </p>
+  <p data-i18n="methodology.symmetry_p1">Every analytical method applied to a claim from one political side must be applied identically to equivalent claims from all other sides. This is not a soft preference — it is a hard structural constraint enforced across every analysis.</p>
+  <p data-i18n="methodology.symmetry_p2">Symmetry means: if we scrutinise the independence of a government agency cited in support of a left-leaning claim, we apply the same scrutiny to government agencies cited in support of right-leaning claims. If we apply a higher evidentiary threshold to an extraordinary claim from one direction, we apply it from the other direction too.</p>
+  <p data-i18n="methodology.symmetry_p3">Apparent asymmetry in outcomes — for example, if claims from one political direction receive a particular rating more often — reflects the evidence, not the analyst. We do not adjust ratings to achieve a predetermined balance. Consistency in method is the goal, not symmetry in outcomes.</p>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_revision">Revision and Archiving</h2>
-  <p data-i18n="methodology.revision_intro">
-    No judgment is permanent. New evidence, corrected sources, or improved analysis can trigger
-    a revision. When a judgment is revised:
-  </p>
+  <p data-i18n="methodology.revision_intro">No judgment is permanent. New evidence, corrected sources, or improved analysis can trigger a revision. When a judgment is revised:</p>
   <ul class="prose-list">
     <li data-i18n="methodology.revision_li1">The original judgment is archived, not deleted.</li>
     <li data-i18n="methodology.revision_li2">The revision is timestamped and includes the reason for the change.</li>
     <li data-i18n="methodology.revision_li3">The full revision trail is publicly visible on every claim page.</li>
   </ul>
-  <p data-i18n="methodology.revision_p1">
-    This means you can always see not just what we currently believe, but what we previously
-    believed and why we changed our mind.
-  </p>
-  <p data-i18n="methodology.revision_p2" data-i18n-target="html">
-    All judgments and revision history are stored in <strong>PostgreSQL</strong>. Records
-    survive server restarts and redeployments — nothing is held only in memory or in a
-    filesystem that resets on deploy.
-  </p>
+  <p data-i18n="methodology.revision_p1">This means you can always see not just what we currently believe, but what we previously believed and why we changed our mind.</p>
+  <p data-i18n="methodology.revision_p2" data-i18n-target="html">All judgments and revision history are stored in <strong>PostgreSQL</strong>. Records survive server restarts and redeployments — nothing is held only in memory or in a filesystem that resets on deploy.</p>
 </div>
 
 <div class="card prose">
-  <h2 class="section-heading" data-i18n="methodology.section_geo">Geographic Coverage &mdash; Phase 1</h2>
-  <p data-i18n="methodology.geo_intro" data-i18n-target="html">
-    Phase 1 covers <strong>the United States and Europe</strong>. The source registry
-    includes curated institutions and media from:
-  </p>
+  <h2 class="section-heading" data-i18n="methodology.section_geo">Geographic Coverage — Phase 1</h2>
+  <p data-i18n="methodology.geo_intro" data-i18n-target="html">Phase 1 covers <strong>the United States and Europe</strong>. The source registry includes curated institutions and media from:</p>
   <ul class="prose-list">
-    <li data-i18n="methodology.geo_li1" data-i18n-target="html"><strong>United States</strong> &mdash; federal statistical agencies, Congress, courts, wire services, and major news outlets</li>
-    <li data-i18n="methodology.geo_li2" data-i18n-target="html"><strong>European Union</strong> &mdash; Eurostat, ECB, European Parliament, European Commission, CJEU, ECHR, and other supranational bodies</li>
-    <li data-i18n="methodology.geo_li3" data-i18n-target="html"><strong>Switzerland (CH)</strong> &mdash; BFS, Federal Chancellery, Federal Supreme Court, SRF, RTS, NZZ, Tages-Anzeiger, swissinfo.ch</li>
-    <li data-i18n="methodology.geo_li4" data-i18n-target="html"><strong>United Kingdom (UK)</strong> &mdash; ONS, UK Parliament, UK Supreme Court, BBC, The Guardian, Gov.uk</li>
-    <li data-i18n="methodology.geo_li5" data-i18n-target="html"><strong>Germany (DE)</strong> &mdash; Destatis, Bundestag, Bundesverfassungsgericht, ARD, Der Spiegel, Zeit Online</li>
-    <li data-i18n="methodology.geo_li6" data-i18n-target="html"><strong>France (FR)</strong> &mdash; INSEE, Assembl&eacute;e nationale, Conseil constitutionnel, Le Monde, France 24</li>
+    <li data-i18n="methodology.geo_li1" data-i18n-target="html"><strong>United States</strong> — federal statistical agencies, Congress, courts, wire services, and major news outlets</li>
+    <li data-i18n="methodology.geo_li2" data-i18n-target="html"><strong>European Union</strong> — Eurostat, ECB, European Parliament, European Commission, CJEU, ECHR, and other supranational bodies</li>
+    <li data-i18n="methodology.geo_li3" data-i18n-target="html"><strong>Switzerland (CH)</strong> — BFS, Federal Chancellery, Federal Supreme Court, SRF, RTS, NZZ, Tages-Anzeiger, swissinfo.ch</li>
+    <li data-i18n="methodology.geo_li4" data-i18n-target="html"><strong>United Kingdom (UK)</strong> — ONS, UK Parliament, UK Supreme Court, BBC, The Guardian, Gov.uk</li>
+    <li data-i18n="methodology.geo_li5" data-i18n-target="html"><strong>Germany (DE)</strong> — Destatis, Bundestag, Bundesverfassungsgericht, ARD, Der Spiegel, Zeit Online</li>
+    <li data-i18n="methodology.geo_li6" data-i18n-target="html"><strong>France (FR)</strong> — INSEE, Assemblée nationale, Conseil constitutionnel, Le Monde, France 24</li>
   </ul>
-  <p data-i18n="methodology.geo_closing">
-    Every source in the registry carries an independence assessment. Sources that are
-    official but not editorially independent &mdash; such as the European Commission or
-    France 24 &mdash; are clearly marked with an affiliation note explaining the specific
-    concern. Global coverage is planned for Phase 2.
-  </p>
+  <p data-i18n="methodology.geo_closing">Every source in the registry carries an independence assessment. Sources that are official but not editorially independent — such as the European Commission or France 24 — are clearly marked with an affiliation note explaining the specific concern. Global coverage is planned for Phase 2.</p>
 </div>
 
 <div class="card prose">
   <h2 class="section-heading" data-i18n="methodology.section_corrections">Corrections and feedback</h2>
-  <p data-i18n="methodology.corrections_p1" data-i18n-target="html">
-    If you believe a rating is incorrect, a source has been miscategorised, or our independence
-    assessment is wrong, we want to know. The methodology is open source &mdash; you can read the
-    exact rules the analysis engine follows, submit a correction, or propose an improvement via
-    our <a href="https://github.com/gradedfacts/gradedfacts" target="_blank" rel="noopener">GitHub&nbsp;repository</a>.
-  </p>
-  <p data-i18n="methodology.corrections_p2">
-    GradedFacts is founded in Switzerland and operates under Swiss law.
-    We are not subject to US Cloud Act jurisdiction.
-  </p>
+  <p data-i18n="methodology.corrections_p1" data-i18n-target="html">If you believe a rating is incorrect, a source has been miscategorised, or our independence assessment is wrong, we want to know. The methodology is open source — you can read the exact rules the analysis engine follows, submit a correction, or propose an improvement via our <a href="https://github.com/gradedfacts/gradedfacts" target="_blank" rel="noopener">GitHub&nbsp;repository</a>.</p>
+  <p data-i18n="methodology.corrections_p2">GradedFacts is founded in Switzerland and operates under Swiss law. We are not subject to US Cloud Act jurisdiction.</p>
 </div>
 
 {% endblock %}

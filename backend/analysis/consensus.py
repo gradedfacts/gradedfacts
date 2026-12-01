@@ -344,6 +344,20 @@ def _polarity_margin_met(winner: tuple[int, int], loser: tuple[int, int]) -> boo
     return w_p > l_p or (w_p == l_p and w_s - l_s >= 2)
 
 
+def _own_side_quality(
+    rating: EpistemicRating | None,
+    verifying_quality: tuple[int, int],
+    debunking_quality: tuple[int, int],
+) -> tuple[int, int] | None:
+    """Quality of the sources pointing in the leg's OWN direction: supporting sources for a
+    VERIFIED leg, contradicting sources for a DEBUNKED leg. None for any other rating."""
+    if rating is EpistemicRating.VERIFIED:
+        return verifying_quality
+    if rating is EpistemicRating.DEBUNKED:
+        return debunking_quality
+    return None
+
+
 def _resolve_consensus(
     claude_rating: EpistemicRating | None,
     mistral_rating: EpistemicRating | None,
@@ -352,6 +366,8 @@ def _resolve_consensus(
     mistral_source_quality: tuple[int, int] = (0, 0),
     claude_verifying_met: bool = False,
     mistral_verifying_met: bool = False,
+    claude_polarity_quality: tuple[int, int] | None = None,
+    mistral_polarity_quality: tuple[int, int] | None = None,
 ) -> tuple[EpistemicRating, bool | None]:
     """
     Returns (consensus_rating, models_agree).
@@ -365,7 +381,10 @@ def _resolve_consensus(
           ≥3-independent counter-evidence threshold (apply_threshold_caps). If the SPECULATIVE leg's
           own sources meet the VERIFIED threshold too → MISSING (strong evidence both ways);
           otherwise → DEBUNKED. Never SPECULATIVE: a contradicted claim must not look plausible.
-      4. VERIFIED + DEBUNKED (polarity conflict)    → quality tiebreaker with clear-margin requirement:
+      4. VERIFIED + DEBUNKED (polarity conflict)    → quality tiebreaker with clear-margin requirement.
+         Each leg is weighed by the independent sources pointing in ITS OWN direction
+         (claude_/mistral_polarity_quality: supporting for VERIFIED, contradicting for DEBUNKED,
+         institution-slot + agency dedup); falls back to *_source_quality when not given:
            - stronger side wins only if it has ≥1 more independent primary, OR equal primaries
              AND ≥2 more independent secondaries; logs [CONSENSUS-POLARITY]; models_agree=False.
            - otherwise → MISSING (strong evidence both ways, consistent with 3b; Marc decision
@@ -396,6 +415,13 @@ def _resolve_consensus(
 
     # Polarity conflict (verified ↔ debunked): requires a clear quality margin.
     if pair == {EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED}:
+        # Weigh each leg only by the sources that point in its own direction (review 3,
+        # 2026-12-01): counting contradicting or duplicate sources let VERIFIED win
+        # against ≥3 independent counter-sources.
+        if claude_polarity_quality is not None:
+            claude_source_quality = claude_polarity_quality
+        if mistral_polarity_quality is not None:
+            mistral_source_quality = mistral_polarity_quality
         if claude_source_quality > mistral_source_quality and _polarity_margin_met(
             claude_source_quality, mistral_source_quality
         ):
@@ -460,6 +486,10 @@ class ProcessedSources(NamedTuple):
     verifying_tiers: list[SourceTier]
     verifying: ThresholdCount
     debunking: ThresholdCount
+    # (independent primary, independent secondary) per side, same dedup as the threshold
+    # count — input of the polarity tiebreak (each leg weighed by its own direction).
+    verifying_quality: tuple[int, int] = (0, 0)
+    debunking_quality: tuple[int, int] = (0, 0)
 
 
 def _process_sources(
@@ -516,6 +546,7 @@ def _process_sources(
     agency_skip_count: dict[str, int] = {}
     verifying_tiers: list[SourceTier] = []
     debunking_tiers: list[SourceTier] = []
+    side_quality: dict[bool, list[int]] = {True: [0, 0], False: [0, 0]}
     has_independent_qualifying = False
     independent_secondary_verifying_count = 0
     side_counts = {True: {"independent": 0, "soft_state": 0}, False: {"independent": 0, "soft_state": 0}}
@@ -556,6 +587,8 @@ def _process_sources(
             has_independent_qualifying = True
         if supports and is_indep and tier is SourceTier.SECONDARY:
             independent_secondary_verifying_count += 1
+        if is_indep and orig_tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+            side_quality[bool(supports)][0 if orig_tier is SourceTier.PRIMARY else 1] += 1
         if orig_tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
             _side = side_counts[bool(supports)]
             if is_indep:
@@ -578,7 +611,8 @@ def _process_sources(
     ))
     return ProcessedSources(sources_data, derived, has_independent_qualifying,
                             independent_secondary_verifying_count, verifying_tiers,
-                            verifying_count, debunking_count)
+                            verifying_count, debunking_count,
+                            tuple(side_quality[True]), tuple(side_quality[False]))
 
 
 def _log_threshold_cap(claim_id: str, leg: str, cap: str, verifying: ThresholdCount,
@@ -795,7 +829,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         assert mistral_data is not None  # guaranteed by the both-None gate above
         logger.warning("[SINGLE-MODEL] Claude unavailable for claim %s; Mistral decides alone.", claim_id)
         (m_sources, m_derived, m_has_qualifying, m_indep_secondary, m_verifying_tiers,
-         m_verifying, m_debunking) = _process_sources(mistral_data.get("sources") or [])
+         m_verifying, m_debunking, _, _) = _process_sources(mistral_data.get("sources") or [])
         _pending_judgment_id = str(uuid.uuid4())
         evaluated_sources = [
             EvaluatedSource(
@@ -865,7 +899,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     # ── Process Claude's sources and derive its rating ────────────────────────
     # (claude_data is guaranteed non-None beyond this point)
     (claude_sources, claude_derived, claude_has_qualifying, claude_indep_secondary_verifying,
-     claude_verifying_tiers, claude_verifying, claude_debunking) = _process_sources(claude_data.get("sources") or [])
+     claude_verifying_tiers, claude_verifying, claude_debunking,
+     claude_verifying_quality, claude_debunking_quality) = _process_sources(claude_data.get("sources") or [])
 
     # Pre-generate the consensus judgment ID so all source rows (both Claude's and
     # Mistral's) can reference it before the Judgment object is created.
@@ -899,8 +934,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
 
     claude_rating = _rating_from_data(claude_data, claude_derived, claim_id)
 
-    # Threshold cap: enforce THE RULE on model-declared VERIFIED (Claude). Only caps downward.
-    # claude_verifying_tiers and claude_indep_secondary_verifying come from _process_sources()
+    # Threshold cap: enforce THE RULE on model-declared VERIFIED and DEBUNKED (Claude). Only caps downward.
+    # claude_verifying / claude_debunking (ThresholdCount per side) come from _process_sources()
     # and are fully domain-dedup-aware — identical logic to engine.py and the Mistral cap.
     claude_rating, _cap = apply_threshold_caps(claude_rating, claude_verifying, claude_debunking)
     if _cap:
@@ -929,6 +964,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     mistral_source_quality: tuple[int, int] = (0, 0)
     mistral_has_qualifying = False
     mistral_verifying = ThresholdCount()
+    mistral_verifying_quality: tuple[int, int] = (0, 0)
+    mistral_debunking_quality: tuple[int, int] = (0, 0)
     if mistral_data is not None:
         mistral_rationale = mistral_data.get("rationale", "")
         raw_mistral_rating = mistral_data.get("rating")
@@ -941,16 +978,17 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                     raw_mistral_rating, claim_id,
                 )
         # Process Mistral's sources through _process_sources — identical to the Claude
-        # path at line 558.  This gives us mistral_has_qualifying for the hard quality
-        # gate below, plus mistral_verifying_tiers / mistral_indep_secondary for the
+        # path above.  This gives us mistral_has_qualifying for the hard quality
+        # gate below, plus mistral_verifying / mistral_debunking for the
         # threshold cap, all with correct domain-dedup and independence rules applied.
         (mistral_sources_eval, _, mistral_has_qualifying, mistral_indep_secondary,
-         mistral_verifying_tiers, mistral_verifying, mistral_debunking) = _process_sources(
+         mistral_verifying_tiers, mistral_verifying, mistral_debunking,
+         mistral_verifying_quality, mistral_debunking_quality) = _process_sources(
             mistral_data.get("sources", [])
         )
         mistral_source_quality = _source_quality_score(mistral_sources_eval)
 
-        # Threshold cap: enforce THE RULE on model-declared VERIFIED (Mistral). Only caps downward.
+        # Threshold cap: enforce THE RULE on model-declared VERIFIED and DEBUNKED (Mistral). Only caps downward.
         if mistral_rating is not None:
             mistral_rating, _cap = apply_threshold_caps(mistral_rating, mistral_verifying, mistral_debunking)
         else:
@@ -965,7 +1003,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                     [(s.get("url", ""), s.get("relevance_score")) for s in _raw_mistral if isinstance(s, dict)],
                 )
 
-        # Hard quality gate — identical logic to Claude's gate above (lines 612-619).
+        # Hard quality gate — identical logic to Claude's gate above.
         if not mistral_has_qualifying and mistral_rating in (EpistemicRating.VERIFIED, EpistemicRating.DEBUNKED):
             logger.warning(
                 "claim %s: hard quality gate (Mistral) — no independent qualifying source; "
@@ -1017,6 +1055,10 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         mistral_source_quality=mistral_source_quality,
         claude_verifying_met=threshold_met(claude_verifying),
         mistral_verifying_met=mistral_data is not None and threshold_met(mistral_verifying),
+        claude_polarity_quality=_own_side_quality(
+            claude_rating, claude_verifying_quality, claude_debunking_quality),
+        mistral_polarity_quality=_own_side_quality(
+            mistral_rating, mistral_verifying_quality, mistral_debunking_quality),
     )
 
     # Hard quality gate on consensus — applied after resolution so neither model
@@ -1033,17 +1075,22 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         consensus_rating = EpistemicRating.SPECULATIVE
 
     # 0-sources gate: mirrors engine.py — 0 combined sources + SPECULATIVE → MISSING
+    zero_source_gate = False
     if not evaluated_sources and consensus_rating == EpistemicRating.SPECULATIVE:
         logger.warning(
             "claim %s: 0 combined sources — SPECULATIVE overridden to MISSING.",
             claim_id,
         )
         consensus_rating = EpistemicRating.MISSING
+        zero_source_gate = True
 
     # Build a combined rationale that surfaces both verdicts when models disagree
     if models_agree is False:
         pair = {claude_rating, mistral_rating}
-        if pair == {EpistemicRating.DEBUNKED, EpistemicRating.MISSING}:
+        if zero_source_gate:
+            # The note must match the badge (MISSING), not the pre-gate SPECULATIVE.
+            resolution_note = "[RESOLUTION:consensus.no_sources_missing]"
+        elif pair == {EpistemicRating.DEBUNKED, EpistemicRating.MISSING}:
             resolution_note = "[RESOLUTION:consensus.debunked_beats_missing]"
         elif pair == {EpistemicRating.DEBUNKED, EpistemicRating.SPECULATIVE}:
             resolution_note = ("[RESOLUTION:consensus.debunked_beats_speculative]"

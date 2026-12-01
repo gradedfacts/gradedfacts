@@ -8,12 +8,13 @@ from jinja2 import Environment
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = sorted(ROOT.glob("frontend/locales/*/translation.json"))
-COND = '(judgment.prompt_version or "0") | float(0) < 2'
+COND = '((judgment.prompt_version or "0") | string).split(".")[0] | int(0) < 2'
 
 
 @pytest.mark.parametrize("version,is_old", [
     (None, True), ("", True), ("1.0", True), ("1.9", True), ("garbage", True),
     ("2.0", False), ("2", False), ("2.1", False), ("10", False), ("10.0", False),
+    ("2.0.1", False), ("1.5.3", True), ("nan", True), ("inf", True), (2, False), (1.0, True),
 ])
 def test_old_rule_note_version_check_is_numeric(version, is_old):
     tpl = (ROOT / "frontend/templates/partials/result.html").read_text(encoding="utf-8")

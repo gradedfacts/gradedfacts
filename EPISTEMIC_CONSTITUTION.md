@@ -130,16 +130,16 @@ GradedFacts verwendet vier epistemische Bewertungen. Jede Bewertung spiegelt ein
 
 | Rating | Farbe | Definition |
 |--------|-------|------------|
-| **VERIFIED** | Green / Grün | Factually correct; backed by ≥3 relevant sources including ≥1 independent primary or ≥2 independent secondary sources |
-| **SPECULATIVE** | Yellow / Gelb | Plausible but not conclusively provable with available evidence; or evidence is present but below VERIFIED threshold |
-| **DEBUNKED** | Red / Rot | Factually false; direct affirmative counter-evidence documented from ≥2 primary or independent secondary sources |
-| **MISSING** | Grey / Grau | Insufficient evidence; fewer than 2 sources with relevance ≥0.6 found, or evidence is absent or irresolvably contradictory |
+| **VERIFIED** | Green / Grün | Factually correct; backed by ≥3 relevant independent primary/secondary sources (at most one of them a soft official source, only alongside ≥2 independent ones) |
+| **SPECULATIVE** | Yellow / Gelb | Plausible but not conclusively provable with available evidence; or supporting evidence is present but below the VERIFIED threshold |
+| **DEBUNKED** | Red / Rot | Factually false; direct affirmative counter-evidence from ≥3 relevant independent primary/secondary sources (same threshold as VERIFIED) |
+| **MISSING** | Grey / Grau | Insufficient evidence; fewer than 2 sources with relevance ≥0.6 found, counter-evidence below the DEBUNKED threshold, or strong independent evidence on both sides |
 
 ### 3.2 When Each Rating Applies / Wann jede Bewertung gilt
 
 **VERIFIED** requires:
-- ≥3 sources with relevance score ≥0.6
-- At least 1 independent Primary source, OR at least 2 independent Secondary sources
+- ≥3 counted supporting sources with relevance score ≥0.6, each an independent Primary or Secondary source (after institution and wire-agency dedup)
+- At most one of them may be an official source without documented political pressure (soft state source), and only alongside ≥2 independent sources; hard state sources, other non-independent sources and tertiary sources never count
 - No material counter-evidence from independent sources
 
 **SPECULATIVE** applies when:
@@ -149,12 +149,14 @@ GradedFacts verwendet vier epistemische Bewertungen. Jede Bewertung spiegelt ein
 - Future predictions with an existing evidence base (projections, signed treaties, published forecasts)
 
 **DEBUNKED** requires:
-- ≥2 Primary or independent Secondary sources with direct, affirmative counter-evidence
+- ≥3 counted independent Primary or Secondary sources with direct, affirmative counter-evidence (same counting as VERIFIED; below the threshold → MISSING)
 - Counter-evidence must falsify the specific mechanism alleged — absence of confirming evidence alone is insufficient
 - Future predictions cannot be DEBUNKED unless the predicted event was already due and demonstrably did not occur, or the underlying prerequisite is factually refuted
 
 **MISSING** applies when:
 - Fewer than 2 sources with relevance ≥0.6 are available
+- Counter-evidence is present but below the DEBUNKED threshold
+- The two models reach opposite verdicts (VERIFIED vs DEBUNKED), both backed by strong independent evidence, without a clear margin
 - Evidence is absent — including when a conspiracy-type claim cannot be verified (absence of evidence ≠ DEBUNKED)
 - Pure future predictions with no existing evidence base
 - The claim is too vague to fact-check meaningfully (specificity gate rejection)
@@ -166,7 +168,7 @@ Hard Rules cannot be overridden by model judgment. They are enforced algorithmic
 Harte Regeln können nicht durch das Urteil des Modells außer Kraft gesetzt werden. Sie werden algorithmisch durchgesetzt, nachdem die Ausgabe des Modells empfangen wurde.
 
 1. **Source threshold:** A model's claim of VERIFIED or DEBUNKED is overridden to SPECULATIVE if the algorithmic source evaluation finds no independent qualifying source (relevance ≥0.6, tier Primary or Secondary, is_independent=True).
-2. **Tertiary cap:** Only tertiary sources → maximum rating is SPECULATIVE, never VERIFIED or DEBUNKED.
+2. **Tertiary sources never count:** Tertiary sources never count toward the VERIFIED or DEBUNKED threshold; only tertiary sources → maximum rating is SPECULATIVE.
 3. **Temperature=0:** All Phase 2 judgment calls use temperature=0 to ensure identical claims with identical evidence produce identical ratings.
 4. **Source limit:** At most 8 sources per claim are evaluated; priority is given to Primary and Independent sources.
 5. **Relevance filter:** Sources with relevance score <0.6 are stored but excluded from rating derivation.
@@ -174,7 +176,8 @@ Harte Regeln können nicht durch das Urteil des Modells außer Kraft gesetzt wer
 7. **Wikipedia rule:** Wikipedia is always classified as Tertiary — no exceptions, regardless of article quality.
 8. **Official ≠ Independent:** Government agencies, law enforcement bodies, and official institutions are not automatically independent. Institutional independence is assessed separately from document tier.
 9. **Absence ≠ Debunked:** A claim cannot be rated DEBUNKED because no evidence supporting it was found. DEBUNKED requires direct, affirmative counter-evidence.
-10. **Consensus floor:** When Claude and Mistral disagree without a source-quality resolution, the consensus rating is capped at SPECULATIVE regardless of either model's individual verdict.
+10. **Consensus floor:** When Claude and Mistral disagree without a source-quality resolution, the consensus rating is SPECULATIVE — except VERIFIED vs DEBUNKED without a clear margin (MISSING) and DEBUNKED vs SPECULATIVE (DEBUNKED, or MISSING when the SPECULATIVE side meets the VERIFIED threshold).
+11. **Independent threshold (RULE_VERSION 2.0, 30 Nov 2026):** VERIFIED and DEBUNKED each require ≥3 counted independent sources (see 3.2). Sources classified as neutral count as independent.
 
 ---
 
@@ -356,9 +359,10 @@ Die primäre Analysepipeline verwendet Claude (Phase-1-Websuche + Phase-2-Urteil
 Consensus resolution rules:
 - Both models agree → that shared rating
 - DEBUNKED + MISSING → DEBUNKED (stronger evidential signal prevails)
-- DEBUNKED + VERIFIED with Claude primary/independent sources → DEBUNKED
-- Source quality tiebreaker → model with ≥1 Primary/Independent source wins
-- All other disagreements → SPECULATIVE (conservative floor)
+- DEBUNKED + SPECULATIVE → DEBUNKED; MISSING if the SPECULATIVE side itself meets the VERIFIED threshold
+- VERIFIED + DEBUNKED → each side weighed only by the independent sources pointing in its own direction; the stronger side wins only with a clear margin (≥1 more independent primary, or equal primaries and ≥2 more independent secondaries); otherwise MISSING
+- Other disagreements → source-quality tiebreaker (more independent primary, then secondary sources); equal → SPECULATIVE (conservative floor)
+- No sources at all → MISSING
 
 The `models_agree` field records whether consensus was reached, enabling analysis of systematic model disagreement patterns over time.
 

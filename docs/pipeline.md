@@ -83,10 +83,10 @@ Ein Haiku-Call prüft, welches Rating das Rationale **über den Claim** schliess
 
 Live-Beleg (Härtungs-Anlass, Claim 2 Rev. 1, vor dem Fix): `[RATING-GATE] structured='verified' haiku_derived='debunked' → overriding` — das Gate kippte ein korrektes Rating; nach der Härtung (Rev. 3) polaritätskonsistent ohne Eingriff.
 
-### 4.3 VERIFIED-Schwelle ([THRESHOLD-CAP], Code-Gesetz)
-**Die eine Regel:** VERIFIED erfordert ≥3 verifizierende Quellen (nach Domain-Dedup) UND (≥1 unabhängige Primärquelle ODER ≥2 unabhängige Sekundärquellen). Durchgesetzt per Post-Judgment-Enforcement in beiden Pipelines, pro Modell auf dessen eigene Zitate, vor der Konsens-Resolution. Cappt nur (VERIFIED → SPECULATIVE), hebt nie. Identische Regel in beiden Prompt-Statements und in `derive_rating()`.
+### 4.3 Schwelle für VERIFIED und DEBUNKED ([THRESHOLD-CAP], Code-Gesetz)
+**Die eine Regel (RULE_VERSION 2.0, seit 30.11.2026):** VERIFIED und DEBUNKED erfordern je ≥3 gezählte unabhängige Primär-/Sekundärquellen auf ihrer Seite (nach Institutions-Slot- und Agentur-Dedup). Höchstens eine weiche staatliche Quelle (Registry `political_pressure_documented=false`) zählt mit, und nur neben ≥2 unabhängigen. Harte staatliche, sonstige nicht unabhängige und tertiäre Quellen zählen nie. Durchgesetzt per `apply_threshold_caps()` in beiden Pipelines, pro Modell auf dessen eigene Zitate, vor der Konsens-Resolution. Cappt nur (VERIFIED → SPECULATIVE, DEBUNKED → MISSING), hebt nie. Identische Regel im Prompt und in `derive_rating()`.
 
-Live-Beleg (Claim 2 Rev. 4):
+Live-Beleg (Claim 2 Rev. 4, Log-Format vor RULE_VERSION 2.0):
 ```
 [THRESHOLD-CAP] (Claude): model said VERIFIED but threshold not met (verifying=0 indep_secondary=0) → SPECULATIVE.
 [THRESHOLD-CAP] (Mistral): model said VERIFIED but threshold not met (verifying=7 indep_secondary=1) → SPECULATIVE.
@@ -96,8 +96,10 @@ Auditierbarkeit: Feuert ein Cap mit verifying=0, loggt `[THRESHOLD-CAP-DETAIL]` 
 ### 4.4 Konsens-Resolution (`_resolve_consensus`)
 - **Einigkeit** → Rating direkt übernommen (Normalfall; Live-Beleg Claim 1: `consensus=DEBUNKED models_agree=True`)
 - **DEBUNKED + MISSING** → DEBUNKED (stärkere Evidenzlage)
-- **Nicht-polare Differenz** (z.B. speculative vs. debunked): lexikographischer Quellenqualitäts-Tiebreaker über Tupel (indep. Primär, indep. Sekundär); strikt stärkeres Zitate-Set gewinnt. Live-Beleg (Claim 3 Rev. 2): `[CONSENSUS-TIEBREAK] claude=speculative mistral=debunked → debunked ((1,5) vs (1,6))`
-- **Gegenpolarität** (verified↔debunked): Tiebreak nur bei **klarer Marge** — ≥1 unabh. Primärquelle mehr ODER gleich viele Primär UND ≥2 unabh. Sekundär mehr; sonst SPEKULATIV (`[CONSENSUS-POLARITY]`, margin-met/not-met). Die Entscheidung wird dem Nutzer transparent angezeigt (zwei lokalisierte Resolution-Notes, 22 Sprachen).
+- **DEBUNKED + SPECULATIVE** → DEBUNKED; MISSING, wenn die SPECULATIVE-Seite selbst die Verifizierungs-Schwelle erreicht (`[CONSENSUS-DEBUNKED-SPECULATIVE]`, seit 30.11.2026).
+- **Nicht-polare Differenz** (z.B. verified vs. speculative): lexikographischer Quellenqualitäts-Tiebreaker über Tupel (indep. Primär, indep. Sekundär); strikt stärkeres Zitate-Set gewinnt; gleich → SPECULATIVE. Live-Beleg (Claim 3 Rev. 2, vor 30.11.2026): `[CONSENSUS-TIEBREAK] claude=speculative mistral=debunked → debunked ((1,5) vs (1,6))`
+- **Gegenpolarität** (verified↔debunked): Jede Seite wird nur mit den unabhängigen Quellen ihrer eigenen Richtung gewogen (VERIFIED: stützende, DEBUNKED: widersprechende; Institutions-Slot- und Agentur-Dedup wie bei der Schwelle; seit 01.12.2026). Tiebreak nur bei **klarer Marge** — ≥1 unabh. Primärquelle mehr ODER gleich viele Primär UND ≥2 unabh. Sekundär mehr; sonst MISSING (starke Belege in beide Richtungen; bis 01.12.2026 SPEKULATIV) (`[CONSENSUS-POLARITY]`). Die Entscheidung wird dem Nutzer als lokalisierte Resolution-Note angezeigt (22 Sprachen).
+- **0 Quellen gesamt + SPECULATIVE** → MISSING (Resolution-Note `consensus.no_sources_missing`).
 - Alle Resolution-Texte sind i18n-Keys (SSR-Fallback englisch).
 
 ### 4.5 Gates vor der Analyse
@@ -122,9 +124,9 @@ Vorgelagert: Specificity Gate und Off-Topic Gate (Claude Haiku) — zu vage oder
 | `[RATING-GATE]` | Gate-Eingriff inkl. 120-Zeichen-Rationale-Auszug |
 | `[RATING-GATE-CONFLICT]` | Gegenpolaritäts-Override ohne doppelte Bestätigung verweigert |
 | `[RATING-GATE-NOUPGRADE]` | Upgrade Richtung VERIFIED verweigert |
-| `[THRESHOLD-CAP]` / `[THRESHOLD-CAP-DETAIL]` | VERIFIED-Schwelle durchgesetzt / Roh-Zitate bei verifying=0 |
+| `[THRESHOLD-CAP]` / `[THRESHOLD-CAP-DETAIL]` | Schwelle für VERIFIED/DEBUNKED durchgesetzt / Roh-Zitate bei verifying=0 |
 | `[CONSENSUS-TIEBREAK]` | Nicht-polarer Quellenqualitäts-Tiebreak mit Tupeln |
-| `[CONSENSUS-POLARITY]` | Polaritätsfall: margin-met → Gewinner / margin-not-met → SPEKULATIV |
+| `[CONSENSUS-POLARITY]` | Polaritätsfall: margin-met → Gewinner / margin-not-met → MISSING |
 | `models_agree=True/False` | Konsens-Pfad |
 
 ---

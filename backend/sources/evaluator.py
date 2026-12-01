@@ -128,7 +128,7 @@ def extract_domain(url: str) -> str | None:
         return None
     if not host:
         return None
-    host = host.lower()
+    host = host.lower().rstrip(".")  # FQDN form "bbc.co.uk." == "bbc.co.uk"
     if not _VALID_HOSTNAME_RE.match(host):
         return None
     parts = host.split(".")

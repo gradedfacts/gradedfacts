@@ -24,8 +24,8 @@
       <span class="board-verdict" data-i18n="rating_label.{{ judgment.rating.value }}">{{ judgment.rating | rating_label }}</span>
     </div>
 
-    {# prompt_version < 2 (numeric) = rated before THE RULE (rating.RULE_VERSION 2.0); missing/unparseable → old #}
-    {% if (judgment.prompt_version or "0") | float(0) < 2 %}
+    {# major of prompt_version < 2 = rated before THE RULE (rating.RULE_VERSION 2.0); missing/unparseable → old #}
+    {% if ((judgment.prompt_version or "0") | string).split(".")[0] | int(0) < 2 %}
     <p class="old-rule-note" data-i18n="result.old_rule_note">Rated under an earlier rule. The source counts shown follow the current rule. Re-analyse the claim for an up-to-date rating.</p>
     {% endif %}
     <p class="board-rationale">{{ judgment.rationale | render_model_badges(lang) | safe }}</p>

@@ -116,9 +116,16 @@ def cmd_compare(old_path, new_path, report_path, export_path=None):
     o, n = old["results"], new["results"]
     ids = sorted(set(o) & set(n))
     stats = Counter()
-    down, up, other, deb_down = [], [], [], []
+    down, up, other, deb_down, polarity = [], [], [], [], []
     for i in ids:
         a, b = o[i], n[i]
+        m0 = meta.get(i, {})
+        legs0 = {str(m0.get("claude_rating") or "").lower(), str(m0.get("mistral_rating") or "").lower()}
+        if legs0 == {"verified", "debunked"}:
+            # Polarity conflict: resolution changed on 2026-12-01 (own-direction sources,
+            # no margin → MISSING). Not replayable (sources of both legs are stored mixed).
+            polarity.append((i, str(m0.get("claim", ""))[:90].replace("|", "/"),
+                             str(m0.get("rating") or "").lower(), m0.get("claude_rating"), m0.get("mistral_rating")))
         if not a["measurable"]:
             stats["not_measurable"] += 1
             continue
@@ -144,6 +151,13 @@ def cmd_compare(old_path, new_path, report_path, export_path=None):
             out.append(f"| {c.replace('|', '/')} | {f} | {cr} | {mr} | {a['met']} / {a['n_verifying']} / {a['n_non_tertiary']} / {a['n_primary']} / {a['indep_sec']} | {b['met']} / {b['n_verifying']} / {b['n_non_tertiary']} / {b['n_primary']} / {b['indep_sec']} |")
         return "\n".join(out) if rows else "_none_"
 
+    def fmt_pol(rows):
+        if not rows:
+            return "_none_"
+        out = ["| Claim | final | Claude | Mistral |", "|---|---|---|---|"]
+        out += [f"| {c} | {f} | {cr} | {mr} |" for _, c, f, cr, mr in rows]
+        return "\n".join(out)
+
     rep = f"""# Impact replay — threshold check, old vs new code
 
 - Old code: `{old['code']}`
@@ -164,6 +178,12 @@ Upward is only a possibility: consensus and the other gates are not replayed.
 ## D. Would LOSE DEBUNKED → MISSING (final = debunked, counter-evidence below the threshold after): {len(deb_down)}
 {fmt(deb_down)}
 
+## E. Polarity conflicts (Claude and Mistral: VERIFIED vs DEBUNKED) — review by hand: {len(polarity)}
+Since 2026-12-01 each leg is weighed only by the independent sources pointing in its own
+direction, and without a clear margin the result is MISSING (was SPECULATIVE). The stored
+sources of both legs are mixed, so these cases cannot be replayed; re-analyse them after deploy.
+{fmt_pol(polarity)}
+
 ## Limits
 Sources of both models are stored mixed per judgment and replayed as one list; per-leg caps,
 consensus resolution and quality gates are not replayed. Titles are not stored (wire-agency
@@ -172,7 +192,7 @@ registry tracking file written.
 """
     open(report_path, "w", encoding="utf-8").write(rep)
     print(f"A lose VERIFIED: {len(down)} | B could gain: {len(up)} | C no label effect: {len(other)} | "
-          f"D lose DEBUNKED: {len(deb_down)} | "
+          f"D lose DEBUNKED: {len(deb_down)} | E polarity (by hand): {len(polarity)} | "
           f"measurable {stats['measurable']}, not measurable {stats['not_measurable']}")
 
 
