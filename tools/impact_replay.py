@@ -126,7 +126,7 @@ def cmd_compare(old_path, new_path, report_path, export_path=None):
             # no margin → MISSING). Not replayable (sources of both legs are stored mixed).
             polarity.append((i, str(m0.get("claim", ""))[:90].replace("|", "/"),
                              str(m0.get("rating") or "").lower(), m0.get("claude_rating"), m0.get("mistral_rating")))
-        if not a["measurable"]:
+        if not a["measurable"] or not b["measurable"]:   # old/new tool versions may differ
             stats["not_measurable"] += 1
             continue
         stats["measurable"] += 1
