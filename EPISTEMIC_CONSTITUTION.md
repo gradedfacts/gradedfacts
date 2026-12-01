@@ -172,7 +172,7 @@ Harte Regeln können nicht durch das Urteil des Modells außer Kraft gesetzt wer
 3. **Temperature=0:** All Phase 2 judgment calls use temperature=0 to ensure identical claims with identical evidence produce identical ratings.
 4. **Source limit:** At most 8 sources per claim are evaluated; priority is given to Primary and Independent sources.
 5. **Relevance filter:** Sources with relevance score <0.6 are stored but excluded from rating derivation.
-6. **Institution deduplication:** Multiple sources from the same institution count as one source for threshold purposes. Within one model's analysis, an institution cited both for and against a claim counts on neither side; pages that reprint a wire-agency report are not considered for this.
+6. **Institution deduplication:** Multiple sources from the same institution count as one source for threshold purposes. Within one model's analysis, an institution cited both for and against a claim counts on neither side. A page that reprints a wire-agency report counts for the agency (once per side), not for the outlet: it neither takes the outlet's place nor triggers this conflict rule.
 7. **Wikipedia rule:** Wikipedia is always classified as Tertiary — no exceptions, regardless of article quality.
 8. **Official ≠ Independent:** Government agencies, law enforcement bodies, and official institutions are not automatically independent. Institutional independence is assessed separately from document tier.
 9. **Absence ≠ Debunked:** A claim cannot be rated DEBUNKED because no evidence supporting it was found. DEBUNKED requires direct, affirmative counter-evidence.

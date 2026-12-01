@@ -158,19 +158,21 @@ def test_institution_conflict_still_applies_to_own_reporting():
 
 
 _POOL = ["https://www.reuters.com/{}", "https://apnews.com/{}", "https://www.bbc.com/{}",
-         "https://www.spiegel.de/{}", "https://www.cfr.org/{}", "https://www.nytimes.com/{}",
-         "https://www.un.org/{}", "http://kremlin.ru/{}"]
+         "https://www.bbc.co.uk/{}", "https://www.spiegel.de/{}", "https://www.cfr.org/{}",
+         "https://www.nytimes.com/{}", "https://www.un.org/{}", "http://kremlin.ru/{}",
+         "https://ncbi.nlm.nih.gov/{}", "https://pubmed.ncbi.nlm.nih.gov/{}", ""]
 
 
 def test_random_source_sets_are_order_independent():
     import random
     rng = random.Random(20261201)
-    for _ in range(300):
+    for _ in range(1000):
         n = rng.randint(1, 7)
         srcs = []
         for i in range(n):
             url = rng.choice(_POOL).format(rng.choice(["a", "b", "c"]))
-            srcs.append({"url": url, "tier": rng.choice(["primary", "secondary", "tertiary"]),
+            url = url if "{}" not in url and url != "" else ""
+            srcs.append({"url": url, "tier": rng.choice(["primary", "secondary", "tertiary", "bogus"]),
                          "is_independent": rng.choice([True, False, "neutral"]),
                          "relevance_score": rng.choice([0.5, 0.7, 0.9]),
                          "supports_claim": rng.choice([True, False]), "title": "",
@@ -196,3 +198,61 @@ def test_display_does_not_mark_institution_conflict_variant_a():
 def test_consensus_logs_carry_claim_and_model():
     src = open(cons.__file__, encoding="utf-8").read()
     assert src.count('leg=" (Mistral)"') == 2 and src.count('leg=" (Claude)"') == 1
+
+
+# ── Review 8 (2026-12-01): reprints count for the agency, merge relevance, renaming ──
+
+def test_reprint_never_takes_the_outlets_own_place():
+    # Spiegel reprints Reuters (supporting, alphabetically first and the first Reuters copy);
+    # Spiegel's own reporting contradicts. The own report must always keep its place.
+    srcs = [_s("https://www.spiegel.de/a", excerpt="London (Reuters) - x"),
+            _s("https://www.spiegel.de/z", False), _s("https://www.theguardian.com/g", False),
+            _s("https://www.nytimes.com/n", False)]
+    for p in itertools.permutations(srcs):
+        c = eng.count_sources(list(p))
+        assert c.debunking.independent == 3 and c.verifying.independent == 1
+
+
+def test_reprint_and_own_report_on_same_side_both_count():
+    srcs = [_s("https://www.spiegel.de/a", excerpt="London (Reuters) - x"), _s("https://www.spiegel.de/b")]
+    assert eng.count_sources(srcs).verifying.independent == 2
+
+
+def test_reprint_counts_once_per_agency_and_side():
+    srcs = [_s("https://www.spiegel.de/a", excerpt="London (Reuters) - x"),
+            _s("https://www.zeit.de/a", excerpt="London (Reuters) - x"),
+            _s("https://www.reuters.com/a", excerpt="London (Reuters) - x")]
+    assert eng.count_sources(srcs).verifying.independent == 1
+
+
+def test_merge_keeps_a_copy_above_the_relevance_threshold():
+    low = dict(_s("https://www.reuters.com/x", tier="primary"), relevance_score=0.5)
+    high = dict(_s("https://www.reuters.com/x", tier="secondary"), relevance_score=0.9)
+    for p in ([low, high], [high, low]):
+        assert eng.count_sources(list(p)).verifying.independent == 1
+
+
+def test_reprint_rule_only_for_independent_secondary():
+    soft = {"url": "https://www.un.org/a", "tier": "primary", "is_independent": False,
+            "political_pressure_documented": False, "relevance_score": 0.9,
+            "supports_claim": True, "title": "", "excerpt": "Geneva (Reuters) - x"}
+    assert eng._reprint_agency(soft) is None
+    assert eng._reprint_agency(_s("https://www.spiegel.de/a", excerpt="Berlin (Reuters) - x")) == "Reuters"
+
+
+def test_url_renaming_within_an_institution_does_not_change_the_result():
+    import random
+    rng = random.Random(81)
+    for _ in range(300):
+        srcs = []
+        for _ in range(rng.randint(1, 6)):
+            base = rng.choice([u for u in _POOL if u])
+            srcs.append({"url": base.format(rng.choice(["a", "b", "c"])),
+                         "tier": rng.choice(["primary", "secondary"]),
+                         "is_independent": rng.choice([True, False, "neutral"]),
+                         "relevance_score": 0.9, "supports_claim": rng.choice([True, False]),
+                         "title": "", "excerpt": rng.choice(["", "Paris (AFP) - x"])})
+        # rename only the path (last segment), never the host: same institution, other URL order
+        mapping = {"a": "zz-a", "b": "0-b", "c": "c"}
+        ren = [dict(x, url=x["url"].rsplit("/", 1)[0] + "/" + mapping[x["url"].rsplit("/", 1)[1]]) for x in srcs]
+        assert _key(eng.count_sources(srcs))[:4] == _key(eng.count_sources(ren))[:4], srcs
