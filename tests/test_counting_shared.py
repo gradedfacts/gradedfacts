@@ -1,0 +1,131 @@
+"""THE counting rule is one shared function (engine.count_sources) used by both pipelines,
+and its result does not depend on the order in which a model listed its sources.
+
+Scenarios S1-S4 are the counter-examples from review 6 (2026-12-01).
+Institution conflict (Marc decision 2026-12-01, option C): an institution cited both for
+and against the claim counts on neither side.
+"""
+import itertools
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from backend.analysis import consensus as cons
+from backend.analysis import engine as eng
+from backend.analysis.rating import EpistemicRating, ThresholdCount
+
+
+def _s(url, supports=True, indep=True, tier="secondary", excerpt=""):
+    return {"url": url, "tier": tier, "is_independent": indep, "relevance_score": 0.9,
+            "supports_claim": supports, "title": "", "excerpt": excerpt}
+
+
+S1 = [_s("https://www.cfr.org/a", True, "neutral"), _s("https://www.cfr.org/b", False, "neutral"),
+      _s("https://www.reuters.com/x"), _s("https://apnews.com/y")]
+S2 = [_s("https://www.reuters.com/a", True), _s("https://www.reuters.com/b", False),
+      _s("https://apnews.com/y"), _s("https://www.bbc.com/z")]
+S3 = [_s("https://apnews.com/a", excerpt="Berlin (Reuters) - x"), _s("https://www.spiegel.de/a", excerpt="Berlin (Reuters) - x"),
+      _s("https://www.spiegel.de/b"), _s("https://www.bbc.com/z")]
+S4 = [_s("https://apnews.com/a", excerpt="Berlin (Reuters) - x"), _s("https://www.bbc.com/z"),
+      _s("https://www.cfr.org/a", True, "neutral", excerpt="Berlin (Reuters) - x"), _s("https://www.cfr.org/b", True, "neutral")]
+SCENARIOS = {"S1": S1, "S2": S2, "S3": S3, "S4": S4}
+
+
+def _key(c):
+    return (c.verifying, c.debunking, c.verifying_quality, c.debunking_quality,
+            c.has_independent_qualifying, tuple(sorted(t.value for t in c.verifying_tiers)),
+            tuple(sorted(t.value for t in c.debunking_tiers)), c.conflicted_slots)
+
+
+def test_both_pipelines_use_the_same_function():
+    assert cons.count_sources is eng.count_sources
+    src_c = open(cons.__file__, encoding="utf-8").read()
+    src_e = open(eng.__file__, encoding="utf-8").read()
+    # no second counting loop left in either pipeline (institution-slot dedup only in count_sources)
+    assert "seen_domains" not in src_c
+    assert src_e.count("seen_domains: set") == 1
+    assert "_c = count_sources(sources_data" in src_c and "_c = count_sources(sources_data" in src_e
+
+
+@pytest.mark.parametrize("name", SCENARIOS)
+def test_count_is_order_independent(name):
+    results = {_key(eng.count_sources(list(p))) for p in itertools.permutations(SCENARIOS[name])}
+    assert len(results) == 1, name
+
+
+@pytest.mark.parametrize("name", SCENARIOS)
+def test_consensus_process_sources_is_order_independent(name):
+    with patch.object(cons, "evaluate_source", lambda s: dict(s)):
+        results = {(r.verifying, r.debunking, r.verifying_quality, r.debunking_quality, r.derived)
+                   for r in (cons._process_sources(list(p)) for p in itertools.permutations(SCENARIOS[name]))}
+    assert len(results) == 1, name
+
+
+def test_s1_conflicting_institution_counts_on_neither_side():
+    c = eng.count_sources(S1)
+    assert "cfr.org" in c.conflicted_slots
+    assert c.verifying == ThresholdCount(independent=2, soft_state=0, neutral=0)
+    assert c.debunking == ThresholdCount()
+
+
+def test_s2_conflict_applies_to_independent_sources_too():
+    c = eng.count_sources(S2)
+    assert c.verifying.independent == 2 and c.debunking.independent == 0
+
+
+def test_s3_agency_duplicate_does_not_block_its_institution():
+    # apnews + spiegel/a share the Reuters story (one counts); spiegel/b must still count.
+    c = eng.count_sources(S3)
+    assert c.verifying.independent == 3
+
+
+def test_s4_independent_keeps_agency_place_neutral_fills_extra_place():
+    c = eng.count_sources(S4)
+    assert c.verifying == ThresholdCount(independent=2, soft_state=0, neutral=1)
+
+
+def test_non_counting_source_never_takes_a_neutral_slot():
+    # hard (not independent, no soft flag) and neutral in the same slot: the neutral one counts
+    srcs = [_s("https://www.cfr.org/hard", True, False), _s("https://www.cfr.org/n", True, "neutral"),
+            _s("https://www.reuters.com/a"), _s("https://apnews.com/b")]
+    for p in itertools.permutations(srcs):
+        assert eng.count_sources(list(p)).verifying.neutral == 1
+
+
+# ── engine end-to-end (single-model path), same input in different orders ─────
+
+def _run_engine(sources, rating):
+    from unittest.mock import MagicMock
+    from backend.db.models import Judgment
+    from backend.sources import evaluator as ev
+    mock_claim = MagicMock(); mock_claim.text = "Test claim"
+    mock_session = MagicMock(); mock_session.get.return_value = mock_claim
+    captured = {}
+    mock_session.add.side_effect = lambda o: captured.__setitem__("j", o) if isinstance(o, Judgment) else None
+    mock_session.add_all.side_effect = lambda objs: None
+    data = {"rationale": "test", "rating": rating, "sources": sources}
+    with patch.object(eng, "_phase1_search", return_value="Source 1: f\nURL: https://example.com/t\nExcerpt: e."), \
+         patch.object(eng, "_phase2_judgment", return_value=data), \
+         patch.object(eng, "_get_client", return_value=MagicMock()), \
+         patch.object(eng, "evaluate_source", lambda s: dict(s)), \
+         patch.object(ev, "_track_unregistered_source", lambda *a, **k: None):
+        eng.analyze_claim("claim-1", mock_session)
+    return captured["j"].rating
+
+
+@pytest.mark.parametrize("name", ["S3", "S4"])
+def test_engine_end_to_end_order_independent_and_equal_to_consensus(name):
+    ratings = {_run_engine([dict(x) for x in p], "verified") for p in itertools.permutations(SCENARIOS[name])}
+    assert ratings == {EpistemicRating.VERIFIED}, (name, ratings)
+
+
+def test_locales_have_conflict_reason_and_rule3_sentence():
+    root = Path(__file__).resolve().parents[1]
+    for p in sorted(root.glob("frontend/locales/*/translation.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        assert d["result"]["reason_institution_conflict"], p
+    en = json.loads((root / "frontend/locales/en/translation.json").read_text(encoding="utf-8"))["methodology"]
+    assert "counts on neither side" in en["rule3"]
+    assert "requirement of at least one independent source" not in en["independence_p3"]

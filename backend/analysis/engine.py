@@ -226,6 +226,150 @@ def _strong_source_domains(sources: list[dict]) -> set[str]:
 # Sources below this relevance score are stored but excluded from rating derivation.
 MIN_RELEVANCE_SCORE = 0.6
 
+
+# ── THE counting rule (shared by engine.py and consensus.py) ──────────────────
+# One function, one loop: both pipelines call count_sources(), so they cannot drift
+# apart again (review 6, 2026-12-01: consensus claimed the institution slot before the
+# agency check, engine after it → same sources, different ratings).
+import typing as _typing
+
+
+class SourceCount(_typing.NamedTuple):
+    verifying_tiers: list
+    debunking_tiers: list
+    has_independent_qualifying: bool
+    independent_secondary_verifying: int
+    verifying: "ThresholdCount"
+    debunking: "ThresholdCount"
+    verifying_quality: tuple      # (independent primary, independent secondary), neutral excluded
+    debunking_quality: tuple
+    conflicted_slots: frozenset   # institutions cited both for and against the claim
+
+
+def _count_rank(src: dict) -> tuple:
+    """Total, model-order-independent processing order for the dedup steps:
+    independent < soft state / neutral (shared extra place) < everything else; then
+    primary < secondary < tertiary; then URL and side as deterministic tie-breakers."""
+    raw = src.get("is_independent", True)
+    if raw == "neutral":
+        cls = 1
+    elif independence_bool(raw):
+        cls = 0
+    elif is_soft_state_source(src):
+        cls = 1
+    else:
+        cls = 2
+    tier_rank = {"primary": 0, "secondary": 1}.get(src.get("tier"), 2)
+    return (cls, tier_rank, str(src.get("url") or ""), not bool(src.get("supports_claim", False)))
+
+
+def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "") -> SourceCount:
+    """Apply THE RULE's counting to evaluated sources (relevance filter, tertiary-skip,
+    institution conflict, institution-slot dedup, wire-agency dedup per side).
+
+    Institution conflict (Marc decision 2026-12-01, option C): an institution cited both
+    for and against the claim counts on NEITHER side — a self-contradicting institution
+    is no evidence either way. Order-independent by construction (_count_rank)."""
+    strong_domains = _strong_source_domains(sources_data)
+    sides_by_slot: dict[str, set] = {}
+    for src in sources_data:
+        if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
+            continue
+        slot = institution_slot(src.get("url", ""))
+        if not slot:
+            continue
+        if src.get("tier") not in ("primary", "secondary") and slot in strong_domains:
+            continue   # tertiary page of an institution that has a P/S source: ignored anyway
+        sides_by_slot.setdefault(slot, set()).add(bool(src.get("supports_claim", False)))
+    conflicted = frozenset(s for s, sides in sides_by_slot.items() if len(sides) > 1)
+    for slot in sorted(conflicted):
+        logger.warning(
+            "[INSTITUTION-CONFLICT] claim %s%s: institution '%s' cited both for and against the "
+            "claim — counts on neither side.", claim_id, leg, slot,
+        )
+
+    seen_domains: set[str] = set()
+    seen_agencies: set[tuple[bool, str]] = set()
+    agency_skip_count: dict[str, int] = {}
+    verifying_tiers: list[SourceTier] = []
+    debunking_tiers: list[SourceTier] = []
+    has_independent_qualifying = False
+    independent_secondary_verifying = 0
+    side_counts = {True: {"independent": 0, "soft_state": 0, "neutral": 0},
+                   False: {"independent": 0, "soft_state": 0, "neutral": 0}}
+    side_quality: dict[bool, list[int]] = {True: [0, 0], False: [0, 0]}
+
+    for src in sorted(sources_data, key=_count_rank):
+        relevance = float(src.get("relevance_score", 0.0))
+        url = src.get("url", "")
+        domain = institution_slot(url)
+        raw_tier = src.get("tier", "tertiary")
+        is_indep_raw = src.get("is_independent", True)
+        is_indep = independence_bool(is_indep_raw)
+        is_neutral = is_indep_raw == "neutral"
+        supports = src.get("supports_claim", False)
+        try:
+            tier = SourceTier(raw_tier)
+        except ValueError:
+            tier = SourceTier.TERTIARY
+        effective_tier = SourceTier.SECONDARY if (not is_indep and tier is SourceTier.PRIMARY) else tier
+
+        _src_agency: str | None = None
+        if is_indep and effective_tier is SourceTier.SECONDARY:
+            _src_agency = detect_wire_agency(src.get("title", ""), src.get("excerpt", ""))
+
+        skip_reason = None
+        if relevance < MIN_RELEVANCE_SCORE:
+            skip_reason = f"relevance {relevance:.2f} < {MIN_RELEVANCE_SCORE}"
+        elif effective_tier is SourceTier.TERTIARY and domain and domain in strong_domains:
+            skip_reason = f"tertiary; domain '{domain}' has a primary/secondary source"
+        elif domain and domain in conflicted:
+            skip_reason = f"institution '{domain}' cited on both sides"
+        elif domain and domain in seen_domains:
+            skip_reason = f"domain '{domain}' already counted"
+        elif _src_agency and (bool(supports), _src_agency) in seen_agencies:
+            skip_reason = f"agency '{_src_agency}' already counted"
+            agency_skip_count[_src_agency] = agency_skip_count.get(_src_agency, 0) + 1
+
+        logger.warning(
+            "claim %s%s [source eval] url=%r domain=%r tier=%s→%s is_independent=%r(%s) "
+            "relevance=%.2f supports=%s %s",
+            claim_id, leg, url, domain, raw_tier, effective_tier.value,
+            is_indep_raw, "indep" if is_indep else "NOT-indep",
+            relevance, supports,
+            f"SKIPPED({skip_reason})" if skip_reason else "COUNTED",
+        )
+        if skip_reason:
+            continue
+        # Slot and agency are claimed only by a source that is actually counted.
+        if domain:
+            seen_domains.add(domain)
+        if _src_agency:
+            seen_agencies.add((bool(supports), _src_agency))
+        if tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+            _side = side_counts[bool(supports)]
+            if is_neutral:
+                _side["neutral"] += 1   # shared extra place with soft state sources
+            elif is_indep:
+                _side["independent"] += 1
+                side_quality[bool(supports)][0 if tier is SourceTier.PRIMARY else 1] += 1
+            elif is_soft_state_source(src):
+                _side["soft_state"] += 1
+        if is_indep and not is_neutral and effective_tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
+            has_independent_qualifying = True
+        if supports and is_indep and effective_tier is SourceTier.SECONDARY:
+            independent_secondary_verifying += 1
+        (verifying_tiers if supports else debunking_tiers).append(effective_tier)
+
+    for _agency, _n_skipped in agency_skip_count.items():
+        logger.warning("[AGENCY-DEDUP] agency=%s collapsed=%d", _agency, _n_skipped + 1)
+
+    return SourceCount(
+        verifying_tiers, debunking_tiers, has_independent_qualifying, independent_secondary_verifying,
+        ThresholdCount(**side_counts[True]), ThresholdCount(**side_counts[False]),
+        tuple(side_quality[True]), tuple(side_quality[False]), conflicted,
+    )
+
 # ── Prompt (cached on first use, TTL 5 min) ───────────────────────────────────
 
 _SYSTEM_PROMPT = """\
@@ -1522,96 +1666,12 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
     logger.warning("[DEBUG sources] claim_id=%s saving=%d", claim_id, len(evaluated_sources))
     session.add_all(evaluated_sources)
 
-    # Domain deduplication: multiple sources from the same root domain count as one
-    # for threshold purposes. All sources remain in sources_data for UI display.
-    # Agency cascade dedup (Hard Rule analogue): multiple secondary sources that
-    # merely reprint the same wire-agency story (dpa, Reuters, AP, AFP, …) count
-    # as ONE independent secondary toward the VERIFIED threshold — exactly like
-    # domain dedup.  Domain dedup and agency dedup compose independently.
-    seen_domains: set[str] = set()
-    # A tertiary source never blocks a primary/secondary source of the same domain
-    # (e.g. geschichtewiki.wien.gv.at vs wien.gv.at): it is ignored instead. Order-independent.
-    strong_domains = _strong_source_domains(sources_data)
-    seen_agencies: set[tuple[bool, str]] = set()  # first occurrence per (side, wire agency)
-    agency_skip_count: dict[str, int] = {}  # tracks skips for audit logging
-    verifying_tiers: list[SourceTier] = []
-    debunking_tiers: list[SourceTier] = []
-    has_independent_qualifying = False
-    independent_secondary_verifying_count = 0
-    side_counts = {True: {"independent": 0, "soft_state": 0, "neutral": 0},
-                   False: {"independent": 0, "soft_state": 0, "neutral": 0}}
-
-    # Count independent sources before neutral ones (stable sort): a neutral source must
-    # never take a dedup place (wire agency, institution slot) ahead of an independent one,
-    # so the result does not depend on the order in which the model listed its sources.
-    _count_order = sorted(sources_data, key=lambda s: s.get("is_independent") == "neutral")
-    for src in _count_order:
-        relevance = float(src.get("relevance_score", 0.0))
-        url = src.get("url", "")
-        domain = institution_slot(url)
-        raw_tier = src.get("tier", "tertiary")
-        is_indep_raw = src.get("is_independent", True)
-        is_indep = independence_bool(is_indep_raw)
-        supports = src.get("supports_claim", False)
-        try:
-            tier = SourceTier(raw_tier)
-        except ValueError:
-            tier = SourceTier.TERTIARY
-        effective_tier = SourceTier.SECONDARY if (not is_indep and tier is SourceTier.PRIMARY) else tier
-
-        # Wire-agency attribution — independent secondary sources, on both sides (symmetric).
-        _src_agency: str | None = None
-        if is_indep and effective_tier is SourceTier.SECONDARY:
-            _src_agency = detect_wire_agency(src.get("title", ""), src.get("excerpt", ""))
-
-        skip_reason = None
-        if relevance < MIN_RELEVANCE_SCORE:
-            skip_reason = f"relevance {relevance:.2f} < {MIN_RELEVANCE_SCORE}"
-        elif effective_tier is SourceTier.TERTIARY and domain and domain in strong_domains:
-            skip_reason = f"tertiary; domain '{domain}' has a primary/secondary source"
-        elif domain and domain in seen_domains:
-            skip_reason = f"domain '{domain}' already counted"
-        elif _src_agency and (bool(supports), _src_agency) in seen_agencies:
-            skip_reason = f"agency '{_src_agency}' already counted"
-            agency_skip_count[_src_agency] = agency_skip_count.get(_src_agency, 0) + 1
-
-        logger.warning(
-            "claim %s [source eval] url=%r domain=%r tier=%s→%s is_independent=%r(%s) "
-            "relevance=%.2f supports=%s %s",
-            claim_id, url, domain, raw_tier, effective_tier.value,
-            is_indep_raw, "indep" if is_indep else "NOT-indep",
-            relevance, supports,
-            f"SKIPPED({skip_reason})" if skip_reason else "COUNTED",
-        )
-
-        if skip_reason:
-            continue
-        if domain:
-            seen_domains.add(domain)
-        if _src_agency:
-            seen_agencies.add((bool(supports), _src_agency))
-        if tier in (SourceTier.PRIMARY, SourceTier.SECONDARY):
-            _side = side_counts[bool(supports)]
-            if src.get("is_independent") == "neutral":
-                _side["neutral"] += 1   # shared extra place with soft state sources
-            elif is_indep:
-                _side["independent"] += 1
-            elif is_soft_state_source(src):
-                _side["soft_state"] += 1
-        tier = effective_tier
-        if (is_indep and src.get("is_independent") != "neutral"
-                and tier in (SourceTier.PRIMARY, SourceTier.SECONDARY)):
-            has_independent_qualifying = True
-        if supports and is_indep and tier is SourceTier.SECONDARY:
-            independent_secondary_verifying_count += 1
-        (verifying_tiers if supports else debunking_tiers).append(tier)
-
-    # Audit log: one line per agency where cascade dedup fired.
-    for _agency, _n_skipped in agency_skip_count.items():
-        logger.warning("[AGENCY-DEDUP] agency=%s collapsed=%d", _agency, _n_skipped + 1)
-
-    verifying_count = ThresholdCount(**side_counts[True])
-    debunking_count = ThresholdCount(**side_counts[False])
+    # THE counting rule — one shared function for both pipelines (count_sources above).
+    _c = count_sources(sources_data, claim_id=claim_id)
+    verifying_tiers, debunking_tiers = _c.verifying_tiers, _c.debunking_tiers
+    has_independent_qualifying = _c.has_independent_qualifying
+    independent_secondary_verifying_count = _c.independent_secondary_verifying
+    verifying_count, debunking_count = _c.verifying, _c.debunking
     logger.warning(
         "claim %s [hard rule pre-check] has_independent_qualifying=%s "
         "verifying=%s debunking=%s verifying_tiers=%s debunking_tiers=%s",
