@@ -181,7 +181,8 @@ def _apply_live_registry(source) -> object:
     ns = types.SimpleNamespace()
     for attr in _SOURCE_PASSTHROUGH:
         setattr(ns, attr, getattr(source, attr, None))
-    ns.tier = SourceTier(entry["tier"])
+    from backend.sources.registries import effective_tier
+    ns.tier = SourceTier(effective_tier(entry))   # neutral is never shown/sorted as primary
     ns.is_independent = live_indep
     ns.independence_label = independence_label(entry["is_independent"])
     ns.affiliation_note = entry.get("affiliation_note") if not live_indep else None

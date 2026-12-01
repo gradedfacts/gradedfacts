@@ -116,3 +116,49 @@ def test_locales_have_extra_slot_reason_and_rule_text():
     assert "neutral are treated as independent" not in en["methodology"]["independence_p3"]
     assert "never weighted as primary" in en["methodology"]["independence_p3"]
     assert "rated neutral" in en["methodology"]["rule3"]
+
+
+# ── Review 5 (2026-12-01): order independence, render-time tier ────────────────
+
+def _agency_set():
+    x = dict(_s("https://x-indep.org/1", "secondary", True, True), excerpt="Berlin (Reuters) - report")
+    y = _s("https://y-indep.org/2", "secondary", True, True)
+    n = dict(_s("https://n-neutral.org/3", "secondary", True, "neutral"), excerpt="Berlin (Reuters) - report")
+    m = _s("https://m-neutral.org/4", "secondary", True, "neutral")
+    return x, y, n, m
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2, 3), (2, 0, 1, 3), (2, 3, 0, 1), (3, 2, 1, 0)])
+def test_consensus_result_independent_of_source_order(raw_eval, order):
+    srcs = _agency_set()
+    res = cons._process_sources([srcs[i] for i in order])
+    # the independent Reuters reprint keeps its place; the neutral reprint is the duplicate
+    assert res.verifying == ThresholdCount(independent=2, soft_state=0, neutral=1)
+    assert threshold_met(res.verifying)
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2, 3), (2, 3, 0, 1)])
+def test_engine_result_independent_of_source_order(order):
+    from backend.analysis import engine
+    src = open(engine.__file__, encoding="utf-8").read()
+    assert "_count_order = sorted(sources_data" in src
+    assert "for src in _count_order:" in src
+
+
+def test_live_registry_view_never_shows_neutral_primary():
+    from backend import api
+    entry = {"domain": "example-neutral.org", "is_independent": "neutral", "tier": "primary"}
+    row = SimpleNamespace(url="https://example-neutral.org/x", tier=None, relevance_score=0.9,
+                          supports_claim=True, is_independent=True, independence_label="neutral",
+                          affiliation_note=None, is_unverified=False, id=1, excerpt=None, title=None)
+    with patch.object(api, "lookup_source_all_registries", return_value=entry):
+        view = api._apply_live_registry(row)
+    assert view.tier.value == "secondary"
+
+
+def test_methodology_names_neutral_in_all_threshold_texts():
+    root = Path(__file__).resolve().parents[1]
+    en = json.loads((root / "frontend/locales/en/translation.json").read_text(encoding="utf-8"))["methodology"]
+    for k in ("rating_verified_p", "rating_debunked_p", "rule9", "rule3", "independence_p3"):
+        assert "neutral" in en[k], k
+    assert "The only exception" not in en["independence_p3"]

@@ -98,6 +98,15 @@ def lookup_source_all_registries(domain: str) -> dict | None:
     return lookup_source(domain, _UNIFIED_REGISTRY)
 
 
+def effective_tier(entry: dict) -> str:
+    """Registry tier with the neutral rule applied (Marc decision 2026-12-01): a neutral
+    source is never weighted as primary — a neutral primary entry counts as secondary.
+    Used by the rating (apply_registry_override) and the render-time view (api)."""
+    if entry.get("is_independent") == "neutral" and entry.get("tier") == "primary":
+        return "secondary"
+    return entry["tier"]
+
+
 def apply_registry_override(source: dict) -> dict:
     """
     Enrich a source dict with curated metadata from the unified registry.
@@ -132,10 +141,7 @@ def apply_registry_override(source: dict) -> dict:
 
     updated = dict(source)
     updated["is_independent"] = entry["is_independent"]
-    updated["tier"] = entry["tier"]
-    if entry["is_independent"] == "neutral" and entry["tier"] == "primary":
-        # Marc decision 2026-12-01: neutral sources are never weighted as primary.
-        updated["tier"] = "secondary"
+    updated["tier"] = effective_tier(entry)
     if "counts_for_threshold" in entry:
         updated["counts_for_threshold"] = entry["counts_for_threshold"]
     for field in ("country", "region", "institution_type", "political_pressure_documented"):

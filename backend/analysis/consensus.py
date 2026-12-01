@@ -554,7 +554,11 @@ def _process_sources(
     side_counts = {True: {"independent": 0, "soft_state": 0, "neutral": 0},
                    False: {"independent": 0, "soft_state": 0, "neutral": 0}}
 
-    for src in sources_data:
+    # Count independent sources before neutral ones (stable sort): a neutral source must
+    # never take a dedup place (wire agency, institution slot) ahead of an independent one,
+    # so the result does not depend on the order in which the model listed its sources.
+    _count_order = sorted(sources_data, key=lambda s: s.get("is_independent") == "neutral")
+    for src in _count_order:
         if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
             continue
         domain = institution_slot(src.get("url", ""))
@@ -625,11 +629,11 @@ def _process_sources(
 def _log_threshold_cap(claim_id: str, leg: str, cap: str, verifying: ThresholdCount,
                        debunking: ThresholdCount) -> None:
     logger.warning(
-        "[THRESHOLD-CAP] claim %s (%s): %s (verifying independent=%d soft_state=%d counted=%d; "
-        "debunking independent=%d soft_state=%d counted=%d; need %d).",
+        "[THRESHOLD-CAP] claim %s (%s): %s (verifying independent=%d soft_state=%d neutral=%d "
+        "counted=%d; debunking independent=%d soft_state=%d neutral=%d counted=%d; need %d).",
         claim_id, leg, cap,
-        verifying.independent, verifying.soft_state, counted_sources(verifying),
-        debunking.independent, debunking.soft_state, counted_sources(debunking),
+        verifying.independent, verifying.soft_state, verifying.neutral, counted_sources(verifying),
+        debunking.independent, debunking.soft_state, debunking.neutral, counted_sources(debunking),
         MIN_VERIFIED_SOURCES,
     )
 

@@ -85,7 +85,9 @@ def cmd_compute(repo, export_path, out_path):
                 ver, deb = res.verifying, res.debunking
                 met, deb_met = bool(rt.threshold_met(ver)), bool(rt.threshold_met(deb))
                 extra = {"independent": ver.independent, "soft_state": ver.soft_state,
-                         "deb_independent": deb.independent, "deb_soft_state": deb.soft_state}
+                         "neutral": getattr(ver, "neutral", 0),
+                         "deb_independent": deb.independent, "deb_soft_state": deb.soft_state,
+                         "deb_neutral": getattr(deb, "neutral", 0)}
             else:
                 met = bool(rt.verified_threshold_met(tiers, indep_sec))
                 deb_met = True   # before 2026-11-30 DEBUNKED was never capped in code
@@ -146,9 +148,9 @@ def cmd_compare(old_path, new_path, report_path, export_path=None):
             (up if "verified" in legs and final != "verified" else other).append(row)
 
     def fmt(rows):
-        out = ["| Claim | final | Claude | Mistral | old: met / verif / non-tert / prim / indepSec | new |", "|---|---|---|---|---|---|"]
+        out = ["| Claim | final | Claude | Mistral | old: met / verif / non-tert / prim / indepSec / neutral | new |", "|---|---|---|---|---|---|"]
         for i, c, f, cr, mr, a, b in rows:
-            out.append(f"| {c.replace('|', '/')} | {f} | {cr} | {mr} | {a['met']} / {a['n_verifying']} / {a['n_non_tertiary']} / {a['n_primary']} / {a['indep_sec']} | {b['met']} / {b['n_verifying']} / {b['n_non_tertiary']} / {b['n_primary']} / {b['indep_sec']} |")
+            out.append(f"| {c.replace('|', '/')} | {f} | {cr} | {mr} | {a['met']} / {a['n_verifying']} / {a['n_non_tertiary']} / {a['n_primary']} / {a['indep_sec']} / {a.get('neutral', '–')} | {b['met']} / {b['n_verifying']} / {b['n_non_tertiary']} / {b['n_primary']} / {b['indep_sec']} / {b.get('neutral', '–')} |")
         return "\n".join(out) if rows else "_none_"
 
     def fmt_pol(rows):
