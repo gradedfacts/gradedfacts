@@ -180,6 +180,10 @@ Eine Quelle erhält die Nicht-Unabhängig-Klassifikation, wenn **mindestens eine
 
    **Bedeutende staatliche Finanzierung** — mehr als 50% des Betriebsbudgets der Institution stammen aus Regierungsquellen, was eine strukturelle finanzielle Abhängigkeit von den politischen Akteuren schafft, deren Behauptungen bewertet werden können
 
+   *Licence fees (Marc decision 2026-12-12):* a broadcasting licence fee or levy that households or companies pay and that does not pass through the state budget is **not** state funding under this criterion, even when parliament or the government sets its amount (e.g. the Swiss radio and television levy, the German Rundfunkbeitrag, the UK licence fee). A direct grant from the state budget **is** state funding (e.g. Deutsche Welle, France Médias Monde). Political influence over the level of the fee is assessed under criterion 3 (documented political pressure).
+
+   *Rundfunkbeiträge (Entscheid Marc, 12.12.2026):* Ein Rundfunkbeitrag oder eine Abgabe, die Haushalte oder Unternehmen bezahlen und die nicht über den Staatshaushalt läuft, ist im Sinne dieses Kriteriums **keine** staatliche Finanzierung, auch wenn Parlament oder Regierung die Höhe festlegen (z.B. die Schweizer Radio- und Fernsehabgabe, der deutsche Rundfunkbeitrag, die britische Licence Fee). Ein direkter Zuschuss aus dem Staatshaushalt **ist** staatliche Finanzierung (z.B. Deutsche Welle, France Médias Monde). Politischer Einfluss auf die Höhe des Beitrags wird unter Kriterium 3 (dokumentierter politischer Druck) beurteilt.
+
 3. **Documented political pressure on editorial decisions** — credible, sourced reporting confirms that the institution's editorial output has been subject to political intervention, suppression, or direction — not merely criticism, but verifiable interference
 
    **Dokumentierter politischer Druck auf redaktionelle Entscheidungen** — glaubwürdige, quellengestützte Berichte bestätigen, dass die redaktionelle Ausgabe der Institution politischer Intervention, Unterdrückung oder Weisung ausgesetzt war — nicht bloße Kritik, sondern nachweisliche Einflussnahme

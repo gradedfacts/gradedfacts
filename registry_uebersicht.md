@@ -1,6 +1,6 @@
 # Registry-Übersicht / Registry overview
 
-Generated from `backend/sources/registries/registry.json` (commit `b8bbc66`, Review follow-ups: byline false positives, impact_replay export, registry fields, tools/registry_overview.py) — **908 entries**. Do not edit by hand; regenerate with `tools/registry_overview.py`.
+Generated from `backend/sources/registries/registry.json` (commit `8b3ecc8`, REGISTRY_CHANGELOG hash for the review follow-ups (b8bbc66); registry_uebersicht.md regenerated) — **908 entries**. Do not edit by hand; regenerate with `tools/registry_overview.py`.
 
 Columns: domain · independence (I = independent, NI = not independent, neutral) · institution_type · name. For NI entries the `affiliation_note` is shown below the row.
 

@@ -9124,7 +9124,7 @@
       "is_independent": true,
       "category": "news_agency",
       "institution_type": "media",
-      "independence_note": "Corporate website of the Associated Press, same institution as apnews.com (both are the Associated Press; ap.org could not be fetched automatically on 2026-12-12, to be confirmed by Marc). Tier tertiary (Marc 2026-12-12): Corporate site of the Associated Press; AP news is published on apnews.com. A reprint takes only the agency's independence, not this tier.",
+      "independence_note": "Corporate website of the Associated Press, same institution as apnews.com (both are the Associated Press; ap.org could not be fetched automatically on 2026-12-12; confirmed by Marc 2026-12-12 as AP's official corporate site). Tier tertiary (Marc 2026-12-12): Corporate site of the Associated Press (confirmed by Marc 2026-12-12); AP news is published on apnews.com. A reprint takes only the agency's independence, not this tier.",
       "country": "US",
       "region": "North America"
     },

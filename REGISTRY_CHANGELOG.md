@@ -63,7 +63,7 @@ of tier or independence.
 | bernama.com, ukrinform.ua | category news_agency added | Alignment with the other agencies. |
 | dw.com, aa.com.tr, anadoluajansi.com.tr, bernama.com, ukrinform.ua | leftover `counts_for_threshold` removed | The field is not read by any code and contradicted the notes ("never counts"). |
 | ap.org | country US, region North America | Missing fields. |
-| tass.com, dpa.de, ap.org | note: evidence for `same_institution_as` | tass.com: site name, imprint and link to tass.ru (read 2026-12-12); dpa.de: HTTP 302 to dpa.com/de; ap.org: not fetchable, to be confirmed by Marc (finding 10: the previous evidence was our own code constant). |
+| tass.com, dpa.de, ap.org | note: evidence for `same_institution_as` | tass.com: site name, imprint and link to tass.ru (read 2026-12-12); dpa.de: HTTP 302 to dpa.com/de; ap.org: not fetchable, confirmed by Marc 2026-12-12 as AP's official corporate site (finding 10: the previous evidence was our own code constant). |
 | afp.com | note: "compensation only", subscriptions not disclosed, 2024 base figures | Finding 4. |
 | tass.ru | added to the compromised-institution registry (independence_registry.py) | Finding 9: tass.com was listed, tass.ru was not. |
 
@@ -92,7 +92,7 @@ this does not affect reprints, which take only the agency's independence.
 | anadoluajansi.com.tr | — / — → secondary / not independent (same fields as aa.com.tr), `same_institution_as: aa.com.tr` | Listed together with aa.com.tr as Anadolu Agency in the compromised-institution registry (§3.5). |
 | dpa.com | secondary / independent → tertiary / independent | Corporate site (company, products, services for customers; no public news reporting), checked 2026-12-12. |
 | dpa.de | secondary / independent → tertiary / independent | Redirects to dpa.com/de (HTTP 302, checked 2026-12-12); this also documents the `same_institution_as: dpa.com` link (review finding 10). |
-| ap.org | secondary / independent → tertiary / independent | Corporate site of the Associated Press; AP's news is published on apnews.com. Note: the site could not be fetched automatically on 2026-12-12 (blocked); classification from Claude's knowledge, to be confirmed by Marc. |
+| ap.org | secondary / independent → tertiary / independent | Corporate site of the Associated Press; AP's news is published on apnews.com. Note: the site could not be fetched automatically on 2026-12-12 (blocked); confirmed by Marc 2026-12-12 as AP's official corporate site. |
 | keystone-sda.ch | secondary / independent → tertiary / independent | Mainly corporate: licensed content and commissioned work; the "Aktuelles" section carries company news and photo roundups, no public news reporting (checked 2026-12-12). |
 
 Not changed: apa.at stays secondary (its homepage carries a public news feed, checked 2026-12-12); bernama.com was
