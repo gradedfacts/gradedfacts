@@ -49,11 +49,18 @@ _AGENCIES: dict[str, tuple[str, ...]] = {
 # or as a bare slash byline (review 2026-12-12).
 _PAREN_ONLY: frozenset[str] = frozenset({"Anadolu"})
 
+# Every written variant of every agency, longest first ("Associated Press" before "AP").
+_ALL_VARIANTS: dict[str, str] = {v.lower(): c for c, vs in _AGENCIES.items() for v in vs}
+_ALL_ALTS = "|".join(re.escape(v) for v in sorted({v for vs in _AGENCIES.values() for v in vs},
+                                                  key=len, reverse=True))
+
 # URLs are not bylines: "https://tass.ru/…", "…/efe/123.html", "example.com/dpa/",
 # "lavanguardia.com/vida/efe" (review 2026-12-12). They are removed before matching; a URL
-# ends at a parenthesis so that "(https://x.de)(dpa)" keeps its byline.
-_URL_RE = re.compile(r"(?i)(?:https?://|www\.)[^\s()]+"            # scheme or www.: up to space/paren
-                     r"|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/[^\s()]*")   # bare domain with a path
+# ends at a parenthesis so that "(https://x.de)(dpa)" keeps its byline. A bare domain (no
+# scheme, no www.) must end in a lowercase ending that is not an agency name, so that a byline
+# glued to a sentence ("erklärte er.dpa/TASS", "Moskau.TASS/dpa", "St.Gallen/SDA") is kept.
+_URL_RE = re.compile(r"(?i)(?:https?://|www\.)[^\s()]+"
+                     r"|\b[\w-]+(?:\.[\w-]+)*\.(?!(?:" + _ALL_ALTS + r")\b)(?-i:[a-z]{2,})/[^\s()]*")
 
 # The agencies' OWN websites (Marc 2026-12-01): a page there is the agency's own reporting,
 # never a "reprint" — it takes the agency's institution place and its agency place.
@@ -131,16 +138,34 @@ def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
             # (2d) "berichtet die Nachrichtenagentur AP"
             r"berichtet(?:\s+die)?\s+nachrichtenagentur\s+(?:" + fa + r")" + _END,
             # (3) Slash byline, left side: agency at start or preceded by space/pipe/paren
-            r"(?:(?:^|(?<=[\s|(]))(?:" + fa + r")\s*/)",
-            # (4) Slash byline, right side, written together ("dpa/TASS"): "/AFP" followed by
-            #     space, ")", "|", ",", ";", ":", a sentence-ending "." (not "AFP.com") or the
-            #     end; not after a digit ("2020/AP"); "AP Photo" is a photo credit
-            r"(?:(?<![\d\s])/\s*(?:" + fa + r")(?=[\s)|,;:]|\.(?!\w)|$)(?!\s+Photo\b))",
+            r"(?:(?:^|(?<=[\s|(\[]))(?:" + fa + r")\s*/)",
+            # (4) Slash byline, right side, written together ("picture alliance/dpa"): "/AFP"
+            #     followed by space, ")", "]", "|", ",", ";", ":", "!", "?", a quote, "…", a
+            #     sentence-ending "." (not "AFP.com") or the end; not after a digit ("2020/AP");
+            #     "AP Photo" is a photo credit. Chains of several agencies: _CHAIN_RE
+            r"(?:(?<![\d\s])/\s*(?:" + fa + r")(?=[\s)\]|,;:!?\"'»”…]|\.(?!\w)|$)(?!\s+Photo\b))",
             # (4b) Spaced slash ("dpa / AFP"): only before space, ")", "|" or the end, so that
             #      "path /AFP, text" is not a byline
             r"(?:(?<=\s)/\s*(?:" + fa + r")(?=\s|\)|$|\|)(?!\s+Photo\b))",
         ]
     return re.compile(r"(?i)" + "|".join(parts))
+
+
+# A chain of two or more agency names joined by "/" ("dpa/TASS", "dpa / TASS.", "(AFP/Xinhua/dpa)",
+# "[dpa/TASS]") is a byline whatever stands before or after it: every name in it is detected
+# (review 2026-12-12; a mixed byline counts with its worst agency, rule 8, so no name may be
+# lost). Each name must stand alone ("dpa-AFX", "AP Photo" are not names here) and must not be
+# the start of a domain ("AFP.com", "TASS.ru"); "TASS.Der Kreml" (missing space) is a name.
+_NAME = r"(?:" + _ALL_ALTS + r")" + _END + r"(?!\.(?-i:[a-z]{2,})\b)"
+_CHAIN_RE = re.compile(r"(?i)(?<![\w-])" + _NAME + r"(?:\s*/\s*" + _NAME + r")+")
+
+
+def _chain_agencies(text: str) -> set[str]:
+    found: set[str] = set()
+    for m in _CHAIN_RE.finditer(text):
+        for part in m.group(0).split("/"):
+            found.add(_ALL_VARIANTS[part.strip().lower()])
+    return found
 
 
 # Pre-compiled list of (canonical_name, pattern) pairs.
@@ -156,7 +181,8 @@ def detect_wire_agencies(title: str, excerpt: str) -> tuple[str, ...]:
     by canonical name — independent of the order of _AGENCIES and of the byline (Marc
     2026-12-12: a mixed byline counts with the worst classification of its agencies)."""
     text = _URL_RE.sub(" ", f"{title or ''} {excerpt or ''}")
-    return tuple(sorted(c for c, p in _AGENCY_PATTERNS if p.search(text)))
+    found = {c for c, p in _AGENCY_PATTERNS if p.search(text)} | _chain_agencies(text)
+    return tuple(sorted(found))
 
 
 def detect_wire_agency(title: str, excerpt: str) -> str | None:
@@ -170,8 +196,8 @@ def detect_wire_agency(title: str, excerpt: str) -> str | None:
 
     Returns None when no wire-agency attribution is found.
     """
-    text = _URL_RE.sub(" ", f"{title or ''} {excerpt or ''}")
-    for canonical, pattern in _AGENCY_PATTERNS:
-        if pattern.search(text):
+    found = set(detect_wire_agencies(title, excerpt))
+    for canonical in _AGENCIES:          # first in _AGENCIES order, as before
+        if canonical in found:
             return canonical
     return None

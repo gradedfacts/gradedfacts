@@ -217,3 +217,74 @@ def test_dpa_tass_reprint_with_a_full_stop_never_counts():
 def test_other_anadolus_and_bare_domain_paths_are_not_bylines(text):
     from backend.sources.agencies import detect_wire_agencies
     assert detect_wire_agencies("", text) == (), text
+
+
+
+# ── Review 2026-12-12 (fifth round): agency chains, glued bylines, table of forms ──
+
+from backend.sources.agencies import detect_wire_agencies as _dwa
+
+_NI_AGENCIES = {"TASS": "TASS", "RIA": "RIA Novosti", "Xinhua": "Xinhua", "Anadolu": "Anadolu",
+                "Ukrinform": "Ukrinform", "Bernama": "Bernama", "BelTA": "BelTA"}
+_SEPS = ["/", " / ", "/ ", " /"]
+_BEFORE = ["", "Quelle: ", "Foto: ", "(", "[", "Text. ", "Text.", "erklärte er.", "x | "]
+_AFTER = ["", ".", ",", ";", ":", "!", "?", ")", "]", '"', "»", "”", "…", "...", " Berlin", ".Der Kreml", " -"]
+
+
+@pytest.mark.parametrize("canon,name", sorted(_NI_AGENCIES.items()))
+def test_two_agency_chains_keep_the_not_independent_agency(canon, name):
+    misses = []
+    for sep in _SEPS:
+        for before in _BEFORE:
+            for after in _AFTER:
+                for text in (before + "dpa" + sep + name + after, before + name + sep + "dpa" + after):
+                    found = _dwa("", text)
+                    if not {"dpa", canon} <= set(found):
+                        misses.append((text, found))
+    assert not misses, misses[:10]
+
+
+@pytest.mark.parametrize("canon,name", sorted(_NI_AGENCIES.items()))
+def test_three_agency_chains_keep_the_middle_agency(canon, name):
+    for text in (f"dpa/{name}/AFP", f"(dpa/{name}/AFP)", f"Quelle: dpa/{name}/AFP.", f"(AFP / {name} / dpa),",
+                 f"[dpa/{name}/AFP]", f"Text.dpa/{name}/AFP"):
+        assert {"dpa", canon, "AFP"} <= set(_dwa("", text)), text
+
+
+@pytest.mark.parametrize("after", ["", ".", ",", ";", ":", "!", "?", ")", "]", '"', "»", "…", " Berlin", " -"])
+@pytest.mark.parametrize("form", ["Berlin (dpa{a}", "Quelle: dpa{a}", "laut dpa{a}", "von dpa{a}", "via dpa{a}",
+                                  "Foto: picture alliance/dpa{a}", "Text [dpa/{a}"])
+def test_single_agency_forms(form, after):
+    text = form.replace("{a}", after if not form.startswith("Berlin (") else ")" + after)
+    if form.startswith("Text [dpa/"):
+        text = "Text [dpa/x" + after
+    assert "dpa" in _dwa("", text), text
+
+
+@pytest.mark.parametrize("text", [
+    # earlier review negatives
+    "Laut APA-Umfrage steigt x", "Foto: by AP Photo/John Doe", "von dpa-AFX berichtet", "(dpa-AFX) Frankfurt",
+    "(AP Photo/Jane Doe)", "American Airlines (AA)", "eine Folgenabschätzung (RIA)", "(Ria Formosa)", "von Ria",
+    "Shane Larkin (Anadolu Efes) scored 30", "(Anadolu University)", "(Anadolu Efes/Fenerbahce)",
+    "von Anadolu Efes", "via Anadolu Efes", "siehe example.com/news/efe", "lavanguardia.com/vida/efe",
+    "https://tass.ru/politika/123", "https://www.lavanguardia.com/internacional/20261212/efe/123.html",
+    "path /AFP, text", "Saison 2020/AP", "ca.20/AP", "Nr.3/dpa",
+])
+def test_negatives_from_all_review_rounds(text):
+    assert _dwa("", text) == (), text
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("erklärte er.dpa/TASS", ("TASS", "dpa")), ("Berichtete.dpa/TASS", ("TASS", "dpa")),
+    ("Moskau.TASS/dpa", ("TASS", "dpa")), ("bzw.AFP/TASS", ("AFP", "TASS")),
+    ("St.Gallen/SDA", ("SDA",)), ("Co.KG/dpa", ("dpa",)), ("z.B./dpa", ("dpa",)), ("U.S./AP", ("AP",)),
+    ("(Reuters/AP Photo)", ("Reuters",)), ("dpa/AP Photo", ("dpa",)),
+    ("MOSCOW, December 12. /TASS/.", ("TASS",)), ("Kyiv /Ukrinform/ x", ("Ukrinform",)),
+    ("(Keystone-SDA)", ("SDA",)), ("(APA/dpa)", ("APA", "dpa")), ("(BelTA/TASS)", ("BelTA", "TASS")),
+    ("Quelle: dpa/AFP.com", ("dpa",)), ("Text(https://x.de)(dpa) - y", ("dpa",)),
+    ("dpa/TASS.ru", ("dpa",)), ("Quelle: dpa/TASS.Der Kreml", ("TASS", "dpa")),
+    # single "word/agency" stays a byline by design (photo credit "picture alliance/dpa")
+    ("Foto: picture alliance/dpa", ("dpa",)),
+])
+def test_glued_and_special_bylines(text, expected):
+    assert _dwa("", text) == expected, text
