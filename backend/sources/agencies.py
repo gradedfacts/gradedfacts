@@ -8,7 +8,10 @@ same process applied to all others — no selective exclusion.
 
 from __future__ import annotations
 
+import logging
 import re
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Registry: canonical name → tuple of common written variants.
@@ -50,17 +53,52 @@ _AGENCIES: dict[str, tuple[str, ...]] = {
 _PAREN_ONLY: frozenset[str] = frozenset({"Anadolu"})
 
 # Every written variant of every agency, longest first ("Associated Press" before "AP").
-_ALL_VARIANTS: dict[str, str] = {v.lower(): c for c, vs in _AGENCIES.items() for v in vs}
-_ALL_ALTS = "|".join(re.escape(v) for v in sorted({v for vs in _AGENCIES.values() for v in vs},
+def _variant_re(v: str) -> str:
+    """Regex for one written variant; a space matches any run of whitespace (incl. no-break)."""
+    return re.escape(v).replace(r"\ ", r"\s+")
+
+
+# Canonical name of a matched variant. Matched with the same case-insensitive regex logic as the
+# patterns (Python's re treats Turkish I/ı/İ as case variants; str.lower() does not), so a
+# matched name always maps (review 2026-12-12: "Anadolu Ajansi" raised KeyError).
+_VARIANT_FULL: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"(?i)" + _variant_re(v)), c) for c, vs in _AGENCIES.items() for v in vs]
+_AGENCY_WORDS: frozenset[str] = frozenset(v.lower() for vs in _AGENCIES.values() for v in vs)
+_ALL_ALTS = "|".join(_variant_re(v) for v in sorted({v for vs in _AGENCIES.values() for v in vs},
                                                   key=len, reverse=True))
 
 # URLs are not bylines: "https://tass.ru/…", "…/efe/123.html", "example.com/dpa/",
 # "lavanguardia.com/vida/efe" (review 2026-12-12). They are removed before matching; a URL
 # ends at a parenthesis so that "(https://x.de)(dpa)" keeps its byline. A bare domain (no
-# scheme, no www.) must end in a lowercase ending that is not an agency name, so that a byline
-# glued to a sentence ("erklärte er.dpa/TASS", "Moskau.TASS/dpa", "St.Gallen/SDA") is kept.
-_URL_RE = re.compile(r"(?i)(?:https?://|www\.)[^\s()]+"
-                     r"|\b[\w-]+(?:\.[\w-]+)*\.(?!(?:" + _ALL_ALTS + r")\b)(?-i:[a-z]{2,})/[^\s()]*")
+# scheme, no www.) must end in a lowercase ASCII ending that is not an agency name, so that a
+# byline glued to a sentence ("erklärte er.dpa/TASS", "Moskau.TASS/dpa", "St.Gallen/SDA") is
+# kept. Bare domains are checked token by token in Python: linear in the text length (a regex
+# over the whole text was quadratic on long dotted tokens, review 2026-12-12).
+_SCHEME_URL_RE = re.compile(r"(?i)(?:https?://|www\.)[^\s()]+")
+_TOKEN_RE = re.compile(r"[^\s()\[\]]+")
+_DOMAIN_LABEL_RE = re.compile(r"[\w-]+")
+
+
+def _strip_bare_domain(m: re.Match[str]) -> str:
+    tok = m.group(0)
+    slash = tok.find("/")
+    if slash <= 0:
+        return tok
+    head = tok[:slash]
+    start = len(head)
+    while start > 0 and (head[start - 1].isalnum() or head[start - 1] in "._-"):
+        start -= 1
+    labels = head[start:].lstrip(".-").split(".")
+    if len(labels) < 2 or not all(_DOMAIN_LABEL_RE.fullmatch(x) for x in labels):
+        return tok
+    tld = labels[-1]
+    if not (len(tld) >= 2 and tld.isascii() and tld.isalpha() and tld.islower()) or tld in _AGENCY_WORDS:
+        return tok
+    return tok[:start] + " "
+
+
+def _strip_urls(text: str) -> str:
+    return _TOKEN_RE.sub(_strip_bare_domain, _SCHEME_URL_RE.sub(" ", text))
 
 # The agencies' OWN websites (Marc 2026-12-01): a page there is the agency's own reporting,
 # never a "reprint" — it takes the agency's institution place and its agency place.
@@ -109,7 +147,7 @@ def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
     """
     def _alts(vs) -> str:
         # Longest variant first so "Associated Press" matches before "AP".
-        return "|".join(re.escape(v) for v in sorted(vs, key=len, reverse=True))
+        return "|".join(_variant_re(v) for v in sorted(vs, key=len, reverse=True))
 
     alts = _alts(variants)
     free = [v for v in variants if v not in _PAREN_ONLY]
@@ -151,20 +189,34 @@ def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
     return re.compile(r"(?i)" + "|".join(parts))
 
 
-# A chain of two or more agency names joined by "/" ("dpa/TASS", "dpa / TASS.", "(AFP/Xinhua/dpa)",
-# "[dpa/TASS]") is a byline whatever stands before or after it: every name in it is detected
-# (review 2026-12-12; a mixed byline counts with its worst agency, rule 8, so no name may be
-# lost). Each name must stand alone ("dpa-AFX", "AP Photo" are not names here) and must not be
-# the start of a domain ("AFP.com", "TASS.ru"); "TASS.Der Kreml" (missing space) is a name.
+# A chain of two or more agency names ("dpa/TASS", "dpa / TASS.", "(AFP/Xinhua/dpa)", "[dpa/TASS]",
+# "(AFP, dpa)", "dpa + TASS", "AFP & dpa", "dpa und TASS") is a byline whatever stands before or
+# after it: every name in it is detected (review 2026-12-12; a mixed byline counts with its
+# worst agency, rule 8, so no name may be lost). Each name must stand alone ("dpa-AFX",
+# "AP Photo" are not names here) and must not be the start of a domain ("AFP.com", "TASS.ru");
+# "TASS.Der Kreml" (missing space) is a name.
 _NAME = r"(?:" + _ALL_ALTS + r")" + _END + r"(?!\.(?-i:[a-z]{2,})\b)"
-_CHAIN_RE = re.compile(r"(?i)(?<![\w-])" + _NAME + r"(?:\s*/\s*" + _NAME + r")+")
+_SEP = r"(?:\s*[/,+&]\s*|\s+(?:und|and)\s+)"
+_CHAIN_RE = re.compile(r"(?i)(?<![\w-])" + _NAME + r"(?:" + _SEP + _NAME + r")+")
+_NAME_RE = re.compile(r"(?i)(?<![\w-])" + _NAME)
+
+
+def _canonical(name: str) -> str | None:
+    for rx, canonical in _VARIANT_FULL:
+        if rx.fullmatch(name):
+            return canonical
+    return None
 
 
 def _chain_agencies(text: str) -> set[str]:
     found: set[str] = set()
     for m in _CHAIN_RE.finditer(text):
-        for part in m.group(0).split("/"):
-            found.add(_ALL_VARIANTS[part.strip().lower()])
+        for n in _NAME_RE.finditer(m.group(0)):
+            c = _canonical(n.group(0))
+            if c is None:          # never raise inside an analysis; should not happen
+                logger.warning("[AGENCY] unmapped agency name %r in %r", n.group(0), m.group(0))
+            else:
+                found.add(c)
     return found
 
 
@@ -180,7 +232,7 @@ def detect_wire_agencies(title: str, excerpt: str) -> tuple[str, ...]:
     """All wire agencies explicitly attributed in the text (e.g. "(EFE/AFP)" → both), sorted
     by canonical name — independent of the order of _AGENCIES and of the byline (Marc
     2026-12-12: a mixed byline counts with the worst classification of its agencies)."""
-    text = _URL_RE.sub(" ", f"{title or ''} {excerpt or ''}")
+    text = _strip_urls(f"{title or ''} {excerpt or ''}")
     found = {c for c, p in _AGENCY_PATTERNS if p.search(text)} | _chain_agencies(text)
     return tuple(sorted(found))
 

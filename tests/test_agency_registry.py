@@ -288,3 +288,40 @@ def test_negatives_from_all_review_rounds(text):
 ])
 def test_glued_and_special_bylines(text, expected):
     assert _dwa("", text) == expected, text
+
+
+
+# ── 2026-12-12 (sixth round, own checks): Turkish I, whitespace in names, more separators, speed ──
+
+@pytest.mark.parametrize("text,canon", [
+    ("dpa/Anadolu Ajansi", "Anadolu"), ("dpa/ANADOLU AJANSI", "Anadolu"), ("dpa/ANADOLU AJANSİ", "Anadolu"),
+    ("dpa/Anadolu Ajansı", "Anadolu"), ("dpa/Associated Press", "AP"), ("dpa/Associated  Press", "AP"),
+    ("dpa/ASSOCIATED PRESS", "AP"), ("dpa/KEYSTONE-SDA", "SDA"), ("dpa/ria novosti", "RIA"),
+    ("dpa/RIA Novosti", "RIA"), ("von Associated Press", "AP"),
+])
+def test_names_with_case_and_whitespace_variants_never_raise(text, canon):
+    assert {"dpa", canon} <= set(_dwa("", text)) or (canon in _dwa("", text) and "dpa" not in text), text
+
+
+@pytest.mark.parametrize("canon,name", sorted(_NI_AGENCIES.items()))
+@pytest.mark.parametrize("sep", [", ", " + ", " & ", " und ", " and ", ",", "\n/\n"])
+def test_other_chain_separators_keep_the_not_independent_agency(canon, name, sep):
+    for text in (f"(dpa{sep}{name})", f"Quelle: dpa{sep}{name}.", f"({name}{sep}AFP{sep}dpa)"):
+        assert {"dpa", canon} <= set(_dwa("", text)), text
+
+
+@pytest.mark.parametrize("text", ["a." * 20000, "abc.def." * 5000, "a-" * 20000, "x.y" * 10000 + " z",
+                                  "a." * 20000 + "/dpa", "dpa/" * 5000, "dpa, " * 5000, "a" * 50000])
+def test_detection_is_fast_on_pathological_input(text):
+    import time
+    t0 = time.perf_counter()
+    _dwa("", text)
+    assert time.perf_counter() - t0 < 1.0, len(text)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ('"lavanguardia.com/vida/efe"', ()), ("siehe:example.com/news/efe", ()), ("ansa.it/x", ()), ("efe.com/x", ()),
+    ("münchen.de/dpa", ()), ("dpa/AFP.de", ("dpa",)),
+])
+def test_bare_domains_after_the_linear_rewrite(text, expected):
+    assert _dwa("", text) == expected, text
