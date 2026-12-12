@@ -20,7 +20,9 @@ Usage
   1) compute (once per code version; run with the repo's venv python):
        python impact_replay.py compute <repo_or_worktree> <export.jsonl> <out.json>
   2) compare:
-       python impact_replay.py compare <old.json> <new.json> <report.md>
+       python impact_replay.py compare <old.json> <new.json> <report.md> <export.jsonl>
+     (the export is required: it carries the stored labels; without it every flip would
+      be reported as 'no label effect')
   Optional: python impact_replay.py export-local <repo> <export.jsonl>   (local DB, for a dry run)
 
 Limits (stated in the report):
@@ -108,6 +110,9 @@ def cmd_compute(repo, export_path, out_path):
 
 
 def cmd_compare(old_path, new_path, report_path, export_path=None):
+    if not export_path:
+        sys.exit("compare needs the export file: compare <old.json> <new.json> <report.md> <export.jsonl> "
+                 "(without it no stored label is known and every flip would be reported as 'no label effect')")
     old, new = json.load(open(old_path)), json.load(open(new_path))
     meta = {}
     if export_path:

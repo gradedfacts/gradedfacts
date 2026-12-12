@@ -64,7 +64,7 @@ _REGISTRY: list[CompromisedEntry] = [
     # ── Russia ────────────────────────────────────────────────────────────────
     CompromisedEntry(
         institution="Russian state media",
-        domain_patterns=("rt.com", "tass.com", "ria.ru", "iz.ru", "rg.ru", "kremlin.ru"),
+        domain_patterns=("rt.com", "tass.com", "tass.ru", "ria.ru", "iz.ru", "rg.ru", "kremlin.ru"),
         affiliation_note=(
             "Russian state outlets (RT, TASS, RIA Novosti) operate under direct Kremlin "
             "editorial control. RT has been designated a foreign agent in multiple "

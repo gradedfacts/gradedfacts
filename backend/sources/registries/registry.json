@@ -127,7 +127,7 @@
       "tier": "secondary",
       "is_independent": true,
       "category": "news_agency",
-      "independence_note": "Autonomous body established by the French statute law of 1957 on the AFP; the statute prohibits government interference in editorial decisions. 2025 results (AFP, reported by CB News 2026-04-19): operating revenue EUR 320.3m; state compensation for public-interest missions EUR 120m (+EUR 1m), i.e. 37.5% of revenue (share computed); commercial revenue EUR 200.3m (-2.2%, end of contracts such as Voice of America and of Meta's US fact-checking programme). Regular subscriptions of French public authorities are booked in commercial revenue. 2024 state share 36.4% (checked by Marc 2026-12-12). Below the REGISTRY_GOVERNANCE §2.4 50% threshold; no documented political direction. One of three global wire services; IFCN member. Re-checked by Marc 2026-12-12, classification unchanged.",
+      "independence_note": "Autonomous body established by the French statute law of 1957 on the AFP; the statute prohibits government interference in editorial decisions. 2025 results (AFP, reported by CB News 2026-04-19): operating revenue EUR 320.3m; state compensation for public-interest missions EUR 120m (+EUR 1m) = 37.5% of revenue (compensation only, share computed); commercial revenue EUR 200.3m (-2.2%, end of contracts such as Voice of America and of Meta's US fact-checking programme). Subscriptions of French public authorities come on top: they are booked in commercial revenue and their amount is not disclosed in the 2025 results; the 2025 finance bill planned about EUR 18m (French Senate, rapport général no. 144, 2024-11-21), which would put all state sources at about 43% (computed). 2024: compensation EUR 119m of about EUR 323.7m revenue (both derived from the 2025 changes reported by CB News) = about 36.8% (computed); Marc's check: 36.4%. Below the REGISTRY_GOVERNANCE §2.4 50% threshold either way; no documented political direction. One of three global wire services; IFCN member. Re-checked by Marc 2026-12-12, classification unchanged.",
       "institution_type": "media",
       "country": "FR",
       "region": "Europe"
@@ -420,7 +420,6 @@
       "domain": "dw.com",
       "tier": "secondary",
       "is_independent": false,
-      "counts_for_threshold": true,
       "category": "broadcaster",
       "institution_type": "media",
       "country": "DE",
@@ -2434,10 +2433,10 @@
       "domain": "ukrinform.ua",
       "tier": "secondary",
       "is_independent": false,
-      "counts_for_threshold": true,
       "affiliation_note": "Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources. State organisation founded by the State Committee for Television and Radio Broadcasting; predominantly state-funded; no appointment or oversight body independent of the government (State Media Monitor, MJRC, 2026-09-11, label State-Controlled). Ukraine is a party to an ongoing armed conflict.",
       "country": "UA",
-      "region": "Europe"
+      "region": "Europe",
+      "category": "news_agency"
     },
     {
       "name": "TÜİK — Türkiye İstatistik Kurumu (Turkish Statistical Institute)",
@@ -3672,7 +3671,8 @@
       "institution_type": "media",
       "affiliation_note": "Malaysian state news agency; state-owned and government-supervised.",
       "country": "MY",
-      "region": "Asia"
+      "region": "Asia",
+      "category": "news_agency"
     },
     {
       "name": "WION (World Is One News)",
@@ -7570,12 +7570,11 @@
       "domain": "aa.com.tr",
       "tier": "secondary",
       "is_independent": false,
-      "political_pressure_documented": true,
-      "counts_for_threshold": true,
-      "institution_type": "government",
+      "institution_type": "media",
       "affiliation_note": "Turkish state news agency; usable as an agency/secondary source but not independent on Turkish government interests or geopolitical conflict situations (analogous to RT/TRT/CGTN).",
       "country": "TR",
-      "region": "Middle East"
+      "region": "Middle East",
+      "category": "news_agency"
     },
     {
       "name": "Alexandria Magazin",
@@ -9048,7 +9047,7 @@
       "institution_type": "media",
       "country": "DE",
       "region": "Europe",
-      "independence_note": "Further domain of dpa Deutsche Presse-Agentur, same institution as dpa.com (agencies.AGENCY_HOME_DOMAINS). Tier tertiary (Marc 2026-12-12): Redirects to dpa.com/de (checked 2026-12-12: HTTP 302). A reprint takes only the agency's independence, not this tier."
+      "independence_note": "Further domain of dpa Deutsche Presse-Agentur, same institution as dpa.com: www.dpa.de redirects to www.dpa.com/de (HTTP 302, checked 2026-12-12). Tier tertiary (Marc 2026-12-12): Redirects to dpa.com/de (checked 2026-12-12: HTTP 302). A reprint takes only the agency's independence, not this tier."
     },
     {
       "name": "Keystone-SDA",
@@ -9115,7 +9114,7 @@
       "institution_type": "media",
       "country": "RU",
       "region": "Europe",
-      "affiliation_note": "English-language site of TASS, same institution as tass.ru (agencies.AGENCY_HOME_DOMAINS). State-controlled; see tass.ru. Not-independent non-state source: never counts toward a rating threshold (§3.6)."
+      "affiliation_note": "English-language site of TASS: og:site_name 'TASS', title 'TASS Russian News Agency', footer '© TASS, Russian news agency', header link 'RU' to tass.ru (tass.com, read 2026-12-12); same institution as tass.ru. State-controlled; see tass.ru. Not-independent non-state source: never counts toward a rating threshold (§3.6)."
     },
     {
       "name": "Associated Press (corporate site)",
@@ -9125,7 +9124,9 @@
       "is_independent": true,
       "category": "news_agency",
       "institution_type": "media",
-      "independence_note": "Corporate website of the Associated Press, same institution as apnews.com (agencies.AGENCY_HOME_DOMAINS). Tier tertiary (Marc 2026-12-12): Corporate site of the Associated Press; AP news is published on apnews.com. A reprint takes only the agency's independence, not this tier."
+      "independence_note": "Corporate website of the Associated Press, same institution as apnews.com (both are the Associated Press; ap.org could not be fetched automatically on 2026-12-12, to be confirmed by Marc). Tier tertiary (Marc 2026-12-12): Corporate site of the Associated Press; AP news is published on apnews.com. A reprint takes only the agency's independence, not this tier.",
+      "country": "US",
+      "region": "North America"
     },
     {
       "name": "Xinhua News Agency",
@@ -9179,9 +9180,8 @@
       "same_institution_as": "aa.com.tr",
       "tier": "secondary",
       "is_independent": false,
-      "political_pressure_documented": true,
       "category": "news_agency",
-      "institution_type": "government",
+      "institution_type": "media",
       "country": "TR",
       "region": "Middle East",
       "affiliation_note": "Further domain of Anadolu Agency, listed with aa.com.tr in the compromised-institution registry (independence_registry.py); same classification as aa.com.tr."

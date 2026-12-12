@@ -63,6 +63,12 @@ AGENCY_HOME_DOMAINS: dict[str, tuple[str, ...]] = {
 assert set(AGENCY_HOME_DOMAINS) == set(_AGENCIES)
 
 
+# End of an agency name in an attribution (review finding 14, 2026-12-12): no letter, digit,
+# underscore or hyphen may follow ("APA-Umfrage", "dpa-AFX" are not bylines), and "AP Photo"
+# is a photo credit, not a text byline.
+_END = r"(?![\w-])(?!\s+Photo\b)"
+
+
 def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
     """
     Build a regex that matches ONLY explicit attribution contexts for the
@@ -83,19 +89,19 @@ def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
     return re.compile(
         r"(?i)"
         # (1) Parenthetical: opening paren is sufficient; catches (dpa) and (dpa/AFP)
-        r"\(\s*(?:" + alts + r")\b"
+        r"\(\s*(?:" + alts + r")" + _END +
         r"|"
         # (2a) "Quelle: dpa"  /  "Source: Reuters"
-        r"(?:quelle|source)\s*:\s*(?:" + alts + r")\b"
+        r"(?:quelle|source)\s*:\s*(?:" + alts + r")" + _END +
         r"|"
         # (2b) "laut dpa"  /  "laut der Nachrichtenagentur AFP"
-        r"laut\s+(?:der\s+)?(?:nachrichtenagentur\s+)?(?:" + alts + r")\b"
+        r"laut\s+(?:der\s+)?(?:nachrichtenagentur\s+)?(?:" + alts + r")" + _END +
         r"|"
         # (2c) "von dpa"  /  "by AP"  /  "via Reuters"
-        r"(?:von|by|via)\s+(?:" + alts + r")\b"
+        r"(?:von|by|via)\s+(?:" + alts + r")" + _END +
         r"|"
         # (2d) "berichtet die Nachrichtenagentur AP"
-        r"berichtet(?:\s+die)?\s+nachrichtenagentur\s+(?:" + alts + r")\b"
+        r"berichtet(?:\s+die)?\s+nachrichtenagentur\s+(?:" + alts + r")" + _END +
         r"|"
         # (3) Slash byline, left side: agency at start or preceded by space/pipe/paren
         r"(?:(?:^|(?<=[\s|(]))(?:" + alts + r")\s*/)"

@@ -52,6 +52,27 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-12-12 — Review follow-ups: field alignment for agencies, tass.ru compromised, dw.com field
+
+Basis: Claude Code review of the wire-agency batch, findings 4, 8, 9, 10, 11 (Marc approval 2026-12-12). No change
+of tier or independence.
+
+| Domain | Change | Rationale |
+|---|---|---|
+| aa.com.tr, anadoluajansi.com.tr | institution_type government → media; category news_agency; `political_pressure_documented` removed | Anadolu is a state news agency (media), not a state institution in the sense of §3.6; the soft/hard field applies only to state institutions. Still not independent: never counts. |
+| bernama.com, ukrinform.ua | category news_agency added | Alignment with the other agencies. |
+| dw.com, aa.com.tr, anadoluajansi.com.tr, bernama.com, ukrinform.ua | leftover `counts_for_threshold` removed | The field is not read by any code and contradicted the notes ("never counts"). |
+| ap.org | country US, region North America | Missing fields. |
+| tass.com, dpa.de, ap.org | note: evidence for `same_institution_as` | tass.com: site name, imprint and link to tass.ru (read 2026-12-12); dpa.de: HTTP 302 to dpa.com/de; ap.org: not fetchable, to be confirmed by Marc (finding 10: the previous evidence was our own code constant). |
+| afp.com | note: "compensation only", subscriptions not disclosed, 2024 base figures | Finding 4. |
+| tass.ru | added to the compromised-institution registry (independence_registry.py) | Finding 9: tass.com was listed, tass.ru was not. |
+
+| Field | Value |
+|---|---|
+| Commit | pending (filled in by follow-up commit) |
+
+---
+
 ## 2026-12-12 — State agencies for rule 8 (RIA, Xinhua, Ukrinform, Anadolu, Bernama); corporate agency sites tertiary
 
 Basis: Claude Code review of the wire-agency batch, finding 1 (symmetry): counting rule 8 covered only nine
@@ -91,12 +112,12 @@ cases individually (§3.4: individual justification per reclassified entry).
 
 | Domain | Change | Rationale |
 |---|---|---|
-| dw.com | secondary / independent → secondary / not independent | Public-law broadcasting institution of the Federal Republic (Deutsche-Welle-Gesetz §1), financed by an annual federal grant fixed in the federal budget law (DWG §45) — essentially 100% direct state funding: §2.4 criterion 2. Statutory distance from the state (DWG §§9(5), 61, 62; IFCN signatory) is documented in the note but does not remove the structural dependency; same basis as france24.com and rfi.fr. Source: DWG on gesetze-im-internet.de, last amended by Art. 15 G v. 6.5.2024. Decision Marc 2026-12-12. Non-state not-independent: never counts (§3.6). |
-| afp.com | secondary / independent → unchanged (note updated) | Autonomous body under the 1957 AFP statute law. 2025 actuals (AFP results, CB News 2026-04-19): state compensation for public-interest missions EUR 120m of EUR 320.3m operating revenue = 37.5% (computed); commercial revenue -2.2% (Voice of America contracts ended, Meta US fact-checking stopped); subscriptions of French authorities are booked in commercial revenue. 2024: 36.4% (checked by Marc 2026-12-12). Below 50%; no §2.4 criterion met. Note expanded with these facts (corrected 2026-12-12 in follow-up commits: the planned 2025 budget figures were replaced by the 2025 actuals). |
+| dw.com | secondary / independent → secondary / not independent | Public-law broadcasting institution of the Federal Republic (Deutsche-Welle-Gesetz §1), financed by an annual federal grant fixed in the federal budget law (DWG §45) — essentially 100% direct state funding: §2.4 criterion 2. Statutory distance from the state (DWG §§9(5), 61, 62; IFCN signatory) is documented in the note but does not remove the structural dependency; same basis as france24.com and rfi.fr. Source: DWG on gesetze-im-internet.de, last amended by Art. 15 G v. 6.5.2024. Decision Marc 2026-12-12. Non-state not-independent: never counts (§3.6). Affected judgments (§3.2 Q4, tools/impact_replay.py, 2026-12-12): 4 measurable live judgments count one independent source fewer; one of them (2d390162) no longer meets the VERIFIED threshold but does not carry a VERIFIED label; 5 pre-migration judgments count one fewer, no label change. Further dw.com citations sit in judgments the replay cannot measure (supports_claim NULL). Stored judgments are not changed retroactively; the result page shows the current registry classification (api._apply_live_registry). |
+| afp.com | secondary / independent → unchanged (note updated) | Autonomous body under the 1957 AFP statute law. 2025 actuals (AFP results, CB News 2026-04-19): state compensation for public-interest missions EUR 120m of EUR 320.3m operating revenue = 37.5% (compensation only; computed). Subscriptions of French authorities are booked in commercial revenue, amount not disclosed for 2025; the 2025 finance bill planned about EUR 18m (French Senate, 2024-11-21), about 43% of all state sources (computed). 2024: about 36.8% (computed from the CB News figures); Marc's check 36.4%. Below 50% either way; no §2.4 criterion met. Note expanded with these facts (corrected 2026-12-12 in follow-up commits). |
 
 | Field | Value |
 |---|---|
-| Commit | 536d2a9 |
+| Commit | 536d2a9 (dw.com, afp.com); afp.com note corrected in 212fd04 and c5dd6e8 |
 
 ---
 
@@ -124,7 +145,7 @@ Marc himself). Tier for all: secondary (journalism). `institution_type`: media; 
 
 Consistency note (Marc 2026-12-12): Deutsche Welle (dw.com, 100% federal funding) and AFP (afp.com) are
 registered as independent although §2.4 criterion 2 may apply; both are to be reviewed by the same standard
-in the next registry batch. Unchanged until then.
+in the next registry batch. Unchanged until then. **Superseded:** dw.com reclassified and afp.com re-checked on 2026-12-12 (entry "dw.com reclassified, afp.com re-checked", commit 536d2a9).
 
 | Field | Value |
 |---|---|

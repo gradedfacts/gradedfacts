@@ -105,3 +105,18 @@ def test_corporate_agency_sites_are_tertiary():
         assert lk(f"https://{d}/")["tier"] == "tertiary", d
     for d in ("apnews.com", "apa.at", "ansa.it", "efe.com", "tass.ru"):
         assert lk(f"https://{d}/")["tier"] == "secondary", d
+
+
+
+@pytest.mark.parametrize("text", ["Laut APA-Umfrage steigt x", "Foto: by AP Photo/John Doe", "von dpa-AFX berichtet",
+                                  "(dpa-AFX) Frankfurt", "(AP Photo/Jane Doe)"])
+def test_attribution_false_positives_are_not_bylines(text):
+    from backend.sources.agencies import detect_wire_agencies
+    assert detect_wire_agencies("", text) == ()
+
+
+@pytest.mark.parametrize("text,expected", [("Berlin (dpa) - x", ("dpa",)), ("(dpa/AFP) x", ("AFP", "dpa")),
+                                           ("laut APA", ("APA",)), ("(AP) - x", ("AP",)), ("Quelle: AFP", ("AFP",))])
+def test_real_bylines_still_detected(text, expected):
+    from backend.sources.agencies import detect_wire_agencies
+    assert detect_wire_agencies("", text) == expected
