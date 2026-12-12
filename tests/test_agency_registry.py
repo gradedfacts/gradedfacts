@@ -154,3 +154,37 @@ def test_every_compromised_domain_is_not_independent_in_the_registry():
     offenders = [e["domain"] for e in src if lookup("https://" + e["domain"] + "/")
                  and eng.independence_bool(e["is_independent"])]
     assert offenders == []
+
+
+
+# ── Review 2026-12-12 (third round): URLs and "Anadolu Efes" are not bylines ──
+
+@pytest.mark.parametrize("text", [
+    "Berlin (dpa) - Quelle des Videos: https://tass.ru/politika/123",
+    "Madrid (dpa) - https://www.lavanguardia.com/internacional/20261212/efe/123.html",
+    "Berlin (dpa) - siehe https://example.com/dpa/",
+    "Berlin (dpa) - path /AFP, text",
+    "Berlin (dpa) - Saison 2020/AP",
+    "Istanbul (dpa) - Der Spielmacher wurde von Anadolu Efes verpflichtet.",
+    "Istanbul (dpa) - signed by Anadolu Efes", "Istanbul (dpa) - via Anadolu Efes",
+])
+def test_urls_and_other_anadolus_are_not_bylines(text):
+    from backend.sources.agencies import detect_wire_agencies
+    assert detect_wire_agencies("", text) == ("dpa",), text
+
+
+def test_dpa_reprint_with_a_tass_url_still_counts():
+    c = eng.count_sources([_reprint("https://www.zeit.de/a", "dpa")
+                           | {"excerpt": "Berlin (dpa) - Quelle des Videos: https://tass.ru/politika/123"}])
+    assert c.verifying.independent == 1
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Ankara (Anadolu) - x", ("Anadolu",)), ("Ankara (dpa/Anadolu) - x", ("Anadolu", "dpa")),
+    ("von Anadolu Agency", ("Anadolu",)), ("laut Anadolu Ajansı", ("Anadolu",)),
+    ("MOSCOW, December 12. /TASS/. x", ("TASS",)), ("Kyiv /Ukrinform/ x", ("Ukrinform",)),
+    ("Ankara /Anadolu/ x", ("Anadolu",)), ("(Reuters/AP Photo)", ("Reuters",)), ("(dpa/AFP) x", ("AFP", "dpa")),
+])
+def test_bylines_after_the_url_fix(text, expected):
+    from backend.sources.agencies import detect_wire_agencies
+    assert detect_wire_agencies("", text) == expected, text

@@ -56,6 +56,7 @@ from backend.analysis.engine import (
     _zurich_date,
 
     annotate_source_rows,
+    _duplicate_pick_key,
 )
 from sqlalchemy import func, select as _sa_select, update
 
@@ -466,6 +467,21 @@ class ProcessedSources(NamedTuple):
     verifying_quality: tuple[int, int] = (0, 0)
     debunking_quality: tuple[int, int] = (0, 0)
     status: "dict | None" = None   # engine.SourceCount.status (persisted per source)
+
+
+def pick_mistral_extras(sources: list[dict], seen: set) -> list[dict]:
+    """Mistral sources to store next to Claude's: one per (url, side) not already stored
+    (seen), and of several copies the one count_sources keeps (_duplicate_pick_key), so the
+    stored row is the copy the status belongs to (review 2026-12-12). First-seen order."""
+    groups: dict[tuple, list[dict]] = {}
+    for src in sources:
+        url = src.get("url") or src.get("title") or ""
+        key = (url, bool(src.get("supports_claim", False)))
+        if not url or key in seen:
+            continue
+        groups.setdefault(key, []).append(src)
+    seen.update(groups)
+    return [min(copies, key=_duplicate_pick_key) for copies in groups.values()]
 
 
 def _process_sources(
@@ -940,12 +956,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         # 2026-12-12): the same page cited on the other side is a different source.
         _seen_urls: set[tuple] = {(es.url, bool(es.supports_claim)) for es in evaluated_sources}
         _mistral_extra: list[EvaluatedSource] = []
-        for _src in mistral_sources_eval:
+        for _src in pick_mistral_extras(mistral_sources_eval, _seen_urls):
             _url = _src.get("url") or _src.get("title") or ""
-            _mkey = (_url, bool(_src.get("supports_claim", False)))
-            if not _url or _mkey in _seen_urls:
-                continue
-            _seen_urls.add(_mkey)
             _mistral_extra_srcs.append(_src)
             _mistral_extra.append(EvaluatedSource(
                 claim_id=claim_id,

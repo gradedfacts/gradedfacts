@@ -100,6 +100,6 @@ def test_columns_exist_in_model_startup_and_alembic():
     from backend import api
     cols = {c.name for c in EvaluatedSource.__table__.columns}
     assert {"cited_by", "counted_for", "count_reason"} <= cols
-    assert {"cited_by", "counted_for", "count_reason"} <= {n for n, _ in api._EVALUATED_SOURCE_ADDCOLS}
+    assert {"cited_by", "counted_for", "count_reason", "in_registry"} <= {n for n, _ in api._EVALUATED_SOURCE_ADDCOLS}
     mig = (Path(__file__).resolve().parents[1] / "alembic/versions/0004_add_count_columns.py").read_text()
     assert 'down_revision = "0003_add_sensitivity_columns"' in mig

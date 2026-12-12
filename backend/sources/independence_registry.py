@@ -103,7 +103,7 @@ _REGISTRY: list[CompromisedEntry] = [
     # ── Turkey ────────────────────────────────────────────────────────────────
     CompromisedEntry(
         institution="Turkish state and AKP-aligned media",
-        domain_patterns=("trt.net.tr", "trtworld.com", "aa.com.tr", "anadoluajansi.com.tr"),
+        domain_patterns=("trt.net.tr", "trtworld.com", "aa.com.tr"),
         affiliation_note=(
             "Turkish state outlets (TRT, Anadolu Agency) are directly controlled by the "
             "AKP-led government under President Erdoğan. RSF press freedom index ranks "

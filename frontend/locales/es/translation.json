@@ -89,7 +89,8 @@
     "reason_not_counted": "No se cuenta",
     "counted_in": "Contada por: {{legs}}",
     "group_note": "{{count}} artículos — se cuentan una vez por modelo",
-    "registry_updated": "Registro actualizado desde este análisis — ahora:"
+    "registry_updated": "Registro actualizado desde este análisis — ahora:",
+    "registry_not_listed": "Registro actualizado desde este análisis — ya no figura en el registro"
   },
   "tier": {
     "primary": "Primario",

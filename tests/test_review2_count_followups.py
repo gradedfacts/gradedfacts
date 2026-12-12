@@ -4,6 +4,8 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from backend.analysis.engine import _status_key, annotate_source_rows, count_sources
 from backend.analysis.rating import SourceTier
 from backend.api import _apply_live_registry, _split_counted_sources
@@ -53,30 +55,78 @@ def test_legacy_rows_are_left_out_of_a_judgment_with_persisted_count():
     assert counted == [new] and rest == []
 
 
-def _row(url, tier, indep, label, cited="claude"):
+def _row(url, tier, indep, label, cited="claude", in_registry=True):
     return SimpleNamespace(id=1, claim_id="c", url=url, relevance_score=0.9, excerpt=None, full_text_snapshot=None,
                            anonymous=False, anonymity_justification=None, fetched_at=None, supports_claim=True,
                            judgment_id="j", cited_by=cited, counted_for=cited, count_reason=None,
                            tier=SourceTier(tier), is_independent=indep, independence_label=label,
-                           affiliation_note=None)
+                           affiliation_note=None, in_registry=in_registry)
 
 
-def test_stored_classification_is_shown_with_a_registry_change_note():
-    # dw.com is now not independent (2026-12-12); a row analysed as independent keeps that
-    # and gets the current classification as a note.
-    ns = _apply_live_registry(_row("https://www.dw.com/en/x", "secondary", True, "independent"))
+NI_SECONDARY = {"tier": "secondary", "is_independent": False, "affiliation_note": "state-funded"}
+
+
+@pytest.fixture
+def registry(monkeypatch):
+    """Fixed registry entries instead of the live registry.json (review finding 7)."""
+    entries = {}
+    import backend.api as api
+    monkeypatch.setattr(api, "lookup_source_all_registries", lambda url: entries.get(url))
+    return entries
+
+
+def test_stored_classification_is_shown_with_a_registry_change_note(registry):
+    registry["https://b.example/x"] = NI_SECONDARY
+    ns = _apply_live_registry(_row("https://b.example/x", "secondary", True, "independent"))
     assert ns.is_independent is True and ns.independence_label == "independent"
-    assert ns.registry_now_label == "not_independent"
+    assert ns.registry_now_label == "not_independent" and ns.registry_now_tier == "secondary"
 
 
-def test_no_change_note_when_the_registry_agrees():
-    ns = _apply_live_registry(_row("https://www.dw.com/en/x", "secondary", False, "not_independent"))
-    assert not getattr(ns, "registry_now_tier", None)
+def test_no_change_note_when_the_registry_agrees(registry):
+    registry["https://b.example/x"] = NI_SECONDARY
+    ns = _apply_live_registry(_row("https://b.example/x", "secondary", False, "not_independent"))
+    assert not ns.registry_now_label
 
 
-def test_old_rows_still_follow_the_live_registry():
-    ns = _apply_live_registry(_row("https://www.dw.com/en/x", "secondary", True, "independent", cited=None))
+def test_old_rows_still_follow_the_live_registry(registry):
+    registry["https://b.example/x"] = NI_SECONDARY
+    ns = _apply_live_registry(_row("https://b.example/x", "secondary", True, "independent", cited=None))
     assert ns.is_independent is False
+
+
+def test_removed_domain_gets_the_no_longer_registered_note(registry):
+    ns = _apply_live_registry(_row("https://gone.example/x", "secondary", False, "not_independent"))
+    assert ns.registry_now_label == "not_in_registry" and ns.is_independent is False
+
+
+def test_never_registered_domain_stays_not_yet_reviewed(registry):
+    row = _row("https://new.example/x", "tertiary", True, "independent", in_registry=False)
+    assert _apply_live_registry(row) is row
+
+
+def test_registered_after_the_analysis_is_still_not_yet_reviewed_with_a_note(registry):
+    registry["https://new.example/x"] = NI_SECONDARY
+    ns = _apply_live_registry(_row("https://new.example/x", "tertiary", True, "independent", in_registry=False))
+    assert ns.is_unverified is True and ns.tier is SourceTier.TERTIARY
+    assert ns.registry_now_tier == "secondary"
+
+
+def test_rows_record_whether_the_domain_was_registered():
+    srcs = [_s("https://www.reuters.com/a"), _s("https://unregistered-xyz.example/a")]
+    rows = [SimpleNamespace(), SimpleNamespace()]
+    annotate_source_rows(list(zip(rows, srcs)), {"claude": count_sources(srcs).status})
+    assert rows[0].in_registry is True and rows[1].in_registry is False
+
+
+def test_mistral_extras_store_the_copy_the_count_keeps():
+    from backend.analysis.consensus import pick_mistral_extras
+    low = _s("https://a.example.org/x", rel=0.3)
+    high = _s("https://a.example.org/x", rel=0.9)
+    other_side = _s("https://a.example.org/x", sup=False)
+    seen = {("https://claude.example/y", True)}
+    picked = pick_mistral_extras([low, high, other_side, _s("https://claude.example/y")], seen)
+    assert picked == [high, other_side]
+    assert ("https://a.example.org/x", True) in seen and ("https://a.example.org/x", False) in seen
 
 
 def test_template_options_are_json_encoded():
@@ -94,3 +144,4 @@ def test_new_keys_in_every_locale():
         assert "{{count}}" in d["group_note"], loc.name
         assert d["registry_updated"], loc.name
         assert d["reason_duplicate_url"], loc.name
+        assert d["registry_not_listed"], loc.name

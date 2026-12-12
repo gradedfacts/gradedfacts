@@ -89,7 +89,8 @@
     "reason_not_counted": "반영되지 않음",
     "counted_in": "반영한 모델: {{legs}}",
     "group_note": "기사 {{count}}건 — 모델별로 한 번만 반영",
-    "registry_updated": "이 분석 이후 레지스트리가 업데이트됨 — 현재:"
+    "registry_updated": "이 분석 이후 레지스트리가 업데이트됨 — 현재:",
+    "registry_not_listed": "이 분석 이후 레지스트리가 업데이트됨 — 더 이상 레지스트리에 없음"
   },
   "tier": {
     "primary": "1차",

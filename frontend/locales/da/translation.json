@@ -89,7 +89,8 @@
     "reason_not_counted": "Tælles ikke",
     "counted_in": "Talt hos: {{legs}}",
     "group_note": "{{count}} artikler — tælles én gang pr. model",
-    "registry_updated": "Registret opdateret siden denne analyse — nu:"
+    "registry_updated": "Registret opdateret siden denne analyse — nu:",
+    "registry_not_listed": "Registret opdateret siden denne analyse — ikke længere i registret"
   },
   "tier": {
     "primary": "Primær",

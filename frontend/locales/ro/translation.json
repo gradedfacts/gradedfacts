@@ -89,7 +89,8 @@
     "reason_not_counted": "Nu se numără",
     "counted_in": "Numărată de: {{legs}}",
     "group_note": "{{count}} articole — numărate o dată per model",
-    "registry_updated": "Registru actualizat de la această analiză — acum:"
+    "registry_updated": "Registru actualizat de la această analiză — acum:",
+    "registry_not_listed": "Registru actualizat de la această analiză — nu mai figurează în registru"
   },
   "tier": {
     "primary": "Primar",

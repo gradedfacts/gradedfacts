@@ -89,7 +89,8 @@
     "reason_not_counted": "Sayılmaz",
     "counted_in": "Sayan: {{legs}}",
     "group_note": "{{count}} makale — model başına bir kez sayılır",
-    "registry_updated": "Kayıt bu analizden sonra güncellendi — şimdi:"
+    "registry_updated": "Kayıt bu analizden sonra güncellendi — şimdi:",
+    "registry_not_listed": "Kayıt bu analizden sonra güncellendi — artık kayıtta yok"
   },
   "tier": {
     "primary": "Birincil",

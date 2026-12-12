@@ -60,7 +60,7 @@ Basis: Claude Code review of a319b77..d8e8231, findings 4, 5, 9, 10, 14 (Marc de
 |---|---|---|
 | belta.by | — / — → secondary / not independent | Republican Unitary Enterprise under the Administration of the President of Belarus; Director-General appointed by the President; state financing described as predominant (State Media Monitor, MJRC, 2026-09-04, updated 2026-09-11, label SC). Already in the compromised-institution registry; added to the rule-8 agencies (finding 4). §2.4 criteria 1 and 3. eng.belta.by is a subdomain (footer "© Belarusian Telegraph Agency", read 2026-12-12). |
 | xinhua.net | removed (entry of a319b77); also removed from the compromised-institution registry | The only evidence for `same_institution_as: xinhuanet.com` was our own compromised-institution registry (circular, §3.5). Checked by Marc 2026-12-12: the domain does not resolve (DNS_PROBE_FINISHED_NXDOMAIN), so no source can carry it. |
-| anadoluajansi.com.tr | removed (entry of a319b77) | Same circular evidence as xinhua.net. Checked by Marc 2026-12-12: the domain resolves but serves an invalid certificate (browser security warning), so ownership by Anadolu Agency is not documented. Stays in the compromised-institution registry (harmless: it only applies if a source with this domain appears). |
+| anadoluajansi.com.tr | removed (entry of a319b77) | Same circular evidence as xinhua.net. Checked by Marc 2026-12-12: the domain resolves but serves an invalid certificate (browser security warning), so ownership by Anadolu Agency is not documented. Also removed from the compromised-institution registry for the same reason (Marc 2026-12-12, review finding 6). |
 | aa.com.tr | note rewritten (unchanged classification) | Treasury holds 47.75% with a statutory usufruct right; majority of income from the Directorate of Communications' budget (Constitutional Court 2020); management statement April 2026 (State Media Monitor, MJRC, 2026-10-13, updated 2026-10-25, label SC). §2.4 criteria 1, 2, 3. |
 | bernama.com | note rewritten (unchanged classification) | Statutory agency in the Ministry of Communications portfolio; governing bodies appointed on government advice; operating grant about 46% of 2022 revenue (State Media Monitor, MJRC, 2026-08-12, updated 2026-08-14, label CaPu). §2.4 criterion 1. |
 | ukrinform.ua | institution_type media; criteria named | Finding 10. Added to the compromised-institution registry together with ukrinform.net (decision 14: symmetry with the Russian state agencies). |
@@ -68,7 +68,7 @@ Basis: Claude Code review of a319b77..d8e8231, findings 4, 5, 9, 10, 14 (Marc de
 
 | Field | Value |
 |---|---|
-| Commit | 2874a5a |
+| Commit | 2874a5a; edited in place by f5295b7 and PENDING_HASH |
 
 ---
 

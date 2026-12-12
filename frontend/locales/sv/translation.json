@@ -89,7 +89,8 @@
     "reason_not_counted": "Räknas inte",
     "counted_in": "Räknad av: {{legs}}",
     "group_note": "{{count}} artiklar — räknas en gång per modell",
-    "registry_updated": "Registret uppdaterat sedan denna analys — nu:"
+    "registry_updated": "Registret uppdaterat sedan denna analys — nu:",
+    "registry_not_listed": "Registret uppdaterat sedan denna analys — inte längre i registret"
   },
   "tier": {
     "primary": "Primär",

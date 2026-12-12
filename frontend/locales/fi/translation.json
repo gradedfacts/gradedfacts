@@ -89,7 +89,8 @@
     "reason_not_counted": "Ei lasketa",
     "counted_in": "Laskettu: {{legs}}",
     "group_note": "{{count}} artikkelia — lasketaan kerran mallia kohden",
-    "registry_updated": "Rekisteriä päivitetty tämän analyysin jälkeen — nyt:"
+    "registry_updated": "Rekisteriä päivitetty tämän analyysin jälkeen — nyt:",
+    "registry_not_listed": "Rekisteriä päivitetty tämän analyysin jälkeen — ei enää rekisterissä"
   },
   "tier": {
     "primary": "Ensisijainen",

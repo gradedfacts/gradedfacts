@@ -89,7 +89,8 @@
     "reason_not_counted": "Nem számít",
     "counted_in": "Beszámítva: {{legs}}",
     "group_note": "{{count}} cikk — modellenként egyszer számít",
-    "registry_updated": "A nyilvántartás frissült az elemzés óta — most:"
+    "registry_updated": "A nyilvántartás frissült az elemzés óta — most:",
+    "registry_not_listed": "A nyilvántartás frissült az elemzés óta — már nem szerepel benne"
   },
   "tier": {
     "primary": "Elsődleges",

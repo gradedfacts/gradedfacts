@@ -71,6 +71,8 @@ class EvaluatedSource(Base):
     cited_by: Mapped[str | None] = mapped_column(String(20), nullable=True)
     counted_for: Mapped[str | None] = mapped_column(String(20), nullable=True)
     count_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # in_registry — domain was in the registry when the analysis ran (NULL = before migration 0004)
+    in_registry: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     anonymous: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     # Required when anonymous is True; no anonymous source accepted without justification
     anonymity_justification: Mapped[str | None] = mapped_column(Text, nullable=True)

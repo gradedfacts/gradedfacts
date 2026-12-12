@@ -159,8 +159,42 @@ _SOURCE_PASSTHROUGH = (
     "id", "claim_id", "url", "relevance_score", "excerpt",
     "full_text_snapshot", "anonymous", "anonymity_justification", "fetched_at",
     "supports_claim", "judgment_id",   # needed by _split_counted_sources (side of the source)
-    "cited_by", "counted_for", "count_reason",   # persisted count (Marc 2026-12-12)
+    "cited_by", "counted_for", "count_reason", "in_registry",   # persisted count (Marc 2026-12-12)
 )
+
+
+def _stored_view(source, entry: dict | None) -> object:
+    """Render-time view of a row with a persisted count: the classification the rating used,
+    plus registry_now_* when the registry differs now (review 2026-12-12)."""
+    import types
+    from backend.analysis.rating import SourceTier
+    from backend.sources.registries import effective_tier
+
+    ns = types.SimpleNamespace()
+    for attr in _SOURCE_PASSTHROUGH:
+        setattr(ns, attr, getattr(source, attr, None))
+    stored_tier = source.tier if isinstance(source.tier, SourceTier) else SourceTier(source.tier)
+    stored_label = source.independence_label or ("independent" if source.is_independent else "not_independent")
+    ns.tier = stored_tier
+    ns.is_independent = source.is_independent
+    ns.independence_label = stored_label
+    was_registered = getattr(source, "in_registry", None)
+    # Not yet reviewed = the domain was not in the registry when the analysis ran.
+    ns.is_unverified = was_registered is False
+    ns.registry_now_tier = None
+    ns.registry_now_label = None
+    if entry is None:
+        ns.affiliation_note = source.affiliation_note
+        if was_registered:
+            ns.registry_now_label = "not_in_registry"
+        return ns
+    ns.affiliation_note = source.affiliation_note or (entry.get("affiliation_note") if not source.is_independent else None)
+    live_tier = SourceTier(effective_tier(entry))
+    live_label = independence_label(entry["is_independent"])
+    if was_registered is False or (live_tier, live_label) != (stored_tier, stored_label):
+        ns.registry_now_tier = live_tier.value
+        ns.registry_now_label = live_label
+    return ns
 
 
 def _apply_live_registry(source) -> object:
@@ -170,37 +204,23 @@ def _apply_live_registry(source) -> object:
     tier or independence values.  When the domain is found in registry.json, override
     those fields so the UI always reflects the current curated classification.
     Returns the original object unchanged when the domain is not in the registry.
+
+    Rows with a persisted count (cited_by set, migration 0004) instead keep the stored
+    classification the rating used (_stored_view), with a note when the registry changed.
     """
     import types
     from backend.analysis.rating import SourceTier
+    from backend.sources.registries import effective_tier
 
     entry = lookup_source_all_registries(source.url)
+    if getattr(source, "cited_by", None):
+        if entry is None and getattr(source, "in_registry", None) is not True:
+            return source          # never registered: unchanged ("not yet reviewed")
+        return _stored_view(source, entry)
     if entry is None:
         return source
 
     live_indep = independence_bool(entry["is_independent"])
-    from backend.sources.registries import effective_tier
-
-    if getattr(source, "cited_by", None):
-        # Judgment with a persisted count (migration 0004): show the classification the
-        # rating used. If the registry changed since, add the current one (review 2026-12-12).
-        ns = types.SimpleNamespace()
-        for attr in _SOURCE_PASSTHROUGH:
-            setattr(ns, attr, getattr(source, attr, None))
-        stored_tier = source.tier if isinstance(source.tier, SourceTier) else SourceTier(source.tier)
-        stored_label = source.independence_label or ("independent" if source.is_independent else "not_independent")
-        ns.tier = stored_tier
-        ns.is_independent = source.is_independent
-        ns.independence_label = stored_label
-        ns.affiliation_note = source.affiliation_note or (entry.get("affiliation_note") if not source.is_independent else None)
-        ns.is_unverified = False
-        live_tier = SourceTier(effective_tier(entry))
-        live_label = independence_label(entry["is_independent"])
-        if (live_tier, live_label) != (stored_tier, stored_label):
-            ns.registry_now_tier = live_tier.value
-            ns.registry_now_label = live_label
-        return ns
-
     ns = types.SimpleNamespace()
     for attr in _SOURCE_PASSTHROUGH:
         setattr(ns, attr, getattr(source, attr, None))
@@ -405,6 +425,7 @@ _EVALUATED_SOURCE_ADDCOLS = [
     ("cited_by",          "VARCHAR(20)"),
     ("counted_for",       "VARCHAR(20)"),
     ("count_reason",      "VARCHAR(200)"),
+    ("in_registry",       "BOOLEAN"),
 ]
 
 

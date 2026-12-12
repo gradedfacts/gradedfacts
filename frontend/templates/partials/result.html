@@ -108,7 +108,9 @@
                 {% set legs = source.counted_for.replace('claude', 'Claude').replace('mistral', 'Mistral').replace(',', ', ') %}
                 <span class="badge badge-counted-in" data-i18n="result.counted_in" data-i18n-options='{{ {"legs": legs} | tojson }}'>Counted in: {{ legs }}</span>
               {% endif %}
-              {% if source.registry_now_tier %}
+              {% if source.registry_now_label == 'not_in_registry' %}
+                <span class="badge badge-registry-updated" data-i18n="result.registry_not_listed">Registry updated since this analysis — no longer in the registry</span>
+              {% elif source.registry_now_tier %}
                 <span class="badge badge-registry-updated"><span data-i18n="result.registry_updated">Registry updated since this analysis — now:</span> <span data-i18n="tier.{{ source.registry_now_tier }}">{{ source.registry_now_tier | capitalize }}</span>, <span data-i18n="result.{{ source.registry_now_label }}">{{ source.registry_now_label.replace('_', ' ') | capitalize }}</span></span>
               {% endif %}
             </div>
@@ -197,7 +199,9 @@
               {% else %}
                 <span class="badge badge-not-indep" data-i18n="result.reason_not_independent">Not independent — not counted</span>
               {% endif %}
-              {% if source.registry_now_tier %}
+              {% if source.registry_now_label == 'not_in_registry' %}
+                <span class="badge badge-registry-updated" data-i18n="result.registry_not_listed">Registry updated since this analysis — no longer in the registry</span>
+              {% elif source.registry_now_tier %}
                 <span class="badge badge-registry-updated"><span data-i18n="result.registry_updated">Registry updated since this analysis — now:</span> <span data-i18n="tier.{{ source.registry_now_tier }}">{{ source.registry_now_tier | capitalize }}</span>, <span data-i18n="result.{{ source.registry_now_label }}">{{ source.registry_now_label.replace('_', ' ') | capitalize }}</span></span>
               {% endif %}
             </div>

@@ -89,7 +89,8 @@
     "reason_not_counted": "Niet meegeteld",
     "counted_in": "Meegeteld bij: {{legs}}",
     "group_note": "{{count}} artikelen — één keer per model meegeteld",
-    "registry_updated": "Register bijgewerkt sinds deze analyse — nu:"
+    "registry_updated": "Register bijgewerkt sinds deze analyse — nu:",
+    "registry_not_listed": "Register bijgewerkt sinds deze analyse — niet meer in het register"
   },
   "tier": {
     "primary": "Primair",

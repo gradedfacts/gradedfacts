@@ -89,7 +89,8 @@
     "reason_not_counted": "Nicht gezählt",
     "counted_in": "Gezählt bei: {{legs}}",
     "group_note": "{{count}} Artikel — pro Modell einmal gezählt",
-    "registry_updated": "Register seit dieser Analyse aktualisiert — jetzt:"
+    "registry_updated": "Register seit dieser Analyse aktualisiert — jetzt:",
+    "registry_not_listed": "Register seit dieser Analyse aktualisiert — nicht mehr im Register"
   },
   "tier": {
     "primary": "Primär",

@@ -89,7 +89,8 @@
     "reason_not_counted": "Not counted",
     "counted_in": "Counted in: {{legs}}",
     "group_note": "{{count}} articles — counted once per model",
-    "registry_updated": "Registry updated since this analysis — now:"
+    "registry_updated": "Registry updated since this analysis — now:",
+    "registry_not_listed": "Registry updated since this analysis — no longer in the registry"
   },
   "tier": {
     "primary": "Primary",

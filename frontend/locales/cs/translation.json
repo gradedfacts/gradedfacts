@@ -89,7 +89,8 @@
     "reason_not_counted": "Nezapočítáno",
     "counted_in": "Započítáno u: {{legs}}",
     "group_note": "Články: {{count}} — započítány jednou za model",
-    "registry_updated": "Registr od této analýzy aktualizován — nyní:"
+    "registry_updated": "Registr od této analýzy aktualizován — nyní:",
+    "registry_not_listed": "Registr od této analýzy aktualizován — již není v registru"
   },
   "tier": {
     "primary": "Primární",

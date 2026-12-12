@@ -89,7 +89,8 @@
     "reason_not_counted": "不计入",
     "counted_in": "计入方：{{legs}}",
     "group_note": "{{count}} 篇文章——每个模型只计入一次",
-    "registry_updated": "此分析后注册表已更新——现为："
+    "registry_updated": "此分析后注册表已更新——现为：",
+    "registry_not_listed": "此分析后注册表已更新——已不在注册表中"
   },
   "tier": {
     "primary": "主要",

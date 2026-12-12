@@ -292,16 +292,20 @@ def annotate_source_rows(pairs: list, statuses: dict) -> None:
 
     The same URL on the same side is one source (_merge_duplicate_urls). Its status goes to
     the copy the merge kept (same choice, _duplicate_pick_key); the other copies are stored
-    as "duplicate_url" (review 2026-12-12). Sources without URL are never merged."""
+    as "duplicate_url" (review 2026-12-12). Sources without URL are never merged. Also sets
+    in_registry (domain in the registry when the analysis ran)."""
     groups: dict[tuple, list[int]] = {}
     for i, (_row, src) in enumerate(pairs):
         if src.get("url"):
             groups.setdefault(_status_key(src), []).append(i)
     kept = {k: min(idx, key=lambda i: _duplicate_pick_key(pairs[i][1])) for k, idx in groups.items()}
+    from backend.sources.registries import lookup_source_all_registries
     for i, (row, src) in enumerate(pairs):
         dup = bool(src.get("url")) and kept[_status_key(src)] != i
         for k, v in _count_fields(src, statuses, dup).items():
             setattr(row, k, v)
+        # Registry state at analysis time, for "registry updated since" on the result page.
+        row.in_registry = bool(src.get("url")) and lookup_source_all_registries(src["url"]) is not None
 
 
 def _count_rank(src: dict) -> tuple:

@@ -89,7 +89,8 @@
     "reason_not_counted": "数えません",
     "counted_in": "数えたモデル: {{legs}}",
     "group_note": "{{count}} 件の記事 — モデルごとに1回として数えます",
-    "registry_updated": "この分析の後に登録簿が更新されました — 現在:"
+    "registry_updated": "この分析の後に登録簿が更新されました — 現在:",
+    "registry_not_listed": "この分析の後に登録簿が更新されました — 現在は登録簿にありません"
   },
   "tier": {
     "primary": "一次",
