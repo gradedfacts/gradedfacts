@@ -61,3 +61,10 @@ def test_further_agency_domains_share_one_slot():
     assert institution_slot("https://ap.org/x") == institution_slot("https://apnews.com/y")
     assert institution_slot("https://dpa.de/x") == institution_slot("https://dpa.com/y")
     assert institution_slot("https://tass.com/x") == institution_slot("https://tass.ru/y")
+
+
+def test_dw_is_not_independent_and_afp_is_independent():
+    # Marc 2026-12-12: §2.4 criterion 2 (>50% state funding) applied consistently.
+    from backend.sources.registries import lookup_source_all_registries as lk
+    assert eng.independence_bool(lk("https://www.dw.com/de/x")["is_independent"]) is False
+    assert eng.independence_bool(lk("https://www.afp.com/x")["is_independent"]) is True

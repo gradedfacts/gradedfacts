@@ -52,6 +52,23 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-12-12 — dw.com reclassified, afp.com re-checked (§2.4 criterion 2 consistency)
+
+Basis: consistency check raised while classifying EFE (Marc 2026-12-12): EFE was classified not independent
+for >50% state funding, while dw.com (100% federal funding) was registered as independent. Marc decided both
+cases individually (§3.4: individual justification per reclassified entry).
+
+| Domain | Change | Rationale |
+|---|---|---|
+| dw.com | secondary / independent → secondary / not independent | Public-law broadcasting institution of the Federal Republic (Deutsche-Welle-Gesetz §1), financed by an annual federal grant fixed in the federal budget law (DWG §45) — essentially 100% direct state funding: §2.4 criterion 2. Statutory distance from the state (DWG §§9(5), 61, 62; IFCN signatory) is documented in the note but does not remove the structural dependency; same basis as france24.com and rfi.fr. Source: DWG on gesetze-im-internet.de, last amended by Art. 15 G v. 6.5.2024. Decision Marc 2026-12-12. Non-state not-independent: never counts (§3.6). |
+| afp.com | secondary / independent → unchanged (note updated) | Autonomous body under the 1957 AFP statute law. State funding below 50%: about EUR 143m state (EUR 125m public-interest-mission compensation + state subscriptions) vs. EUR 207m commercial revenue in the 2025 finance bill, about 41% (French Senate, rapport général no. 144, 2024-11-21; share computed); Marc's check: about 33%. No §2.4 criterion met. Note expanded with these facts. |
+
+| Field | Value |
+|---|---|
+| Commit | pending (filled in by follow-up commit) |
+
+---
+
 ## 2026-12-12 — Wire agencies: +9 entries (dpa, Keystone-SDA, APA, ANSA, EFE, TASS, ap.org)
 
 Basis: counting rule 8 (Marc decision 2026-12-01): a reprint of a wire-agency report counts for the agency,

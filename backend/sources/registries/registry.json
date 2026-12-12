@@ -127,7 +127,10 @@
       "tier": "secondary",
       "is_independent": true,
       "category": "news_agency",
-      "independence_note": "Established as a public agency under French law (1957). An AFP charter explicitly prohibits French government interference in editorial decisions. Funded partly through French state subscriptions, but editorial output on US political coverage has shown no French government influence in independent assessments. One of three global wire services. Member of IFCN fact-checking network."
+      "independence_note": "Autonomous body established by the French statute law of 1957 on the AFP; the statute prohibits government interference in editorial decisions. State funding in the 2025 finance bill: about EUR 143m (EUR 125m compensation for public-interest missions plus state subscriptions) against EUR 207m commercial revenue, i.e. about 41% (French Senate, rapport général no. 144 (2024-2025), tome III annexe 19, 2024-11-21; share computed); Marc's check 2026-12-12: about 33% (state compensation and subscriptions). Either way below the REGISTRY_GOVERNANCE §2.4 50% threshold; no documented political direction. One of three global wire services; IFCN member. Re-checked by Marc 2026-12-12, classification unchanged.",
+      "institution_type": "media",
+      "country": "FR",
+      "region": "Europe"
     },
     {
       "name": "BBC News",
@@ -416,10 +419,13 @@
       "name": "Deutsche Welle (DW)",
       "domain": "dw.com",
       "tier": "secondary",
-      "is_independent": true,
+      "is_independent": false,
       "counts_for_threshold": true,
       "category": "broadcaster",
-      "independence_note": "Deutsche Welle is Germany's international public broadcaster, established by federal law (Deutsche Welle Act) and funded by the German federal government. The Deutsche Welle Act guarantees editorial independence: DW's editorial staff operate under a journalistic code of conduct and an independent editorial charter, without direction from the Federal Government on individual editorial decisions. DW is Germany's equivalent of the BBC World Service, with a mandate to provide independent international news in more than 30 languages. No documented pattern of editorial interference with factual political or international reporting. Widely cited as an independent secondary source for international news, particularly on German and European affairs."
+      "institution_type": "media",
+      "country": "DE",
+      "region": "Europe",
+      "affiliation_note": "Deutsche Welle is a public-law broadcasting institution of the Federal Republic (gemeinnützige Anstalt des öffentlichen Rechts, Deutsche-Welle-Gesetz §1) funded by an annual federal grant set in the federal budget law (DWG §45; federal budget, culture and media commissioner), i.e. essentially 100% direct state funding. The DWG grants self-administration, no state supervision of content (§61, legal supervision only §62) and forbids third-party influence on programmes (§9(5)); DW is an IFCN signatory. Reclassified 2026-12-12 from independent to not independent: REGISTRY_GOVERNANCE §2.4 criterion 2 (more than 50% state funding) is met; the statutory distance from the state is documented here but does not remove the structural financial dependency (same basis as france24.com, rfi.fr). Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12."
     },
     {
       "name": "SCOTUSblog",
