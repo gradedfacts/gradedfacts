@@ -88,7 +88,6 @@ _REGISTRY: list[CompromisedEntry] = [
         institution="Chinese state media and government portals",
         domain_patterns=(
             "xinhuanet.com",
-            "xinhua.net",
             "cgtn.com",
             "chinadaily.com.cn",
             "people.com.cn",
