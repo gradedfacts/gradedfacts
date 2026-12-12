@@ -2435,7 +2435,7 @@
       "tier": "secondary",
       "is_independent": false,
       "counts_for_threshold": true,
-      "affiliation_note": "Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources.",
+      "affiliation_note": "Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources. State organisation founded by the State Committee for Television and Radio Broadcasting; predominantly state-funded; no appointment or oversight body independent of the government (State Media Monitor, MJRC, 2026-09-11, label State-Controlled). Ukraine is a party to an ongoing armed conflict.",
       "country": "UA",
       "region": "Europe"
     },
@@ -9030,36 +9030,36 @@
     {
       "name": "dpa Deutsche Presse-Agentur",
       "domain": "dpa.com",
-      "tier": "secondary",
+      "tier": "tertiary",
       "is_independent": true,
       "category": "news_agency",
       "institution_type": "media",
       "country": "DE",
       "region": "Europe",
-      "independence_note": "GmbH owned by about 170 German media companies (newspaper and magazine publishers, broadcasters). The statutes cap a single shareholder at 1.5% of the share capital; public broadcasters together at most 15%, all broadcasters together at most 25% (dpa.com 'Eigentümer & Leitung', no page date, read 2026-12-12). dpa states that it rejects financial contributions from government agencies; project funding 2021-2024 was about EUR 2.3m against about EUR 650m group turnover (0.35%) (dpa.com 'Independence', no page date). No REGISTRY_GOVERNANCE §2.4 criterion met. Checked by Marc 2026-12-12."
+      "independence_note": "GmbH owned by about 170 German media companies (newspaper and magazine publishers, broadcasters). The statutes cap a single shareholder at 1.5% of the share capital; public broadcasters together at most 15%, all broadcasters together at most 25% (dpa.com 'Eigentümer & Leitung', no page date, read 2026-12-12). dpa states that it rejects financial contributions from government agencies; project funding 2021-2024 was about EUR 2.3m against about EUR 650m group turnover (0.35%) (dpa.com 'Independence', no page date). No REGISTRY_GOVERNANCE §2.4 criterion met. Checked by Marc 2026-12-12. Tier tertiary (Marc 2026-12-12): Corporate site of dpa (company, products, services for customers; no public news reporting; checked 2026-12-12). A reprint takes only the agency's independence, not this tier."
     },
     {
       "name": "dpa Deutsche Presse-Agentur (German site)",
       "domain": "dpa.de",
       "same_institution_as": "dpa.com",
-      "tier": "secondary",
+      "tier": "tertiary",
       "is_independent": true,
       "category": "news_agency",
       "institution_type": "media",
       "country": "DE",
       "region": "Europe",
-      "independence_note": "Further domain of dpa Deutsche Presse-Agentur, same institution as dpa.com (agencies.AGENCY_HOME_DOMAINS)."
+      "independence_note": "Further domain of dpa Deutsche Presse-Agentur, same institution as dpa.com (agencies.AGENCY_HOME_DOMAINS). Tier tertiary (Marc 2026-12-12): Redirects to dpa.com/de (checked 2026-12-12: HTTP 302). A reprint takes only the agency's independence, not this tier."
     },
     {
       "name": "Keystone-SDA",
       "domain": "keystone-sda.ch",
-      "tier": "secondary",
+      "tier": "tertiary",
       "is_independent": true,
       "category": "news_agency",
       "institution_type": "media",
       "country": "CH",
       "region": "Europe",
-      "independence_note": "Swiss national news agency. Shareholders: APA (Austria Presse Agentur) 30.00%, TX Group (formerly Tamedia) 20.56%, NZZ 7.98%, SRG SSR 7.00%, Media Suisse (Lausanne) 6.84%, other Swiss media and organisations 27.62% (checked by Marc 2026-12-12; same figures as SRF, 2018-05-08). Federal support under Art. 68a para. 1 let. b RTVG / Art. 44a RTVV, at most CHF 4m per year (BAKOM, status 2026-01-01), about 11% of the 2021 turnover of CHF 36m (Federal Council report on postulate Pult 20.3949, 2023-06-02; share computed). Below the §2.4 50% threshold; no ministerial control over editorial decisions documented. No REGISTRY_GOVERNANCE §2.4 criterion met."
+      "independence_note": "Swiss national news agency. Shareholders: APA (Austria Presse Agentur) 30.00%, TX Group (formerly Tamedia) 20.56%, NZZ 7.98%, SRG SSR 7.00%, Media Suisse (Lausanne) 6.84%, other Swiss media and organisations 27.62% (checked by Marc 2026-12-12; same figures as SRF, 2018-05-08). Federal support under Art. 68a para. 1 let. b RTVG / Art. 44a RTVV, at most CHF 4m per year (BAKOM, status 2026-01-01), about 11% of the 2021 turnover of CHF 36m (Federal Council report on postulate Pult 20.3949, 2023-06-02; share computed). Below the §2.4 50% threshold; no ministerial control over editorial decisions documented. No REGISTRY_GOVERNANCE §2.4 criterion met. Tier tertiary (Marc 2026-12-12): Mainly corporate (licensed content and commissioned work for media and companies; the 'Aktuelles' section carries company news and photo roundups, no public news reporting; checked 2026-12-12). A reprint takes only the agency's independence, not this tier."
     },
     {
       "name": "APA - Austria Presse Agentur",
@@ -9121,11 +9121,70 @@
       "name": "Associated Press (corporate site)",
       "domain": "ap.org",
       "same_institution_as": "apnews.com",
-      "tier": "secondary",
+      "tier": "tertiary",
       "is_independent": true,
       "category": "news_agency",
       "institution_type": "media",
-      "independence_note": "Corporate website of the Associated Press, same institution as apnews.com (agencies.AGENCY_HOME_DOMAINS)."
+      "independence_note": "Corporate website of the Associated Press, same institution as apnews.com (agencies.AGENCY_HOME_DOMAINS). Tier tertiary (Marc 2026-12-12): Corporate site of the Associated Press; AP news is published on apnews.com. A reprint takes only the agency's independence, not this tier."
+    },
+    {
+      "name": "Xinhua News Agency",
+      "domain": "xinhuanet.com",
+      "tier": "secondary",
+      "is_independent": false,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "CN",
+      "region": "Asia",
+      "affiliation_note": "Ministerial-level public institution directly under the State Council of the People's Republic of China; its president is appointed through the central cadre system. Its 2026 budget describes it as the mouthpiece of the CCP Central Committee and the state's centralised news release organ (State Media Monitor, MJRC, 2026-08-13, updated 2026-08-27, label Captured Public/State-Managed). Also listed in the compromised-institution registry. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12."
+    },
+    {
+      "name": "Xinhua News Agency (xinhua.net)",
+      "domain": "xinhua.net",
+      "same_institution_as": "xinhuanet.com",
+      "tier": "secondary",
+      "is_independent": false,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "CN",
+      "region": "Asia",
+      "affiliation_note": "Further domain of Xinhua, listed with xinhuanet.com in the compromised-institution registry (independence_registry.py); see xinhuanet.com. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12."
+    },
+    {
+      "name": "RIA Novosti (Rossiya Segodnya)",
+      "domain": "ria.ru",
+      "tier": "secondary",
+      "is_independent": false,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "RU",
+      "region": "Europe",
+      "affiliation_note": "RIA Novosti is a service of Rossiya Segodnya, a Federal State Unitary Enterprise wholly owned by the Russian Federation (founder rights: Ministry of Digital Development); the President appoints and dismisses the Director General (Decree No. 894, 2013-12-09); financed almost entirely by federal subsidies (State Media Monitor, MJRC, 2026-09-06, updated 2026-09-14, label State-Controlled). Russia is a party to an ongoing armed conflict. Also listed in the compromised-institution registry. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12."
+    },
+    {
+      "name": "Ukrinform (English site)",
+      "domain": "ukrinform.net",
+      "same_institution_as": "ukrinform.ua",
+      "tier": "secondary",
+      "is_independent": false,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "UA",
+      "region": "Europe",
+      "affiliation_note": "English edition of Ukrinform (ukrinform.net 'Information on Agency', read 2026-12-12: 'the only national news agency of Ukraine'); see ukrinform.ua. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12."
+    },
+    {
+      "name": "Anadolu Ajansı (Turkish site)",
+      "domain": "anadoluajansi.com.tr",
+      "same_institution_as": "aa.com.tr",
+      "tier": "secondary",
+      "is_independent": false,
+      "political_pressure_documented": true,
+      "category": "news_agency",
+      "institution_type": "government",
+      "country": "TR",
+      "region": "Middle East",
+      "affiliation_note": "Further domain of Anadolu Agency, listed with aa.com.tr in the compromised-institution registry (independence_registry.py); same classification as aa.com.tr."
     }
   ]
 }

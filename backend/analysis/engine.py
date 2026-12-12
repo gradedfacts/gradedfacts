@@ -21,7 +21,7 @@ from backend.analysis.rating import (
 )
 from backend.config import settings
 from backend.db.models import Claim, EvaluatedSource, Judgment
-from backend.sources.agencies import detect_wire_agency
+from backend.sources.agencies import detect_wire_agency, detect_wire_agencies
 from backend.sources.evaluator import evaluate_source, institution_slot
 from backend.sources.search import search_claim
 
@@ -297,20 +297,22 @@ def _agency_home_slots() -> dict[str, str]:
     return _AGENCY_HOME_CACHE
 
 
-def _reprint_agency(src: dict) -> str | None:
+def _reprint_agency(src: dict) -> tuple[str, ...] | None:
     """Wire agency whose report this source reprints — only for secondary pages of
     independent, neutral or soft-state outlets with an agency byline, and never on an
     agency's own website (Marc 2026-12-01: reuters.com is Reuters' own reporting).
     Pages of hard-state and other not-independent outlets are never reprints (Marc
     2026-12-01); they stay the outlet's own page and do not count.
-    A reprint counts for the AGENCY, not for the outlet."""
+    A reprint counts for the AGENCY, not for the outlet. Returns ALL agencies of the byline
+    (sorted); a mixed byline counts with the worst classification of its agencies
+    (Marc 2026-12-12, _reprint_counted_as)."""
     if not (independence_bool(src.get("is_independent", True)) or is_soft_state_source(src)):
         return None
     if src.get("tier") != "secondary":
         return None
     if institution_slot(src.get("url", "")) in _agency_home_slots():
         return None
-    return detect_wire_agency(src.get("title", ""), src.get("excerpt", ""))
+    return detect_wire_agencies(src.get("title", ""), src.get("excerpt", "")) or None
 
 
 def _agency_entry(agency: str) -> dict | None:
@@ -342,6 +344,15 @@ def _as_agency(src: dict, agency: str) -> dict:
     else:
         out.pop("political_pressure_documented", None)
     return out
+
+
+def _reprint_counted_as(src: dict, agencies: tuple[str, ...]) -> dict | None:
+    """Classification a reprint counts with: the worst of its agencies' classifications
+    (Marc 2026-12-12). None when any of its agencies cannot count."""
+    views = [_as_agency(src, a) for a in agencies]
+    if not all(_can_count(v) for v in views):
+        return None
+    return max(views, key=lambda v: _count_rank(v)[:2])
 
 
 def _can_count(src: dict) -> bool:
@@ -387,9 +398,9 @@ def _best_reprint_set(avail: list[tuple]) -> list[tuple]:
                 best = list(sel)
             return
         _, a, o, _c = items[i]
-        if o not in outs and a not in ags:
+        if o not in outs and not (set(a) & ags):
             sel.append(i)
-            rec(i + 1, sel, outs | {o}, ags | {a})
+            rec(i + 1, sel, outs | {o}, ags | set(a))
             sel.pop()
         rec(i + 1, sel, outs, ags)
 
@@ -482,10 +493,10 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
     for src in sources_data:
         if not _relevant(src):
             continue
-        agency = reprint_of[id(src)]
-        if agency:
-            if _can_count(_as_agency(src, agency)):
-                strong_agencies.add(agency)
+        agencies = reprint_of[id(src)]
+        if agencies:
+            if _reprint_counted_as(src, agencies) is not None:
+                strong_agencies.update(agencies)
         elif src.get("tier") in ("primary", "secondary") and slot_of[id(src)] in homes:
             strong_agencies.add(homes[slot_of[id(src)]])
 
@@ -506,7 +517,8 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         side = bool(src.get("supports_claim", False))
         slot = slot_of[id(src)]
         if reprint_of[id(src)]:
-            agency_sides.setdefault(reprint_of[id(src)], set()).add(side)
+            for a in reprint_of[id(src)]:
+                agency_sides.setdefault(a, set()).add(side)
         elif slot and slot in homes:
             agency_sides.setdefault(homes[slot], set()).add(side)
         elif slot:
@@ -543,16 +555,17 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
             reason[id(src)] = (f"tertiary; domain '{slot}' has a primary/secondary source"
                                " (agency: or a countable reprint)")
             continue
-        agency = reprint_of[id(src)]
-        if agency:
-            if agency in conflicted_agencies:
-                reason[id(src)] = f"agency '{agency}' cited on both sides"
+        agencies = reprint_of[id(src)]
+        if agencies:
+            label = "/".join(agencies)
+            if set(agencies) & conflicted_agencies:
+                reason[id(src)] = f"agency '{label}' cited on both sides"
                 continue
-            counted_as = _as_agency(src, agency)
-            if not _can_count(counted_as):
-                reason[id(src)] = f"reprint of agency '{agency}', which cannot count"
+            counted_as = _reprint_counted_as(src, agencies)
+            if counted_as is None:
+                reason[id(src)] = f"reprint of agency '{label}', which cannot count"
                 continue
-            reprints[side].append((src, agency, slot or str(src.get("url") or id(src)), counted_as))
+            reprints[side].append((src, agencies, slot or str(src.get("url") or id(src)), counted_as))
             continue
         if slot and slot in homes:
             if homes[slot] in conflicted_agencies:
@@ -576,20 +589,22 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         used_outlets = {k for k, s in own[side].items() if _can_count(s) and not k.startswith("agency:")}
         used_agencies = {k[len("agency:"):] for k, s in own[side].items() if _can_count(s) and k.startswith("agency:")}
         avail = []
-        for src, agency, outlet, counted_as in reprints[side]:
+        for src, agencies, outlet, counted_as in reprints[side]:
             if outlet in used_outlets:
                 reason[id(src)] = f"outlet '{outlet}' already counted on this side"
-            elif agency in used_agencies:
-                reason[id(src)] = f"agency '{agency}' already counted"
-                agency_skip_count[agency] = agency_skip_count.get(agency, 0) + 1
+            elif set(agencies) & used_agencies:
+                reason[id(src)] = f"agency '{'/'.join(agencies)}' already counted"
+                for a in agencies:
+                    agency_skip_count[a] = agency_skip_count.get(a, 0) + 1
             else:
-                avail.append((src, agency, outlet, counted_as))
+                avail.append((src, agencies, outlet, counted_as))
         chosen = _best_reprint_set(avail)
         chosen_ids = {id(t[0]) for t in chosen}
-        for src, agency, outlet, _c in avail:
+        for src, agencies, outlet, _c in avail:
             if id(src) not in chosen_ids:
-                reason[id(src)] = f"agency '{agency}' / outlet '{outlet}' already counted"
-                agency_skip_count[agency] = agency_skip_count.get(agency, 0) + 1
+                reason[id(src)] = f"agency '{'/'.join(agencies)}' / outlet '{outlet}' already counted"
+                for a in agencies:
+                    agency_skip_count[a] = agency_skip_count.get(a, 0) + 1
         selected.extend((s, s) for s in own[side].values())
         selected.extend((t[0], t[3]) for t in chosen)
 

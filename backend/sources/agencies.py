@@ -30,9 +30,15 @@ _AGENCIES: dict[str, tuple[str, ...]] = {
     # Other regional/national wire services
     "EFE":      ("EFE",),
     "ANSA":     ("ANSA",),
-    # State-controlled wire service — listed for structural symmetry;
-    # deduplication is agency-agnostic and does not treat TASS differently.
+    # State agencies — listed for structural symmetry (Marc 2026-12-12: every party to an
+    # armed conflict and every registered state agency is treated identically); counting
+    # uses each agency's own registry classification (count_sources rule 8).
     "TASS":     ("TASS",),
+    "RIA":      ("RIA Novosti", "RIA"),
+    "Ukrinform": ("Ukrinform",),
+    "Anadolu":  ("Anadolu Agency", "Anadolu Ajansı", "Anadolu", "AA"),
+    "Xinhua":   ("Xinhua",),
+    "Bernama":  ("Bernama",),
 }
 # fmt: on
 
@@ -48,6 +54,11 @@ AGENCY_HOME_DOMAINS: dict[str, tuple[str, ...]] = {
     "EFE": ("efe.com",),
     "ANSA": ("ansa.it",),
     "TASS": ("tass.ru", "tass.com"),
+    "RIA": ("ria.ru",),
+    "Ukrinform": ("ukrinform.ua", "ukrinform.net"),
+    "Anadolu": ("aa.com.tr", "anadoluajansi.com.tr"),
+    "Xinhua": ("xinhuanet.com", "xinhua.net"),
+    "Bernama": ("bernama.com",),
 }
 assert set(AGENCY_HOME_DOMAINS) == set(_AGENCIES)
 
@@ -100,6 +111,14 @@ _AGENCY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (canonical, _build_attribution_re(variants))
     for canonical, variants in _AGENCIES.items()
 ]
+
+
+def detect_wire_agencies(title: str, excerpt: str) -> tuple[str, ...]:
+    """All wire agencies explicitly attributed in the text (e.g. "(EFE/AFP)" → both), sorted
+    by canonical name — independent of the order of _AGENCIES and of the byline (Marc
+    2026-12-12: a mixed byline counts with the worst classification of its agencies)."""
+    text = f"{title or ''} {excerpt or ''}"
+    return tuple(sorted(c for c, p in _AGENCY_PATTERNS if p.search(text)))
 
 
 def detect_wire_agency(title: str, excerpt: str) -> str | None:

@@ -52,6 +52,37 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-12-12 — State agencies for rule 8 (RIA, Xinhua, Ukrinform, Anadolu, Bernama); corporate agency sites tertiary
+
+Basis: Claude Code review of the wire-agency batch, finding 1 (symmetry): counting rule 8 covered only nine
+agencies, so a "(TASS)" reprint never counted while "(Ukrinform)", "(AA)" or "(Xinhua)" reprints counted with the
+outlet's classification. §3.6 requires parties to an armed conflict to be treated identically. Marc decision
+2026-12-12: add RIA Novosti, Xinhua, Ukrinform, Anadolu and Bernama to `agencies.AGENCY_HOME_DOMAINS` and register
+their home domains. Finding 15: pure corporate agency sites are tertiary after a per-site check (Marc 2026-12-12);
+this does not affect reprints, which take only the agency's independence.
+
+| Domain | Change | Rationale |
+|---|---|---|
+| xinhuanet.com | — / — → secondary / not independent | Ministerial-level public institution under the State Council; president appointed through the central cadre system; CCP mouthpiece by its own 2026 budget (State Media Monitor, MJRC, 2026-08-13, updated 2026-08-27, label CaPu). Already in the compromised-institution registry. §2.4 criteria 1 and 3. |
+| xinhua.net | — / — → secondary / not independent, `same_institution_as: xinhuanet.com` | Listed together with xinhuanet.com as Xinhua in the compromised-institution registry (§3.5). |
+| ria.ru | — / — → secondary / not independent | RIA Novosti is a service of Rossiya Segodnya, a Federal State Unitary Enterprise wholly owned by the Russian Federation; Director General appointed by the President (Decree No. 894, 2013); financed almost entirely by federal subsidies (State Media Monitor, MJRC, 2026-09-06, updated 2026-09-14, label SC). Russia is party to an ongoing armed conflict. Already in the compromised-institution registry. §2.4 criteria 1, 2, 3. |
+| ukrinform.net | — / — → secondary / not independent, `same_institution_as: ukrinform.ua` | English edition of Ukrinform (ukrinform.net "Information on Agency", read 2026-12-12) (§3.5). |
+| ukrinform.ua | secondary / not independent → unchanged, note added | The entry had no affiliation_note. Added: state organisation founded by the State Committee for Television and Radio Broadcasting, predominantly state-funded, no independent oversight body (State Media Monitor, MJRC, 2026-09-11, label SC); Ukraine is party to an ongoing armed conflict. |
+| anadoluajansi.com.tr | — / — → secondary / not independent (same fields as aa.com.tr), `same_institution_as: aa.com.tr` | Listed together with aa.com.tr as Anadolu Agency in the compromised-institution registry (§3.5). |
+| dpa.com | secondary / independent → tertiary / independent | Corporate site (company, products, services for customers; no public news reporting), checked 2026-12-12. |
+| dpa.de | secondary / independent → tertiary / independent | Redirects to dpa.com/de (HTTP 302, checked 2026-12-12); this also documents the `same_institution_as: dpa.com` link (review finding 10). |
+| ap.org | secondary / independent → tertiary / independent | Corporate site of the Associated Press; AP's news is published on apnews.com. Note: the site could not be fetched automatically on 2026-12-12 (blocked); classification from Claude's knowledge, to be confirmed by Marc. |
+| keystone-sda.ch | secondary / independent → tertiary / independent | Mainly corporate: licensed content and commissioned work; the "Aktuelles" section carries company news and photo roundups, no public news reporting (checked 2026-12-12). |
+
+Not changed: apa.at stays secondary (its homepage carries a public news feed, checked 2026-12-12); bernama.com was
+already registered. Not registered: news.cn (only tertiary evidence that it is Xinhua's current address).
+
+| Field | Value |
+|---|---|
+| Commit | pending (filled in by follow-up commit) |
+
+---
+
 ## 2026-12-12 — dw.com reclassified, afp.com re-checked (§2.4 criterion 2 consistency)
 
 Basis: consistency check raised while classifying EFE (Marc 2026-12-12): EFE was classified not independent

@@ -38,11 +38,12 @@ def test_agency_entry_is_found(agency):
 @pytest.mark.parametrize("agency,independent", [
     ("AP", True), ("AFP", True), ("Reuters", True), ("dpa", True), ("SDA", True),
     ("APA", True), ("ANSA", True), ("EFE", False), ("TASS", False),
+    ("RIA", False), ("Ukrinform", False), ("Anadolu", False), ("Xinhua", False), ("Bernama", False),
 ])
 def test_agency_classification(agency, independent):
     entry = eng._agency_entry(agency)
     assert eng.independence_bool(entry["is_independent"]) is independent
-    assert entry["tier"] == "secondary"
+    assert entry["tier"] in ("secondary", "tertiary")   # corporate agency sites are tertiary
 
 
 def test_reprint_of_an_independent_agency_counts():
@@ -68,3 +69,39 @@ def test_dw_is_not_independent_and_afp_is_independent():
     from backend.sources.registries import lookup_source_all_registries as lk
     assert eng.independence_bool(lk("https://www.dw.com/de/x")["is_independent"]) is False
     assert eng.independence_bool(lk("https://www.afp.com/x")["is_independent"]) is True
+
+
+# ── 2026-12-12: state agencies of conflict parties treated identically; mixed bylines ──
+
+@pytest.mark.parametrize("byline", ["TASS", "RIA Novosti", "Ukrinform", "AA", "Anadolu Agency", "Xinhua", "Bernama"])
+def test_state_agency_reprints_never_count(byline):
+    c = eng.count_sources([_reprint("https://www.zeit.de/a", byline)])
+    assert c.verifying == ThresholdCount(), byline
+
+
+@pytest.mark.parametrize("byline", ["EFE/AFP", "AFP/EFE", "dpa/TASS", "TASS/dpa"])
+def test_mixed_byline_with_a_not_independent_agency_never_counts(byline):
+    c = eng.count_sources([_reprint("https://www.zeit.de/a", byline)])
+    assert c.verifying == ThresholdCount(), byline
+
+
+def test_mixed_byline_of_independent_agencies_counts_once_and_takes_both_places():
+    srcs = [_reprint("https://www.zeit.de/a", "dpa/AFP"),
+            _reprint("https://www.spiegel.de/b", "AFP"),
+            _reprint("https://www.faz.net/c", "dpa")]
+    c = eng.count_sources(srcs)
+    # dpa/AFP takes both agency places, or AFP and dpa take one each: two counted either way
+    assert c.verifying.independent == 2
+
+
+def test_detect_wire_agencies_is_order_independent():
+    from backend.sources.agencies import detect_wire_agencies
+    assert detect_wire_agencies("", "Madrid (EFE/AFP) - x") == detect_wire_agencies("", "Madrid (AFP/EFE) - x") == ("AFP", "EFE")
+
+
+def test_corporate_agency_sites_are_tertiary():
+    from backend.sources.registries import lookup_source_all_registries as lk
+    for d in ("dpa.com", "dpa.de", "ap.org", "keystone-sda.ch"):
+        assert lk(f"https://{d}/")["tier"] == "tertiary", d
+    for d in ("apnews.com", "apa.at", "ansa.it", "efe.com", "tass.ru"):
+        assert lk(f"https://{d}/")["tier"] == "secondary", d

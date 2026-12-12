@@ -240,7 +240,7 @@ def test_reprint_rule_only_for_independent_secondary():
             "political_pressure_documented": False, "relevance_score": 0.9,
             "supports_claim": True, "title": "", "excerpt": "Geneva (Reuters) - x"}
     assert eng._reprint_agency(soft) is None
-    assert eng._reprint_agency(_s("https://www.spiegel.de/a", excerpt="Berlin (Reuters) - x")) == "Reuters"
+    assert eng._reprint_agency(_s("https://www.spiegel.de/a", excerpt="Berlin (Reuters) - x")) == ("Reuters",)
 
 
 def test_url_renaming_within_an_institution_does_not_change_the_result():
@@ -404,7 +404,7 @@ def test_soft_state_outlet_reprint_counts_for_the_agency():
     soft = {"url": "https://www.rsi.ch/a", "tier": "secondary", "is_independent": False,
             "political_pressure_documented": False, "relevance_score": 0.9,
             "supports_claim": True, "title": "", "excerpt": "Lugano (Reuters) - x"}
-    assert eng._reprint_agency(soft) == "Reuters"
+    assert eng._reprint_agency(soft) == ("Reuters",)
     with patch.object(eng, "_agency_entry", lambda a: {"is_independent": True}):
         c = eng.count_sources([soft])
     assert c.verifying == ThresholdCount(independent=1)
