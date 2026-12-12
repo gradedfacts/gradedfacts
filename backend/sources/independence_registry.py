@@ -72,6 +72,17 @@ _REGISTRY: list[CompromisedEntry] = [
         ),
         country="RU",
     ),
+    # ── Ukraine ───────────────────────────────────────────────────────────────
+    CompromisedEntry(
+        institution="Ukrainian state news agency",
+        domain_patterns=("ukrinform.ua", "ukrinform.net"),
+        affiliation_note=(
+            "Ukrinform is a state organisation founded by the State Committee for Television and "
+            "Radio Broadcasting; Ukraine is a party to an ongoing armed conflict. Listed for symmetry "
+            "with the Russian state agencies (Marc 2026-12-12, REGISTRY_GOVERNANCE §3.6)."
+        ),
+        country="UA",
+    ),
     # ── China ─────────────────────────────────────────────────────────────────
     CompromisedEntry(
         institution="Chinese state media and government portals",

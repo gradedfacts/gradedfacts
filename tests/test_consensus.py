@@ -278,6 +278,16 @@ class TestResolveConsensus:
 
 class TestMistralPhase2:
 
+    @pytest.fixture(autouse=True)
+    def _no_real_anthropic_client(self, monkeypatch):
+        # These tests must not need ANTHROPIC_API_KEY (review 2026-12-12, finding 15).
+        from unittest.mock import MagicMock
+        import backend.analysis.engine as _eng
+        import backend.analysis.consensus as _cons
+        for mod in (_eng, _cons):
+            if hasattr(mod, "_get_client"):
+                monkeypatch.setattr(mod, "_get_client", lambda *a, **k: MagicMock())
+
     def _make_tool_response(self, args: dict) -> MagicMock:
         """Build a mock Mistral chat.complete() response with a single tool call."""
         fn = MagicMock()

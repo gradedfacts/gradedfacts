@@ -81,7 +81,7 @@ def test_same_institution_as_targets_are_valid():
     sources = json.loads(_REGISTRY.read_text(encoding="utf-8"))["sources"]
     by_dom = {e["domain"]: e for e in sources}
     aliased = [e for e in sources if "same_institution_as" in e]
-    assert len(aliased) == 25   # 2026-12-12: +dpa.de, tass.com, ap.org; +xinhua.net, ukrinform.net, anadoluajansi.com.tr
+    assert len(aliased) == 23   # 2026-12-12: +dpa.de, tass.com, ap.org, ukrinform.net
     for e in aliased:
         target = e["same_institution_as"]
         assert target != e["domain"], e["domain"]

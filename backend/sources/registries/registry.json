@@ -2433,10 +2433,11 @@
       "domain": "ukrinform.ua",
       "tier": "secondary",
       "is_independent": false,
-      "affiliation_note": "Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources. State organisation founded by the State Committee for Television and Radio Broadcasting; predominantly state-funded; no appointment or oversight body independent of the government (State Media Monitor, MJRC, 2026-09-11, label State-Controlled). Ukraine is a party to an ongoing armed conflict.",
+      "affiliation_note": "Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources. State organisation founded by the State Committee for Television and Radio Broadcasting; predominantly state-funded; no appointment or oversight body independent of the government (State Media Monitor, MJRC, 2026-09-11, label State-Controlled). Ukraine is a party to an ongoing armed conflict. §2.4 criteria 1 and 2. Not-independent non-state source: never counts toward a rating threshold (§3.6).",
       "country": "UA",
       "region": "Europe",
-      "category": "news_agency"
+      "category": "news_agency",
+      "institution_type": "media"
     },
     {
       "name": "TÜİK — Türkiye İstatistik Kurumu (Turkish Statistical Institute)",
@@ -3669,7 +3670,7 @@
       "tier": "secondary",
       "is_independent": false,
       "institution_type": "media",
-      "affiliation_note": "Malaysian state news agency; state-owned and government-supervised.",
+      "affiliation_note": "Malaysian state-owned statutory news agency (Bernama Act 1967), in the Ministry of Communications portfolio; its Board of Governors and Supervisory Council are appointed through the constitutional process on government advice, with substantial government representation; federal operating grant about 46% of revenue in 2022 (State Media Monitor, MJRC, 2026-08-12, updated 2026-08-14, label Captured Public). §2.4 criterion 1 (government oversight). Not-independent non-state source: never counts toward a rating threshold (§3.6).",
       "country": "MY",
       "region": "Asia",
       "category": "news_agency"
@@ -7571,7 +7572,7 @@
       "tier": "secondary",
       "is_independent": false,
       "institution_type": "media",
-      "affiliation_note": "Turkish state news agency; usable as an agency/secondary source but not independent on Turkish government interests or geopolitical conflict situations (analogous to RT/TRT/CGTN).",
+      "affiliation_note": "Turkish state news agency: joint-stock company in which the Ministry of Treasury and Finance holds 47.75% (AA itself 50.07%) with a statutory usufruct right of the Treasury; in 2020 the Constitutional Court found that the large majority of its income comes from an allocation in the Directorate of Communications' budget; in April 2026 its general manager said AA is part of a communication strategy set by the Directorate (State Media Monitor, MJRC, 2026-10-13, updated 2026-10-25, label State-Controlled). Also listed in the compromised-institution registry. §2.4 criteria 1, 2, 3. Not-independent non-state source: never counts toward a rating threshold (§3.6).",
       "country": "TR",
       "region": "Middle East",
       "category": "news_agency"
@@ -9047,7 +9048,7 @@
       "institution_type": "media",
       "country": "DE",
       "region": "Europe",
-      "independence_note": "Further domain of dpa Deutsche Presse-Agentur, same institution as dpa.com: www.dpa.de redirects to www.dpa.com/de (HTTP 302, checked 2026-12-12). Tier tertiary (Marc 2026-12-12): Redirects to dpa.com/de (checked 2026-12-12: HTTP 302). A reprint takes only the agency's independence, not this tier."
+      "independence_note": "Further domain of dpa Deutsche Presse-Agentur, same institution as dpa.com: www.dpa.de redirects to www.dpa.com/de (HTTP 302, checked 2026-12-12). Tier tertiary (Marc 2026-12-12) like dpa.com. A reprint takes only the agency's independence, not this tier."
     },
     {
       "name": "Keystone-SDA",
@@ -9140,18 +9141,6 @@
       "affiliation_note": "Ministerial-level public institution directly under the State Council of the People's Republic of China; its president is appointed through the central cadre system. Its 2026 budget describes it as the mouthpiece of the CCP Central Committee and the state's centralised news release organ (State Media Monitor, MJRC, 2026-08-13, updated 2026-08-27, label Captured Public/State-Managed). Also listed in the compromised-institution registry. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12."
     },
     {
-      "name": "Xinhua News Agency (xinhua.net)",
-      "domain": "xinhua.net",
-      "same_institution_as": "xinhuanet.com",
-      "tier": "secondary",
-      "is_independent": false,
-      "category": "news_agency",
-      "institution_type": "media",
-      "country": "CN",
-      "region": "Asia",
-      "affiliation_note": "Further domain of Xinhua, listed with xinhuanet.com in the compromised-institution registry (independence_registry.py); see xinhuanet.com. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12."
-    },
-    {
       "name": "RIA Novosti (Rossiya Segodnya)",
       "domain": "ria.ru",
       "tier": "secondary",
@@ -9175,16 +9164,15 @@
       "affiliation_note": "English edition of Ukrinform (ukrinform.net 'Information on Agency', read 2026-12-12: 'the only national news agency of Ukraine'); see ukrinform.ua. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12."
     },
     {
-      "name": "Anadolu Ajansı (Turkish site)",
-      "domain": "anadoluajansi.com.tr",
-      "same_institution_as": "aa.com.tr",
+      "name": "BelTA - Belarusian Telegraph Agency",
+      "domain": "belta.by",
       "tier": "secondary",
       "is_independent": false,
       "category": "news_agency",
       "institution_type": "media",
-      "country": "TR",
-      "region": "Middle East",
-      "affiliation_note": "Further domain of Anadolu Agency, listed with aa.com.tr in the compromised-institution registry (independence_registry.py); same classification as aa.com.tr."
+      "country": "BY",
+      "region": "Europe",
+      "affiliation_note": "Republican Unitary Enterprise subordinate to the Administration of the President of Belarus; the President appoints the Director-General; republican-budget subsidies plus commercial revenue, state financing described as predominant; no independent supervisory or oversight body (State Media Monitor, MJRC, 2026-09-04, updated 2026-09-11, label State-Controlled). English site eng.belta.by (footer '© Belarusian Telegraph Agency', read 2026-12-12) is a subdomain and shares this entry. Also listed in the compromised-institution registry. §2.4 criteria 1 and 3. Decision Marc 2026-12-12. Not-independent non-state source: never counts toward a rating threshold (§3.6)."
     }
   ]
 }

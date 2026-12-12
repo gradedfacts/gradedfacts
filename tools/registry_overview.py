@@ -34,8 +34,13 @@ def _esc(s):
 
 def build() -> str:
     src = json.loads((REPO / "backend/sources/registries/registry.json").read_text(encoding="utf-8"))["sources"]
-    h, subj = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%h|%s"],
+    reg = "backend/sources/registries/registry.json"
+    h, subj = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%h|%s", "--", reg],
                              capture_output=True, text=True).stdout.strip().split("|", 1)
+    dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", reg],
+                           capture_output=True, text=True).stdout.strip()
+    if dirty:
+        h += " + uncommitted changes"
     preds = [(n, f) for n, f in inspect.getmembers(ev, inspect.isfunction)
              if n.startswith("is_") and n.endswith("_url")]
     hits = [e["domain"] for e in src if any(f(f"https://{e['domain']}/") for _, f in preds)]
@@ -75,6 +80,11 @@ def build() -> str:
 
 
 if __name__ == "__main__":
-    dst = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "registry_uebersicht.md"
+    import argparse
+    ap = argparse.ArgumentParser(description="Regenerate registry_uebersicht.md from registry.json.")
+    ap.add_argument("output", nargs="?", default=str(REPO / "registry_uebersicht.md"),
+                    help="output file (default: registry_uebersicht.md in the repo root)")
+    args = ap.parse_args()
+    dst = Path(args.output)
     dst.write_text(build(), encoding="utf-8")
     print(f"written {dst}")

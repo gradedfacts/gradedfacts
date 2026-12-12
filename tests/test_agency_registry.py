@@ -39,6 +39,7 @@ def test_agency_entry_is_found(agency):
     ("AP", True), ("AFP", True), ("Reuters", True), ("dpa", True), ("SDA", True),
     ("APA", True), ("ANSA", True), ("EFE", False), ("TASS", False),
     ("RIA", False), ("Ukrinform", False), ("Anadolu", False), ("Xinhua", False), ("Bernama", False),
+    ("BelTA", False),
 ])
 def test_agency_classification(agency, independent):
     entry = eng._agency_entry(agency)
@@ -73,7 +74,7 @@ def test_dw_is_not_independent_and_afp_is_independent():
 
 # ── 2026-12-12: state agencies of conflict parties treated identically; mixed bylines ──
 
-@pytest.mark.parametrize("byline", ["TASS", "RIA Novosti", "Ukrinform", "AA", "Anadolu Agency", "Xinhua", "Bernama"])
+@pytest.mark.parametrize("byline", ["TASS", "RIA Novosti", "Ukrinform", "Anadolu", "Anadolu Agency", "Xinhua", "Bernama", "BelTA"])
 def test_state_agency_reprints_never_count(byline):
     c = eng.count_sources([_reprint("https://www.zeit.de/a", byline)])
     assert c.verifying == ThresholdCount(), byline
@@ -120,3 +121,36 @@ def test_attribution_false_positives_are_not_bylines(text):
 def test_real_bylines_still_detected(text, expected):
     from backend.sources.agencies import detect_wire_agencies
     assert detect_wire_agencies("", text) == expected
+
+
+
+@pytest.mark.parametrize("text", ["Berlin (dpa) - Das Auswärtige Amt (AA) teilte mit", "laut AA", "Quelle: AA",
+                                  "American Airlines (AA)", "eine Folgenabschätzung (RIA)", "(Ria Formosa)",
+                                  "von Ria", "(Reuters/AP Photo)", "dpa/AP Photo"])
+def test_review_false_positives(text):
+    from backend.sources.agencies import detect_wire_agencies
+    found = detect_wire_agencies("", text)
+    assert "Anadolu" not in found and "RIA" not in found and "AP" not in found, (text, found)
+
+
+def test_dpa_with_auswaertiges_amt_still_counts():
+    c = eng.count_sources([_reprint("https://www.zeit.de/a", "dpa") | {"excerpt": "Berlin (dpa) - Das Auswärtige Amt (AA) teilte mit"}])
+    assert c.verifying.independent == 1
+
+
+@pytest.mark.parametrize("text", ["MOSCOW, December 12. /TASS/. The ministry said", "Moskau /TASS/ - x"])
+def test_tass_slash_dateline(text):
+    from backend.sources.agencies import detect_wire_agencies
+    assert detect_wire_agencies("", text) == ("TASS",)
+
+
+def test_every_compromised_domain_is_not_independent_in_the_registry():
+    # _as_agency reads only registry.json; the compromised-institution registry must agree.
+    import json
+    from pathlib import Path
+    from backend.sources.independence_registry import lookup
+    src = json.loads((Path(__file__).resolve().parents[1] / "backend/sources/registries/registry.json")
+                     .read_text(encoding="utf-8"))["sources"]
+    offenders = [e["domain"] for e in src if lookup("https://" + e["domain"] + "/")
+                 and eng.independence_bool(e["is_independent"])]
+    assert offenders == []

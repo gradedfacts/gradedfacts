@@ -66,7 +66,6 @@ from backend.analysis.rating import (
 from backend.analysis.engine import independence_bool, independence_label
 from backend.config import settings
 from backend.db.models import Claim, EvaluatedSource, Judgment
-from backend.sources.agencies import detect_wire_agency
 from backend.sources.evaluator import evaluate_source, institution_slot
 from backend.sources.search import search_claim
 
@@ -308,35 +307,6 @@ def _claude_search_and_judge(claim_text: str, lang_instruction: str = "") -> dic
 
 
 # ── Consensus resolution ──────────────────────────────────────────────────────
-
-def _source_quality_score(sources: list[dict]) -> tuple[int, int]:
-    """Return (primary_independent_count, secondary_independent_count) at or above MIN_RELEVANCE_SCORE.
-
-    Agency cascade dedup applies to the secondary count: multiple independent secondary
-    sources attributed to the same wire agency count as one (symmetric with engine.py).
-    """
-    primary = 0
-    secondary = 0
-    seen_agencies: set[str] = set()
-    for src in sources:
-        if float(src.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE:
-            continue
-        if not independence_bool(src.get("is_independent", True)):
-            continue
-        if src.get("is_independent") == "neutral":
-            continue   # neutral sources never decide a model comparison (2026-12-01)
-        tier = src.get("tier", "tertiary")
-        if tier == "primary":
-            primary += 1
-        elif tier == "secondary":
-            _agency = detect_wire_agency(src.get("title", ""), src.get("excerpt", ""))
-            if _agency:
-                if _agency in seen_agencies:
-                    continue
-                seen_agencies.add(_agency)
-            secondary += 1
-    return primary, secondary
-
 
 def _polarity_margin_met(winner: tuple[int, int], loser: tuple[int, int]) -> bool:
     """True when the stronger side has a clear quality margin for a verified↔debunked tiebreak.
@@ -910,7 +880,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             claim_id, claude_rating,
         )
         claude_rating = EpistemicRating.SPECULATIVE
-    claude_source_quality = _source_quality_score(claude_sources)
+    # Same dedup and agency rules as the threshold count (engine.count_sources), both sides.
+    claude_source_quality = tuple(v + d for v, d in zip(claude_verifying_quality, claude_debunking_quality))
 
     # ── Extract Mistral's explicit rating and assess source quality ───────────
     mistral_rating: EpistemicRating | None = None
@@ -942,7 +913,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
          mistral_verifying_quality, mistral_debunking_quality, mistral_status) = _process_sources(
             mistral_data.get("sources", []), claim_id=claim_id, leg=" (Mistral)",
         )
-        mistral_source_quality = _source_quality_score(mistral_sources_eval)
+        mistral_source_quality = tuple(v + d for v, d in zip(mistral_verifying_quality, mistral_debunking_quality))
 
         # Threshold cap: enforce THE RULE on model-declared VERIFIED and DEBUNKED (Mistral). Only caps downward.
         if mistral_rating is not None:

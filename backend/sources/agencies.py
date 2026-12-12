@@ -34,9 +34,10 @@ _AGENCIES: dict[str, tuple[str, ...]] = {
     # armed conflict and every registered state agency is treated identically); counting
     # uses each agency's own registry classification (count_sources rule 8).
     "TASS":     ("TASS",),
-    "RIA":      ("RIA Novosti", "RIA"),
+    "RIA":      ("RIA Novosti",),    # bare "RIA" matches ordinary text (review 2026-12-12)
     "Ukrinform": ("Ukrinform",),
-    "Anadolu":  ("Anadolu Agency", "Anadolu Ajansı", "Anadolu", "AA"),
+    "Anadolu":  ("Anadolu Agency", "Anadolu Ajansı", "Anadolu"),   # bare "AA" = "Auswärtiges Amt (AA)" etc.
+    "BelTA":    ("BelTA",),
     "Xinhua":   ("Xinhua",),
     "Bernama":  ("Bernama",),
 }
@@ -56,9 +57,10 @@ AGENCY_HOME_DOMAINS: dict[str, tuple[str, ...]] = {
     "TASS": ("tass.ru", "tass.com"),
     "RIA": ("ria.ru",),
     "Ukrinform": ("ukrinform.ua", "ukrinform.net"),
-    "Anadolu": ("aa.com.tr", "anadoluajansi.com.tr"),
-    "Xinhua": ("xinhuanet.com", "xinhua.net"),
+    "Anadolu": ("aa.com.tr",),
+    "Xinhua": ("xinhuanet.com",),
     "Bernama": ("bernama.com",),
+    "BelTA": ("belta.by",),
 }
 assert set(AGENCY_HOME_DOMAINS) == set(_AGENCIES)
 
@@ -106,8 +108,9 @@ def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
         # (3) Slash byline, left side: agency at start or preceded by space/pipe/paren
         r"(?:(?:^|(?<=[\s|(]))(?:" + alts + r")\s*/)"
         r"|"
-        # (4) Slash byline, right side: agency after / and followed by boundary
-        r"(?:/\s*(?:" + alts + r")(?=\s|\)|$|\|))"
+        # (4) Slash byline, right side: agency after / and followed by a boundary; also the
+        #     "/TASS/" dateline form ("MOSCOW, December 12. /TASS/."); "AP Photo" is a credit
+        r"(?:/\s*(?:" + alts + r")(?=[\s)|/.,:;]|$)(?!\s+Photo\b))"
     )
 
 

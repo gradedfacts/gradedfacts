@@ -52,6 +52,26 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-12-12 — Second review follow-ups: BelTA, Ukrinform compromised, unverifiable aliases removed, notes
+
+Basis: Claude Code review of a319b77..d8e8231, findings 4, 5, 9, 10, 14 (Marc decisions 2026-12-12).
+
+| Domain | Change | Rationale |
+|---|---|---|
+| belta.by | — / — → secondary / not independent | Republican Unitary Enterprise under the Administration of the President of Belarus; Director-General appointed by the President; state financing described as predominant (State Media Monitor, MJRC, 2026-09-04, updated 2026-09-11, label SC). Already in the compromised-institution registry; added to the rule-8 agencies (finding 4). §2.4 criteria 1 and 3. eng.belta.by is a subdomain (footer "© Belarusian Telegraph Agency", read 2026-12-12). |
+| xinhua.net | removed (entry of a319b77) | The only evidence for `same_institution_as: xinhuanet.com` was our own compromised-institution registry (circular, §3.5); the site could not be reached on 2026-12-12. Stays in the compromised-institution registry. |
+| anadoluajansi.com.tr | removed (entry of a319b77) | Same reason as xinhua.net; could not be reached on 2026-12-12. |
+| aa.com.tr | note rewritten (unchanged classification) | Treasury holds 47.75% with a statutory usufruct right; majority of income from the Directorate of Communications' budget (Constitutional Court 2020); management statement April 2026 (State Media Monitor, MJRC, 2026-10-13, updated 2026-10-25, label SC). §2.4 criteria 1, 2, 3. |
+| bernama.com | note rewritten (unchanged classification) | Statutory agency in the Ministry of Communications portfolio; governing bodies appointed on government advice; operating grant about 46% of 2022 revenue (State Media Monitor, MJRC, 2026-08-12, updated 2026-08-14, label CaPu). §2.4 criterion 1. |
+| ukrinform.ua | institution_type media; criteria named | Finding 10. Added to the compromised-institution registry together with ukrinform.net (decision 14: symmetry with the Russian state agencies). |
+| dpa.de | duplicated sentence removed | Finding 10. |
+
+| Field | Value |
+|---|---|
+| Commit | pending (filled in by follow-up commit) |
+
+---
+
 ## 2026-12-12 — Review follow-ups: field alignment for agencies, tass.ru compromised, dw.com field
 
 Basis: Claude Code review of the wire-agency batch, findings 4, 8, 9, 10, 11 (Marc approval 2026-12-12). No change
@@ -88,12 +108,14 @@ this does not affect reprints, which take only the agency's independence.
 | xinhua.net | — / — → secondary / not independent, `same_institution_as: xinhuanet.com` | Listed together with xinhuanet.com as Xinhua in the compromised-institution registry (§3.5). |
 | ria.ru | — / — → secondary / not independent | RIA Novosti is a service of Rossiya Segodnya, a Federal State Unitary Enterprise wholly owned by the Russian Federation; Director General appointed by the President (Decree No. 894, 2013); financed almost entirely by federal subsidies (State Media Monitor, MJRC, 2026-09-06, updated 2026-09-14, label SC). Russia is party to an ongoing armed conflict. Already in the compromised-institution registry. §2.4 criteria 1, 2, 3. |
 | ukrinform.net | — / — → secondary / not independent, `same_institution_as: ukrinform.ua` | English edition of Ukrinform (ukrinform.net "Information on Agency", read 2026-12-12) (§3.5). |
-| ukrinform.ua | secondary / not independent → unchanged, note added | The entry had no affiliation_note. Added: state organisation founded by the State Committee for Television and Radio Broadcasting, predominantly state-funded, no independent oversight body (State Media Monitor, MJRC, 2026-09-11, label SC); Ukraine is party to an ongoing armed conflict. |
+| ukrinform.ua | secondary / not independent → unchanged, note added | The entry had no affiliation_note. Added: state organisation founded by the State Committee for Television and Radio Broadcasting, predominantly state-funded, no independent oversight body (State Media Monitor, MJRC, 2026-09-11, label SC); Ukraine is party to an ongoing armed conflict. §2.4 criteria 1 and 2. |
 | anadoluajansi.com.tr | — / — → secondary / not independent (same fields as aa.com.tr), `same_institution_as: aa.com.tr` | Listed together with aa.com.tr as Anadolu Agency in the compromised-institution registry (§3.5). |
 | dpa.com | secondary / independent → tertiary / independent | Corporate site (company, products, services for customers; no public news reporting), checked 2026-12-12. |
 | dpa.de | secondary / independent → tertiary / independent | Redirects to dpa.com/de (HTTP 302, checked 2026-12-12); this also documents the `same_institution_as: dpa.com` link (review finding 10). |
-| ap.org | secondary / independent → tertiary / independent | Corporate site of the Associated Press; AP's news is published on apnews.com. Note: the site could not be fetched automatically on 2026-12-12 (blocked); confirmed by Marc 2026-12-12 as AP's official corporate site. |
+| ap.org | secondary / independent → tertiary / independent | Corporate site of the Associated Press; AP's news is published on apnews.com. Note: the site could not be fetched automatically on 2026-12-12 (blocked); confirmed by Marc 2026-12-12 as AP's official corporate site (edited in place by d8e8231). |
 | keystone-sda.ch | secondary / independent → tertiary / independent | Mainly corporate: licensed content and commissioned work; the "Aktuelles" section carries company news and photo roundups, no public news reporting (checked 2026-12-12). |
+
+Affected judgments (§3.2 Q4): replay of c5dd6e8 against this commit on both exports of 2026-11-30: 0 changed results.
 
 Not changed: apa.at stays secondary (its homepage carries a public news feed, checked 2026-12-12); bernama.com was
 already registered. Not registered: news.cn (only tertiary evidence that it is Xinhua's current address).
@@ -112,7 +134,7 @@ cases individually (§3.4: individual justification per reclassified entry).
 
 | Domain | Change | Rationale |
 |---|---|---|
-| dw.com | secondary / independent → secondary / not independent | Public-law broadcasting institution of the Federal Republic (Deutsche-Welle-Gesetz §1), financed by an annual federal grant fixed in the federal budget law (DWG §45) — essentially 100% direct state funding: §2.4 criterion 2. Statutory distance from the state (DWG §§9(5), 61, 62; IFCN signatory) is documented in the note but does not remove the structural dependency; same basis as france24.com and rfi.fr. Source: DWG on gesetze-im-internet.de, last amended by Art. 15 G v. 6.5.2024. Decision Marc 2026-12-12. Non-state not-independent: never counts (§3.6). Affected judgments (§3.2 Q4, tools/impact_replay.py, 2026-12-12): 4 measurable live judgments count one independent source fewer; one of them (2d390162) no longer meets the VERIFIED threshold but does not carry a VERIFIED label; 5 pre-migration judgments count one fewer, no label change. Further dw.com citations sit in judgments the replay cannot measure (supports_claim NULL). Stored judgments are not changed retroactively; the result page shows the current registry classification (api._apply_live_registry). |
+| dw.com | secondary / independent → secondary / not independent | Public-law broadcasting institution of the Federal Republic (Deutsche-Welle-Gesetz §1), financed by an annual federal grant fixed in the federal budget law (DWG §45) — essentially 100% direct state funding: §2.4 criterion 2. Statutory distance from the state (DWG §§9(5), 61, 62; IFCN signatory) is documented in the note but does not remove the structural dependency; same basis as france24.com and rfi.fr. Source: DWG on gesetze-im-internet.de, last amended by Art. 15 G v. 6.5.2024. Decision Marc 2026-12-12. Non-state not-independent: never counts (§3.6). Affected judgments (§3.2 Q4, tools/impact_replay.py, 2026-12-12): 4 measurable live judgments count one independent source fewer; one of them (2d390162) no longer meets the VERIFIED threshold but does not carry a VERIFIED label; 5 judgments of the pre-migration export (export_nb2.jsonl, 2026-11-30) count one fewer, no label change. 7 further judgments in the production export (gf_impact_export.jsonl, 2026-11-30) cite dw.com but cannot be measured (supports_claim NULL). Stored judgments are not changed retroactively; the result page shows the current registry classification (api._apply_live_registry). |
 | afp.com | secondary / independent → unchanged (note updated) | Autonomous body under the 1957 AFP statute law. 2025 actuals (AFP results, CB News 2026-04-19): state compensation for public-interest missions EUR 120m of EUR 320.3m operating revenue = 37.5% (compensation only; computed). Subscriptions of French authorities are booked in commercial revenue, amount not disclosed for 2025; the 2025 finance bill planned about EUR 18m (French Senate, 2024-11-21), about 43% of all state sources (computed). 2024: about 36.8% (computed from the CB News figures); Marc's check 36.4%. Below 50% either way; no §2.4 criterion met. Note expanded with these facts (corrected 2026-12-12 in follow-up commits). |
 
 | Field | Value |

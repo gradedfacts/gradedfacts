@@ -78,10 +78,12 @@ def test_neutral_only_is_not_a_qualifying_source(raw_eval):
     assert res.has_independent_qualifying is False
 
 
-def test_source_quality_score_ignores_neutral():
+def test_source_quality_ignores_neutral(raw_eval):
+    # The consensus quality comparison uses the shared count's quality (neutral excluded).
     srcs = [_s("https://a.org", "secondary", True, True),
             _s("https://b.org", "secondary", True, "neutral")]
-    assert cons._source_quality_score(srcs) == (0, 1)
+    res = cons._process_sources(srcs)
+    assert tuple(v + d for v, d in zip(res.verifying_quality, res.debunking_quality)) == (0, 1)
 
 
 def _row(url, label, supports=True, indep=True):
