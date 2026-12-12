@@ -68,7 +68,7 @@ Basis: Claude Code review of a319b77..d8e8231, findings 4, 5, 9, 10, 14 (Marc de
 
 | Field | Value |
 |---|---|
-| Commit | pending (filled in by follow-up commit) |
+| Commit | 2874a5a |
 
 ---
 

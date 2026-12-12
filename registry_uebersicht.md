@@ -1,6 +1,6 @@
 # Registry-Übersicht / Registry overview
 
-Generated from `backend/sources/registries/registry.json` (commit `8b3ecc8`, REGISTRY_CHANGELOG hash for the review follow-ups (b8bbc66); registry_uebersicht.md regenerated) — **908 entries**. Do not edit by hand; regenerate with `tools/registry_overview.py`.
+Generated from `backend/sources/registries/registry.json` (commit `2874a5a`, Review follow-ups: agency false positives, consensus quality, BelTA, governance v1.3) — **907 entries**. Do not edit by hand; regenerate with `tools/registry_overview.py`.
 
 Columns: domain · independence (I = independent, NI = not independent, neutral) · institution_type · name. For NI entries the `affiliation_note` is shown below the row.
 
@@ -549,12 +549,12 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `zms.bundeswehr.de` | NI | government | Zentrum für Militärgeschichte und Sozialwissenschaften der Bundeswehr (ZMSBw) |
 | | ↳ *note:* Official government institution of Germany. Not editorially independent. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 
-## Secondary (391) — I 285 · NI 58 · neutral 48
+## Secondary (390) — I 285 · NI 57 · neutral 48
 
 | domain | I/NI/neutral | institution_type | name |
 |---|---|---|---|
 | `aa.com.tr` | NI | media | Anadolu Agency |
-| | ↳ *note:* Turkish state news agency; usable as an agency/secondary source but not independent on Turkish government interests or geopolitical conflict situations (analogous to RT/TRT/CGTN). | | |
+| | ↳ *note:* Turkish state news agency: joint-stock company in which the Ministry of Treasury and Finance holds 47.75% (AA itself 50.07%) with a statutory usufruct right of the Treasury; in 2020 the Constitutional Court found that the large majority of its income comes from an allocation in the Directorate of Communications' budget; in April 2026 its general manager said AA is part of a communication strategy set by the Directorate (State Media Monitor, MJRC, 2026-10-13, updated 2026-10-25, label State-Controlled). Also listed in the compromised-institution registry. §2.4 criteria 1, 2, 3. Not-independent non-state source: never counts toward a rating threshold (§3.6). | | |
 | `aargauerzeitung.ch` | I | media | Aargauer Zeitung |
 | `abc7ny.com` | I | media | ABC7 New York |
 | `abcnews.com` | I | media | ABC News |
@@ -585,8 +585,6 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `amnesty.de` | I | — | Amnesty International Deutschland |
 | `amnesty.nl` | I | ngo | Amnesty International Netherlands |
 | `amnesty.org` | I | — | Amnesty International |
-| `anadoluajansi.com.tr` | NI | media | Anadolu Ajansı (Turkish site) |
-| | ↳ *note:* Further domain of Anadolu Agency, listed with aa.com.tr in the compromised-institution registry (independence_registry.py); same classification as aa.com.tr. | | |
 | `ansa.it` | I | media | ANSA - Agenzia Nazionale Stampa Associata |
 | `apa.at` | I | media | APA - Austria Presse Agentur |
 | `apnews.com` | I | — | Associated Press |
@@ -602,9 +600,11 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `axios.com` | I | — | Axios |
 | `bbc.co.uk` | I | — | BBC (UK) |
 | `bbc.com` | I | — | BBC News |
+| `belta.by` | NI | media | BelTA - Belarusian Telegraph Agency |
+| | ↳ *note:* Republican Unitary Enterprise subordinate to the Administration of the President of Belarus; the President appoints the Director-General; republican-budget subsidies plus commercial revenue, state financing described as predominant; no independent supervisory or oversight body (State Media Monitor, MJRC, 2026-09-04, updated 2026-09-11, label State-Controlled). English site eng.belta.by (footer '© Belarusian Telegraph Agency', read 2026-12-12) is a subdomain and shares this entry. Also listed in the compromised-institution registry. §2.4 criteria 1 and 3. Decision Marc 2026-12-12. Not-independent non-state source: never counts toward a rating threshold (§3.6). | | |
 | `berliner-zeitung.de` | neutral | media | Berliner Zeitung |
 | `bernama.com` | NI | media | Bernama (Malaysian National News Agency) |
-| | ↳ *note:* Malaysian state news agency; state-owned and government-supervised. | | |
+| | ↳ *note:* Malaysian state-owned statutory news agency (Bernama Act 1967), in the Ministry of Communications portfolio; its Board of Governors and Supervisory Council are appointed through the constitutional process on government advice, with substantial government representation; federal operating grant about 46% of revenue in 2022 (State Media Monitor, MJRC, 2026-08-12, updated 2026-08-14, label Captured Public). §2.4 criterion 1 (government oversight). Not-independent non-state source: never counts toward a rating threshold (§3.6). | | |
 | `bianet.org` | I | — | Bianet — Bağımsız İletişim Ağı |
 | `bib.bund.de` | I | — | Bundesinstitut für Bevölkerungsforschung (BiB) |
 | `biicl.org` | neutral | think_tank | British Institute of International and Comparative Law (BIICL) |
@@ -956,8 +956,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `ucpress.edu` | I | academic | University of California Press |
 | `ukrinform.net` | NI | media | Ukrinform (English site) |
 | | ↳ *note:* English edition of Ukrinform (ukrinform.net 'Information on Agency', read 2026-12-12: 'the only national news agency of Ukraine'); see ukrinform.ua. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12. | | |
-| `ukrinform.ua` | NI | — | Ukrinform — Ukrainian National News Agency |
-| | ↳ *note:* Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources. State organisation founded by the State Committee for Television and Radio Broadcasting; predominantly state-funded; no appointment or oversight body independent of the government (State Media Monitor, MJRC, 2026-09-11, label State-Controlled). Ukraine is a party to an ongoing armed conflict. | | |
+| `ukrinform.ua` | NI | media | Ukrinform — Ukrainian National News Agency |
+| | ↳ *note:* Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources. State organisation founded by the State Committee for Television and Radio Broadcasting; predominantly state-funded; no appointment or oversight body independent of the government (State Media Monitor, MJRC, 2026-09-11, label State-Controlled). Ukraine is a party to an ongoing armed conflict. §2.4 criteria 1 and 2. Not-independent non-state source: never counts toward a rating threshold (§3.6). | | |
 | `uni-graz.at` | I | academic | Universität Graz |
 | `uni-koeln.de` | I | academic | Universität zu Köln |
 | `uni-konstanz.de` | I | — | University of Konstanz |
@@ -992,8 +992,6 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `worldsoccer.com` | I | media | World Soccer |
 | `wsj.com` | I | — | The Wall Street Journal |
 | `wyborcza.pl` | I | — | Gazeta Wyborcza |
-| `xinhua.net` | NI | media | Xinhua News Agency (xinhua.net) |
-| | ↳ *note:* Further domain of Xinhua, listed with xinhuanet.com in the compromised-institution registry (independence_registry.py); see xinhuanet.com. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12. | | |
 | `xinhuanet.com` | NI | media | Xinhua News Agency |
 | | ↳ *note:* Ministerial-level public institution directly under the State Council of the People's Republic of China; its president is appointed through the central cadre system. Its 2026 budget describes it as the mouthpiece of the CCP Central Committee and the state's centralised news release organ (State Media Monitor, MJRC, 2026-08-13, updated 2026-08-27, label Captured Public/State-Managed). Also listed in the compromised-institution registry. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12. | | |
 | `yle.fi` | I | — | Yle — Yleisradio (Finnish Broadcasting Company) |
