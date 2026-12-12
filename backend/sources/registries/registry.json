@@ -2,7 +2,7 @@
   "_meta": {
     "description": "GradedFacts Unified Source Registry — all regional and international source registries merged into a single file. Supersedes the individual regional files (us_sources.json, eu_sources.json, ch_sources.json, uk_sources.json, de_sources.json, fr_sources.json, international_sources.json). Methodology: Same tier and independence criteria as the individual registries. Tier: primary = original data or official records produced by the institution; secondary = journalism citing primary sources; tertiary = aggregation or opinion. Independence: not implied by official status — assessed on documented editorial or operational independence from political direction.",
     "version": "2.0.0",
-    "last_updated": "2026-11-30",
+    "last_updated": "2026-12-12",
     "replaces": [
       "us_sources.json",
       "eu_sources.json",
@@ -9020,6 +9020,106 @@
       "independence_note": "US edition of The Independent, same publisher as independent.co.uk. Verified 2026-11-30: og:site_name 'The Independent', page assets served from independent.co.uk.",
       "country": "GB",
       "region": "Europe"
+    },
+    {
+      "name": "dpa Deutsche Presse-Agentur",
+      "domain": "dpa.com",
+      "tier": "secondary",
+      "is_independent": true,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "DE",
+      "region": "Europe",
+      "independence_note": "GmbH owned by about 170 German media companies (newspaper and magazine publishers, broadcasters). The statutes cap a single shareholder at 1.5% of the share capital; public broadcasters together at most 15%, all broadcasters together at most 25% (dpa.com 'Eigentümer & Leitung', no page date, read 2026-12-12). dpa states that it rejects financial contributions from government agencies; project funding 2021-2024 was about EUR 2.3m against about EUR 650m group turnover (0.35%) (dpa.com 'Independence', no page date). No REGISTRY_GOVERNANCE §2.4 criterion met. Checked by Marc 2026-12-12."
+    },
+    {
+      "name": "dpa Deutsche Presse-Agentur (German site)",
+      "domain": "dpa.de",
+      "same_institution_as": "dpa.com",
+      "tier": "secondary",
+      "is_independent": true,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "DE",
+      "region": "Europe",
+      "independence_note": "Further domain of dpa Deutsche Presse-Agentur, same institution as dpa.com (agencies.AGENCY_HOME_DOMAINS)."
+    },
+    {
+      "name": "Keystone-SDA",
+      "domain": "keystone-sda.ch",
+      "tier": "secondary",
+      "is_independent": true,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "CH",
+      "region": "Europe",
+      "independence_note": "Swiss national news agency. Shareholders: APA (Austria Presse Agentur) 30.00%, TX Group (formerly Tamedia) 20.56%, NZZ 7.98%, SRG SSR 7.00%, Media Suisse (Lausanne) 6.84%, other Swiss media and organisations 27.62% (checked by Marc 2026-12-12; same figures as SRF, 2018-05-08). Federal support under Art. 68a para. 1 let. b RTVG / Art. 44a RTVV, at most CHF 4m per year (BAKOM, status 2026-01-01), about 11% of the 2021 turnover of CHF 36m (Federal Council report on postulate Pult 20.3949, 2023-06-02; share computed). Below the §2.4 50% threshold; no ministerial control over editorial decisions documented. No REGISTRY_GOVERNANCE §2.4 criterion met."
+    },
+    {
+      "name": "APA - Austria Presse Agentur",
+      "domain": "apa.at",
+      "tier": "secondary",
+      "is_independent": true,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "AT",
+      "region": "Europe",
+      "independence_note": "Cooperative news agency owned by ten Austrian daily newspapers and the ORF (apa.at 'About APA', no page date, read 2026-12-12). No state shareholding or state funding stated. No REGISTRY_GOVERNANCE §2.4 criterion met. Checked by Marc 2026-12-12."
+    },
+    {
+      "name": "ANSA - Agenzia Nazionale Stampa Associata",
+      "domain": "ansa.it",
+      "tier": "secondary",
+      "is_independent": true,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "IT",
+      "region": "Europe",
+      "independence_note": "Cooperative owned by Italian newspaper publishers (ANSA Corporate 'I Soci': 32 publishers of 43 dailies, page modified 2026-07-27; Professione Reporter 2026-11-17: 26 publishers). Government services contract (Presidenza del Consiglio, Dipartimento per l'Informazione e l'Editoria) of about EUR 6.35m per year against 2025 turnover of EUR 63.4m, about 10% (Professione Reporter 2026-11-17; Il Post 2024-06-23; share computed). Below the §2.4 50% threshold; no documented political direction. No REGISTRY_GOVERNANCE §2.4 criterion met. Checked by Marc 2026-12-12."
+    },
+    {
+      "name": "Agencia EFE",
+      "domain": "efe.com",
+      "tier": "secondary",
+      "is_independent": false,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "ES",
+      "region": "Europe",
+      "affiliation_note": "State-owned news agency: 100% of the share capital is held by SEPI (attached to the Ministry of Finance). The government proposes the president; the board members hold roles in ministries, the Prime Minister's office or SEPI. Public-service compensation was about 64.9% of 2025 net turnover (EUR 58.1m of EUR 89.56m). Meets REGISTRY_GOVERNANCE §2.4 criteria 1 (government oversight) and 2 (more than 50% state funding). A binding newsroom statute exists, and State Media Monitor (MJRC, 2026-09-29, label ISFM) found no sustained state-directed editorial line; the classification rests on the institutional structure, not on content. Not-independent non-state source: never counts toward a rating threshold (§3.6). Checked by Marc 2026-12-12."
+    },
+    {
+      "name": "TASS - Russian News Agency",
+      "domain": "tass.ru",
+      "tier": "secondary",
+      "is_independent": false,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "RU",
+      "region": "Europe",
+      "affiliation_note": "Federal State Unitary Enterprise founded by the Government of the Russian Federation, wholly state-owned. The Government appoints and dismisses the Director General; funding comes mainly from federal budget subsidies whose main line expressly funds coverage of state policy (State Media Monitor, MJRC, 2026-09-08, label State-Controlled). Russia is a party to an ongoing armed conflict. Also listed in the compromised-institution registry (independence_registry.py). Not-independent non-state source: never counts toward a rating threshold (§3.6). Checked by Marc 2026-12-12."
+    },
+    {
+      "name": "TASS - Russian News Agency (English site)",
+      "domain": "tass.com",
+      "same_institution_as": "tass.ru",
+      "tier": "secondary",
+      "is_independent": false,
+      "category": "news_agency",
+      "institution_type": "media",
+      "country": "RU",
+      "region": "Europe",
+      "affiliation_note": "English-language site of TASS, same institution as tass.ru (agencies.AGENCY_HOME_DOMAINS). State-controlled; see tass.ru. Not-independent non-state source: never counts toward a rating threshold (§3.6)."
+    },
+    {
+      "name": "Associated Press (corporate site)",
+      "domain": "ap.org",
+      "same_institution_as": "apnews.com",
+      "tier": "secondary",
+      "is_independent": true,
+      "category": "news_agency",
+      "institution_type": "media",
+      "independence_note": "Corporate website of the Associated Press, same institution as apnews.com (agencies.AGENCY_HOME_DOMAINS)."
     }
   ]
 }

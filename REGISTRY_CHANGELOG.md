@@ -52,6 +52,38 @@ For new entries where no prior classification existed, the old classification is
 
 ---
 
+## 2026-12-12 — Wire agencies: +9 entries (dpa, Keystone-SDA, APA, ANSA, EFE, TASS, ap.org)
+
+Basis: counting rule 8 (Marc decision 2026-12-01): a reprint of a wire-agency report counts for the agency,
+with the agency's registry classification; while an agency is not registered, the outlet's classification
+applies. Before this change only AP (apnews.com), AFP and Reuters were registered, so a TASS reprint in an
+independent outlet still counted as independent. All agencies of `agencies.AGENCY_HOME_DOMAINS` are now
+registered on all their home domains (test `tests/test_agency_registry.py`). Classifications researched by
+Claude with dated sources and approved by Marc on 2026-12-12 (Keystone-SDA shareholders and EFE checked by
+Marc himself). Tier for all: secondary (journalism). `institution_type`: media; `category`: news_agency.
+
+| Domain | Change | Rationale |
+|---|---|---|
+| dpa.com | — / — → secondary / independent | GmbH of about 170 German media companies; statutes cap a single shareholder at 1.5%, broadcasters together at 25%; government project funding 2021–2024 0.35% of turnover (dpa.com "Eigentümer & Leitung" and "Independence", no page date, read 2026-12-12). No §2.4 criterion met. |
+| dpa.de | — / — → secondary / independent, `same_institution_as: dpa.com` | Further domain of the same institution (`AGENCY_HOME_DOMAINS`, §3.5). |
+| keystone-sda.ch | — / — → secondary / independent | Shareholders APA 30.00%, TX Group 20.56%, NZZ 7.98%, SRG SSR 7.00%, Media Suisse 6.84%, others 27.62% (checked by Marc 2026-12-12; same as SRF 2018-05-08). Federal support at most CHF 4m/year (Art. 68a RTVG / 44a RTVV; BAKOM status 2026-01-01), about 11% of 2021 turnover (Federal Council report 2023-06-02; share computed). No §2.4 criterion met. |
+| apa.at | — / — → secondary / independent | Cooperative of ten Austrian daily newspapers and the ORF; no state shareholding or funding stated (apa.at "About APA", no page date). No §2.4 criterion met. |
+| ansa.it | — / — → secondary / independent | Cooperative of Italian publishers (ANSA Corporate "I Soci", modified 2026-07-27: 32 publishers; Professione Reporter 2026-11-17: 26). Government services contract about EUR 6.35m/year vs. 2025 turnover EUR 63.4m, about 10% (Professione Reporter 2026-11-17; Il Post 2024-06-23; share computed). No §2.4 criterion met. |
+| efe.com | — / — → secondary / not independent | 100% state-owned via SEPI (Ministry of Finance); government proposes the president, board of ministry / PM office / SEPI officials; public-service compensation about 64.9% of 2025 net turnover (State Media Monitor, MJRC, 2026-09-29; state ownership also Tribunal de Cuentas No. 978, 2013). §2.4 criteria 1 and 2. MJRC labels EFE ISFM (editorially independent, no state-directed line found); the classification rests on structure, not content. Non-state not-independent: never counts (§3.6). |
+| tass.ru | — / — → secondary / not independent | Federal State Unitary Enterprise founded and wholly owned by the Government of the Russian Federation; government appoints the Director General; funded mainly by federal subsidies whose main line funds coverage of state policy (State Media Monitor, MJRC, 2026-09-08, label State-Controlled). Russia is a party to an ongoing armed conflict; tass.com already in the compromised-institution registry. §2.4 criteria 1, 2, 3. Never counts (§3.6). |
+| tass.com | — / — → secondary / not independent, `same_institution_as: tass.ru` | English site of the same institution (`AGENCY_HOME_DOMAINS`, §3.5). |
+| ap.org | — / — → secondary / independent, `same_institution_as: apnews.com` | Corporate site of the Associated Press, same institution as apnews.com (`AGENCY_HOME_DOMAINS`, §3.5); review 9 finding 7. |
+
+Consistency note (Marc 2026-12-12): Deutsche Welle (dw.com, 100% federal funding) and AFP (afp.com) are
+registered as independent although §2.4 criterion 2 may apply; both are to be reviewed by the same standard
+in the next registry batch. Unchanged until then.
+
+| Field | Value |
+|---|---|
+| Commit | pending (filled in by follow-up commit) |
+
+---
+
 ## 2026-11-30 — State sources follow-up (Claude Code review): FBI, DOJ, Vatican hard
 
 Basis: Claude Code review of the state-sources batch — fbi.gov and justice.gov were marked soft although the
