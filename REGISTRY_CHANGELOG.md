@@ -80,7 +80,7 @@ in the next registry batch. Unchanged until then.
 
 | Field | Value |
 |---|---|
-| Commit | pending (filled in by follow-up commit) |
+| Commit | c4bebbc |
 
 ---
 
