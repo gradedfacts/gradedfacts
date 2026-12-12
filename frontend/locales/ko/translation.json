@@ -79,7 +79,15 @@
     "reason_not_independent": "비독립 — 반영되지 않음",
     "reason_extra_slot": "중립 — 최소 2개의 독립적 출처가 있을 때 추가 1개로만 반영",
     "reason_institution_conflict": "같은 기관이 양쪽에 인용됨 — 반영 안 됨",
-    "old_rule_note": "이전 규칙에 따라 평가되었습니다. 표시된 출처 집계는 현행 규칙을 따릅니다. 최신 평가를 위해 주장을 다시 분석하세요."
+    "old_rule_note": "이전 규칙에 따라 평가되었습니다. 표시된 출처 집계는 현행 규칙을 따릅니다. 최신 평가를 위해 주장을 다시 분석하세요.",
+    "reason_extra_needs_two": "공식 또는 중립 출처 — 독립 출처가 최소 2개 있을 때만 반영됩니다",
+    "reason_extra_place_taken": "공식 또는 중립 출처 — 하나뿐인 추가 자리가 이미 사용되었습니다",
+    "reason_agency_not_countable": "통신사 기사 전재({{param}}) — 통신사가 독립적이지 않아 반영되지 않습니다",
+    "reason_agency_conflict": "통신사({{param}})가 주장의 찬성과 반대 양쪽에 인용됨 — 반영되지 않습니다",
+    "reason_already_counted": "같은 기관이나 통신사가 이 쪽에서 이미 반영되었습니다({{param}})",
+    "reason_duplicate_url": "같은 페이지가 두 번 인용됨 — 한 번만 반영",
+    "reason_not_counted": "반영되지 않음",
+    "counted_in": "반영한 모델: {{legs}}"
   },
   "tier": {
     "primary": "1차",

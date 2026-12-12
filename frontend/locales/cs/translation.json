@@ -79,7 +79,15 @@
     "reason_not_independent": "Není nezávislý — nezapočteno",
     "reason_extra_slot": "Neutrální — započítá se jen jako jeden zdroj navíc vedle alespoň dvou nezávislých",
     "reason_institution_conflict": "Tatáž instituce na obou stranách — nezapočítáno",
-    "old_rule_note": "Hodnoceno podle dřívějšího pravidla. Zobrazený počet zdrojů odpovídá současnému pravidlu. Pro aktuální hodnocení tvrzení analyzujte znovu."
+    "old_rule_note": "Hodnoceno podle dřívějšího pravidla. Zobrazený počet zdrojů odpovídá současnému pravidlu. Pro aktuální hodnocení tvrzení analyzujte znovu.",
+    "reason_extra_needs_two": "Oficiální nebo neutrální zdroj — počítá se jen vedle nejméně dvou nezávislých zdrojů",
+    "reason_extra_place_taken": "Oficiální nebo neutrální zdroj — jediné místo navíc je již obsazeno",
+    "reason_agency_not_countable": "Převzatá agenturní zpráva ({{param}}) — agentura není nezávislá, nezapočítáno",
+    "reason_agency_conflict": "Tisková agentura ({{param}}) uvedena pro i proti tvrzení — nezapočítáno",
+    "reason_already_counted": "Stejná instituce nebo agentura se na této straně již počítá ({{param}})",
+    "reason_duplicate_url": "Stejná stránka uvedena dvakrát — započítána jednou",
+    "reason_not_counted": "Nezapočítáno",
+    "counted_in": "Započítáno u: {{legs}}"
   },
   "tier": {
     "primary": "Primární",

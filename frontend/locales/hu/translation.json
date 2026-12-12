@@ -79,7 +79,15 @@
     "reason_not_independent": "Nem független — nincs beszámítva",
     "reason_extra_slot": "Semleges — csak egyetlen többletforrásként számít, legalább két független mellett",
     "reason_institution_conflict": "Ugyanaz az intézmény mindkét oldalon — nem számít",
-    "old_rule_note": "Korábbi szabály szerint értékelve. A megjelenített forrásszám a jelenlegi szabályt követi. A naprakész értékeléshez elemezze újra az állítást."
+    "old_rule_note": "Korábbi szabály szerint értékelve. A megjelenített forrásszám a jelenlegi szabályt követi. A naprakész értékeléshez elemezze újra az állítást.",
+    "reason_extra_needs_two": "Hivatalos vagy semleges forrás — csak legalább két független forrás mellett számít",
+    "reason_extra_place_taken": "Hivatalos vagy semleges forrás — az egyetlen többlethely már foglalt",
+    "reason_agency_not_countable": "Hírügynökségi anyag átvétele ({{param}}) — az ügynökség nem független, nem számít",
+    "reason_agency_conflict": "Hírügynökség ({{param}}) az állítás mellett és ellen is idézve — nem számít",
+    "reason_already_counted": "Ugyanaz az intézmény vagy ügynökség ezen az oldalon már számít ({{param}})",
+    "reason_duplicate_url": "Ugyanaz az oldal kétszer idézve — egyszer számít",
+    "reason_not_counted": "Nem számít",
+    "counted_in": "Beszámítva: {{legs}}"
   },
   "tier": {
     "primary": "Elsődleges",

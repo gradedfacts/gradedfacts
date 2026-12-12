@@ -79,7 +79,15 @@
     "reason_not_independent": "Bağımsız değil — dahil edilmedi",
     "reason_extra_slot": "Tarafsız — yalnızca en az iki bağımsız kaynağın yanında tek ek kaynak olarak sayılır",
     "reason_institution_conflict": "Aynı kurum her iki tarafta — sayılmadı",
-    "old_rule_note": "Önceki bir kurala göre değerlendirildi. Gösterilen kaynak sayımı mevcut kurala göredir. Güncel bir değerlendirme için iddiayı yeniden analiz edin."
+    "old_rule_note": "Önceki bir kurala göre değerlendirildi. Gösterilen kaynak sayımı mevcut kurala göredir. Güncel bir değerlendirme için iddiayı yeniden analiz edin.",
+    "reason_extra_needs_two": "Resmî veya tarafsız kaynak — yalnızca en az iki bağımsız kaynağın yanında sayılır",
+    "reason_extra_place_taken": "Resmî veya tarafsız kaynak — tek ek yer zaten dolu",
+    "reason_agency_not_countable": "Ajans haberinin yeniden yayımı ({{param}}) — ajans bağımsız değil, sayılmaz",
+    "reason_agency_conflict": "Haber ajansı ({{param}}) iddianın hem lehine hem aleyhine gösterildi — sayılmaz",
+    "reason_already_counted": "Aynı kurum veya ajans bu tarafta zaten sayıldı ({{param}})",
+    "reason_duplicate_url": "Aynı sayfa iki kez gösterildi — bir kez sayıldı",
+    "reason_not_counted": "Sayılmaz",
+    "counted_in": "Sayan: {{legs}}"
   },
   "tier": {
     "primary": "Birincil",

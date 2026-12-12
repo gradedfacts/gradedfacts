@@ -79,7 +79,15 @@
     "reason_not_independent": "Nicht unabhängig – nicht gewertet",
     "reason_extra_slot": "Neutral — zählt nur als eine Zusatzquelle neben mindestens zwei unabhängigen",
     "reason_institution_conflict": "Dieselbe Institution auf beiden Seiten — nicht gezählt",
-    "old_rule_note": "Nach einer früheren Regel bewertet. Die angezeigte Quellenzählung folgt der aktuellen Regel. Für ein aktuelles Urteil die Behauptung neu analysieren."
+    "old_rule_note": "Nach einer früheren Regel bewertet. Die angezeigte Quellenzählung folgt der aktuellen Regel. Für ein aktuelles Urteil die Behauptung neu analysieren.",
+    "reason_extra_needs_two": "Offizielle oder neutrale Quelle — zählt nur neben mindestens zwei unabhängigen Quellen",
+    "reason_extra_place_taken": "Offizielle oder neutrale Quelle — der eine Zusatzplatz ist bereits belegt",
+    "reason_agency_not_countable": "Abdruck einer Agenturmeldung ({{param}}) — die Agentur ist nicht unabhängig, nicht gezählt",
+    "reason_agency_conflict": "Nachrichtenagentur ({{param}}) für und gegen die Behauptung angeführt — nicht gezählt",
+    "reason_already_counted": "Dieselbe Institution oder Agentur zählt auf dieser Seite bereits ({{param}})",
+    "reason_duplicate_url": "Dieselbe Seite doppelt angeführt — einmal gezählt",
+    "reason_not_counted": "Nicht gezählt",
+    "counted_in": "Gezählt bei: {{legs}}"
   },
   "tier": {
     "primary": "Primär",

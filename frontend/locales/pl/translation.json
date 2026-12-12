@@ -79,7 +79,15 @@
     "reason_not_independent": "Zależny — nieuwzględnione",
     "reason_extra_slot": "Neutralne — liczy się tylko jako jedno dodatkowe źródło obok co najmniej dwóch niezależnych",
     "reason_institution_conflict": "Ta sama instytucja po obu stronach — nie liczy się",
-    "old_rule_note": "Oceniono według wcześniejszej zasady. Pokazana liczba źródeł odpowiada obecnej zasadzie. Przeanalizuj twierdzenie ponownie, aby uzyskać aktualną ocenę."
+    "old_rule_note": "Oceniono według wcześniejszej zasady. Pokazana liczba źródeł odpowiada obecnej zasadzie. Przeanalizuj twierdzenie ponownie, aby uzyskać aktualną ocenę.",
+    "reason_extra_needs_two": "Źródło oficjalne lub neutralne — liczy się tylko obok co najmniej dwóch niezależnych źródeł",
+    "reason_extra_place_taken": "Źródło oficjalne lub neutralne — jedyne dodatkowe miejsce jest już zajęte",
+    "reason_agency_not_countable": "Przedruk depeszy agencyjnej ({{param}}) — agencja nie jest niezależna, nie liczy się",
+    "reason_agency_conflict": "Agencja prasowa ({{param}}) przywołana za i przeciw twierdzeniu — nie liczy się",
+    "reason_already_counted": "Ta sama instytucja lub agencja jest już liczona po tej stronie ({{param}})",
+    "reason_duplicate_url": "Ta sama strona przywołana dwukrotnie — liczona raz",
+    "reason_not_counted": "Nie liczy się",
+    "counted_in": "Liczone przez: {{legs}}"
   },
   "tier": {
     "primary": "Podstawowe",

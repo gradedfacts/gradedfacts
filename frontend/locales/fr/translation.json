@@ -79,7 +79,15 @@
     "reason_not_independent": "Pas indépendant — non prise en compte",
     "reason_extra_slot": "Neutre — ne compte que comme unique source supplémentaire, aux côtés d'au moins deux sources indépendantes",
     "reason_institution_conflict": "Même institution citée des deux côtés — non comptée",
-    "old_rule_note": "Évalué selon une règle antérieure. Le décompte des sources affiché suit la règle actuelle. Analysez à nouveau l'affirmation pour obtenir une évaluation à jour."
+    "old_rule_note": "Évalué selon une règle antérieure. Le décompte des sources affiché suit la règle actuelle. Analysez à nouveau l'affirmation pour obtenir une évaluation à jour.",
+    "reason_extra_needs_two": "Source officielle ou neutre — ne compte qu'aux côtés d'au moins deux sources indépendantes",
+    "reason_extra_place_taken": "Source officielle ou neutre — la place supplémentaire est déjà prise",
+    "reason_agency_not_countable": "Reprise d'une dépêche d'agence ({{param}}) — l'agence n'est pas indépendante, non comptée",
+    "reason_agency_conflict": "Agence de presse ({{param}}) citée pour et contre l'affirmation — non comptée",
+    "reason_already_counted": "Même institution ou agence déjà comptée de ce côté ({{param}})",
+    "reason_duplicate_url": "Même page citée deux fois — comptée une fois",
+    "reason_not_counted": "Non comptée",
+    "counted_in": "Comptée par : {{legs}}"
   },
   "tier": {
     "primary": "Primaire",

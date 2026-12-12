@@ -79,7 +79,15 @@
     "reason_not_independent": "Not independent — not counted",
     "reason_extra_slot": "Neutral — counts only as the one extra source alongside at least two independent ones",
     "reason_institution_conflict": "Same institution cited on both sides — not counted",
-    "old_rule_note": "Rated under an earlier rule. The source counts shown follow the current rule. Re-analyse the claim for an up-to-date rating."
+    "old_rule_note": "Rated under an earlier rule. The source counts shown follow the current rule. Re-analyse the claim for an up-to-date rating.",
+    "reason_extra_needs_two": "Official or neutral source — counts only alongside at least two independent sources",
+    "reason_extra_place_taken": "Official or neutral source — the one extra place is already taken",
+    "reason_agency_not_countable": "Reprint of a news agency report ({{param}}) — the agency is not independent, not counted",
+    "reason_agency_conflict": "News agency ({{param}}) cited both for and against the claim — not counted",
+    "reason_already_counted": "Same institution or agency already counted on this side ({{param}})",
+    "reason_duplicate_url": "Same page cited twice — counted once",
+    "reason_not_counted": "Not counted",
+    "counted_in": "Counted in: {{legs}}"
   },
   "tier": {
     "primary": "Primary",

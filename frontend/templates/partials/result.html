@@ -104,6 +104,10 @@
               {% else %}
                 <span class="badge badge-indep" data-i18n="result.independent">Independent</span>
               {% endif %}
+              {% if source.counted_for %}
+                {% set legs = source.counted_for.replace('claude', 'Claude').replace('mistral', 'Mistral').replace(',', ', ') %}
+                <span class="badge badge-counted-in" data-i18n="result.counted_in" data-i18n-options='{"legs": "{{ legs }}"}'>Counted in: {{ legs }}</span>
+              {% endif %}
             </div>
 
             <div class="relevance-row">
@@ -148,7 +152,30 @@
                  target="_blank"
                  rel="noopener noreferrer"
                  title="{{ source.url }}">{{ source.url | domain }}</a>
-              {% if source.tier.value not in ['primary', 'secondary'] %}
+              {% set rc = (source.count_reason or '').split('|', 1) %}
+              {% set rcode = rc[0] %}
+              {% set rparam = rc[1] if rc | length > 1 else '' %}
+              {% if rcode == 'extra_needs_two_independent' %}
+                <span class="badge badge-neutral" data-i18n="result.reason_extra_needs_two">Official or neutral source — counts only alongside at least two independent sources</span>
+              {% elif rcode == 'extra_place_taken' %}
+                <span class="badge badge-neutral" data-i18n="result.reason_extra_place_taken">Official or neutral source — the one extra place is already taken</span>
+              {% elif rcode == 'agency_not_countable' %}
+                <span class="badge badge-not-indep" data-i18n="result.reason_agency_not_countable" data-i18n-options='{"param": "{{ rparam }}"}'>Reprint of a news agency report ({{ rparam }}) — the agency is not independent, not counted</span>
+              {% elif rcode == 'agency_conflict' %}
+                <span class="badge badge-neutral" data-i18n="result.reason_agency_conflict" data-i18n-options='{"param": "{{ rparam }}"}'>News agency ({{ rparam }}) cited both for and against the claim — not counted</span>
+              {% elif rcode == 'institution_conflict' %}
+                <span class="badge badge-neutral" data-i18n="result.reason_institution_conflict">Same institution cited on both sides — not counted</span>
+              {% elif rcode == 'already_counted' %}
+                <span class="badge badge-neutral" data-i18n="result.reason_already_counted" data-i18n-options='{"param": "{{ rparam }}"}'>Same institution or agency already counted on this side ({{ rparam }})</span>
+              {% elif rcode == 'duplicate_url' %}
+                <span class="badge badge-neutral" data-i18n="result.reason_duplicate_url">Same page cited twice — counted once</span>
+              {% elif rcode == 'low_relevance' %}
+                <span class="badge badge-neutral" data-i18n="result.reason_low_relevance">Relevance below 60% — not counted</span>
+              {% elif rcode == 'not_independent' %}
+                <span class="badge badge-not-indep" data-i18n="result.reason_not_independent">Not independent — not counted</span>
+              {% elif rcode == 'not_counted' %}
+                <span class="badge badge-neutral" data-i18n="result.reason_not_counted">Not counted</span>
+              {% elif source.tier.value not in ['primary', 'secondary'] %}
                 {% if source.is_unverified %}
                 <span class="badge badge-unverified" data-i18n="result.reason_unreviewed">Not yet reviewed — not counted</span>
                 {% else %}

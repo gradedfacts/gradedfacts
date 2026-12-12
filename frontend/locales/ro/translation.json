@@ -79,7 +79,15 @@
     "reason_not_independent": "Nu este independent — neluată în calcul",
     "reason_extra_slot": "Neutră — contează doar ca unica sursă suplimentară, alături de cel puțin două independente",
     "reason_institution_conflict": "Aceeași instituție pe ambele părți — nu se ia în calcul",
-    "old_rule_note": "Evaluat după o regulă anterioară. Numărarea surselor afișată urmează regula actuală. Analizați din nou afirmația pentru o evaluare actualizată."
+    "old_rule_note": "Evaluat după o regulă anterioară. Numărarea surselor afișată urmează regula actuală. Analizați din nou afirmația pentru o evaluare actualizată.",
+    "reason_extra_needs_two": "Sursă oficială sau neutră — contează doar alături de cel puțin două surse independente",
+    "reason_extra_place_taken": "Sursă oficială sau neutră — singurul loc suplimentar este deja ocupat",
+    "reason_agency_not_countable": "Preluarea unei știri de agenție ({{param}}) — agenția nu este independentă, nu se numără",
+    "reason_agency_conflict": "Agenție de presă ({{param}}) citată atât pentru, cât și împotriva afirmației — nu se numără",
+    "reason_already_counted": "Aceeași instituție sau agenție se numără deja pe această parte ({{param}})",
+    "reason_duplicate_url": "Aceeași pagină citată de două ori — numărată o dată",
+    "reason_not_counted": "Nu se numără",
+    "counted_in": "Numărată de: {{legs}}"
   },
   "tier": {
     "primary": "Primar",

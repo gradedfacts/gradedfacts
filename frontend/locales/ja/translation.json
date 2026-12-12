@@ -79,7 +79,15 @@
     "reason_not_independent": "非独立 — 算入されません",
     "reason_extra_slot": "中立 — 少なくとも2つの独立した情報源がある場合に、追加の1つとしてのみ数えます",
     "reason_institution_conflict": "同じ機関が両側に引用 — 数えません",
-    "old_rule_note": "以前のルールで評価されました。表示されている情報源の集計は現行ルールに基づいています。最新の評価を得るには、主張を再分析してください。"
+    "old_rule_note": "以前のルールで評価されました。表示されている情報源の集計は現行ルールに基づいています。最新の評価を得るには、主張を再分析してください。",
+    "reason_extra_needs_two": "公的または中立の情報源 — 独立した情報源が2つ以上ある場合にのみ数えます",
+    "reason_extra_place_taken": "公的または中立の情報源 — 1つの追加枠はすでに使われています",
+    "reason_agency_not_countable": "通信社配信記事の転載（{{param}}）— 通信社が独立していないため数えません",
+    "reason_agency_conflict": "通信社（{{param}}）が主張の支持と反証の両方に引用されています — 数えません",
+    "reason_already_counted": "同じ機関または通信社はこの側ですでに数えられています（{{param}}）",
+    "reason_duplicate_url": "同じページが2回引用されています — 1回として数えます",
+    "reason_not_counted": "数えません",
+    "counted_in": "数えたモデル: {{legs}}"
   },
   "tier": {
     "primary": "一次",

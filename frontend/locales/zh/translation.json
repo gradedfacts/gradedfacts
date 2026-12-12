@@ -79,7 +79,15 @@
     "reason_not_independent": "非独立——不计入",
     "reason_extra_slot": "中立——仅在至少有两个独立来源时作为一个额外来源计入",
     "reason_institution_conflict": "同一机构出现在双方——不计入",
-    "old_rule_note": "依据此前的规则评级。所显示的来源计数遵循现行规则。如需最新评级，请重新分析该说法。"
+    "old_rule_note": "依据此前的规则评级。所显示的来源计数遵循现行规则。如需最新评级，请重新分析该说法。",
+    "reason_extra_needs_two": "官方或中立来源——仅在至少有两个独立来源时计入",
+    "reason_extra_place_taken": "官方或中立来源——唯一的额外名额已被占用",
+    "reason_agency_not_countable": "转载通讯社稿件（{{param}}）——该通讯社不独立，不计入",
+    "reason_agency_conflict": "通讯社（{{param}}）既被引用来支持又被引用来反驳该说法——不计入",
+    "reason_already_counted": "同一机构或通讯社在这一方已计入（{{param}}）",
+    "reason_duplicate_url": "同一页面被引用两次——只计入一次",
+    "reason_not_counted": "不计入",
+    "counted_in": "计入方：{{legs}}"
   },
   "tier": {
     "primary": "主要",

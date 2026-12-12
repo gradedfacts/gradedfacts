@@ -79,7 +79,15 @@
     "reason_not_independent": "Ei riippumaton — ei lasketa",
     "reason_extra_slot": "Neutraali — lasketaan vain yhtenä lisälähteenä vähintään kahden riippumattoman rinnalla",
     "reason_institution_conflict": "Sama instituutio molemmilla puolilla — ei laskettu",
-    "old_rule_note": "Arvioitu aiemman säännön mukaan. Näytetty lähdemäärä noudattaa nykyistä sääntöä. Analysoi väite uudelleen saadaksesi ajantasaisen arvion."
+    "old_rule_note": "Arvioitu aiemman säännön mukaan. Näytetty lähdemäärä noudattaa nykyistä sääntöä. Analysoi väite uudelleen saadaksesi ajantasaisen arvion.",
+    "reason_extra_needs_two": "Virallinen tai neutraali lähde — lasketaan vain vähintään kahden riippumattoman lähteen rinnalla",
+    "reason_extra_place_taken": "Virallinen tai neutraali lähde — ainoa lisäpaikka on jo käytetty",
+    "reason_agency_not_countable": "Uutistoimiston sähkeen toisinto ({{param}}) — uutistoimisto ei ole riippumaton, ei lasketa",
+    "reason_agency_conflict": "Uutistoimisto ({{param}}) mainittu sekä väitteen puolesta että vastaan — ei lasketa",
+    "reason_already_counted": "Sama instituutio tai uutistoimisto on jo laskettu tällä puolella ({{param}})",
+    "reason_duplicate_url": "Sama sivu mainittu kahdesti — lasketaan kerran",
+    "reason_not_counted": "Ei lasketa",
+    "counted_in": "Laskettu: {{legs}}"
   },
   "tier": {
     "primary": "Ensisijainen",

@@ -79,7 +79,15 @@
     "reason_not_independent": "Não independente — não considerada",
     "reason_extra_slot": "Neutra — só conta como única fonte adicional, ao lado de pelo menos duas independentes",
     "reason_institution_conflict": "Mesma instituição citada nos dois lados — não contada",
-    "old_rule_note": "Avaliado segundo uma regra anterior. A contagem de fontes apresentada segue a regra atual. Analise novamente a afirmação para obter uma avaliação atualizada."
+    "old_rule_note": "Avaliado segundo uma regra anterior. A contagem de fontes apresentada segue a regra atual. Analise novamente a afirmação para obter uma avaliação atualizada.",
+    "reason_extra_needs_two": "Fonte oficial ou neutra — só conta ao lado de pelo menos duas fontes independentes",
+    "reason_extra_place_taken": "Fonte oficial ou neutra — o lugar adicional já está ocupado",
+    "reason_agency_not_countable": "Reprodução de um despacho de agência ({{param}}) — a agência não é independente, não contada",
+    "reason_agency_conflict": "Agência noticiosa ({{param}}) citada a favor e contra a afirmação — não contada",
+    "reason_already_counted": "A mesma instituição ou agência já é contada deste lado ({{param}})",
+    "reason_duplicate_url": "A mesma página citada duas vezes — contada uma vez",
+    "reason_not_counted": "Não contada",
+    "counted_in": "Contada por: {{legs}}"
   },
   "tier": {
     "primary": "Primário",

@@ -79,7 +79,15 @@
     "reason_not_independent": "Ikke uafhængig — tæller ikke",
     "reason_extra_slot": "Neutral — tæller kun som den ene ekstra kilde sammen med mindst to uafhængige",
     "reason_institution_conflict": "Samme institution på begge sider — ikke talt med",
-    "old_rule_note": "Vurderet efter en tidligere regel. Den viste kildeoptælling følger den nuværende regel. Analysér påstanden igen for en opdateret vurdering."
+    "old_rule_note": "Vurderet efter en tidligere regel. Den viste kildeoptælling følger den nuværende regel. Analysér påstanden igen for en opdateret vurdering.",
+    "reason_extra_needs_two": "Officiel eller neutral kilde — tæller kun sammen med mindst to uafhængige kilder",
+    "reason_extra_place_taken": "Officiel eller neutral kilde — den ene ekstra plads er allerede optaget",
+    "reason_agency_not_countable": "Gengivelse af et bureautelegram ({{param}}) — bureauet er ikke uafhængigt, tælles ikke",
+    "reason_agency_conflict": "Nyhedsbureau ({{param}}) citeret både for og imod påstanden — tælles ikke",
+    "reason_already_counted": "Samme institution eller bureau tælles allerede på denne side ({{param}})",
+    "reason_duplicate_url": "Samme side citeret to gange — tælles én gang",
+    "reason_not_counted": "Tælles ikke",
+    "counted_in": "Talt hos: {{legs}}"
   },
   "tier": {
     "primary": "Primær",

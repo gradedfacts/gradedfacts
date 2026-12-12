@@ -79,7 +79,15 @@
     "reason_not_independent": "Inte oberoende — räknas inte",
     "reason_extra_slot": "Neutral — räknas bara som den enda extra källan tillsammans med minst två oberoende",
     "reason_institution_conflict": "Samma institution på båda sidor — räknas inte",
-    "old_rule_note": "Bedömd enligt en tidigare regel. Den visade källräkningen följer den nuvarande regeln. Analysera påståendet igen för en aktuell bedömning."
+    "old_rule_note": "Bedömd enligt en tidigare regel. Den visade källräkningen följer den nuvarande regeln. Analysera påståendet igen för en aktuell bedömning.",
+    "reason_extra_needs_two": "Officiell eller neutral källa — räknas bara tillsammans med minst två oberoende källor",
+    "reason_extra_place_taken": "Officiell eller neutral källa — den enda extraplatsen är redan tagen",
+    "reason_agency_not_countable": "Återgivning av ett byråtelegram ({{param}}) — byrån är inte oberoende, räknas inte",
+    "reason_agency_conflict": "Nyhetsbyrå ({{param}}) citerad både för och emot påståendet — räknas inte",
+    "reason_already_counted": "Samma institution eller byrå räknas redan på denna sida ({{param}})",
+    "reason_duplicate_url": "Samma sida citerad två gånger — räknas en gång",
+    "reason_not_counted": "Räknas inte",
+    "counted_in": "Räknad av: {{legs}}"
   },
   "tier": {
     "primary": "Primär",

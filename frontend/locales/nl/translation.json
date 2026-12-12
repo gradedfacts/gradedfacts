@@ -79,7 +79,15 @@
     "reason_not_independent": "Niet onafhankelijk — niet meegeteld",
     "reason_extra_slot": "Neutraal — telt alleen als de ene extra bron naast ten minste twee onafhankelijke",
     "reason_institution_conflict": "Dezelfde instelling aan beide kanten — niet meegeteld",
-    "old_rule_note": "Beoordeeld volgens een eerdere regel. De getoonde brontelling volgt de huidige regel. Analyseer de bewering opnieuw voor een actueel oordeel."
+    "old_rule_note": "Beoordeeld volgens een eerdere regel. De getoonde brontelling volgt de huidige regel. Analyseer de bewering opnieuw voor een actueel oordeel.",
+    "reason_extra_needs_two": "Officiële of neutrale bron — telt alleen naast ten minste twee onafhankelijke bronnen",
+    "reason_extra_place_taken": "Officiële of neutrale bron — de ene extra plaats is al bezet",
+    "reason_agency_not_countable": "Overgenomen persbureaubericht ({{param}}) — het persbureau is niet onafhankelijk, niet meegeteld",
+    "reason_agency_conflict": "Persbureau ({{param}}) zowel vóór als tegen de bewering aangehaald — niet meegeteld",
+    "reason_already_counted": "Dezelfde instelling of hetzelfde persbureau telt aan deze kant al mee ({{param}})",
+    "reason_duplicate_url": "Dezelfde pagina twee keer aangehaald — één keer meegeteld",
+    "reason_not_counted": "Niet meegeteld",
+    "counted_in": "Meegeteld bij: {{legs}}"
   },
   "tier": {
     "primary": "Primair",

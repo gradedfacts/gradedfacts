@@ -242,7 +242,15 @@ def _split_counted_sources(sources: list) -> tuple[list, list]:
       - everything else (tertiary, low relevance, hard state sources, other not-independent
         sources, surplus soft state sources) is listed as "not counted".
     Order of the input list is preserved in both outputs.
+
+    Judgments written after migration 0004 carry what the rating counted (cited_by /
+    counted_for / count_reason, Marc 2026-12-12): for those the stored count is shown and
+    nothing is re-derived. The re-derivation below is only the fallback for older judgments.
     """
+    if any(getattr(s, "cited_by", None) for s in sources):
+        counted = [s for s in sources if getattr(s, "counted_for", None)]
+        rest = [s for s in sources if not getattr(s, "counted_for", None)]
+        return counted, rest
     from backend.analysis.engine import STATE_PRESSURE_FIELD
     from backend.sources.evaluator import institution_slot
     from backend.sources.registries import lookup_source_all_registries
