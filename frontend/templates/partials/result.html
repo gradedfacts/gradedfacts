@@ -171,7 +171,7 @@
               {% elif rcode == 'already_counted' %}
                 <span class="badge badge-neutral" data-i18n="result.reason_already_counted" data-i18n-options='{{ {"param": rparam} | tojson }}'>Same institution or agency already counted on this side ({{ rparam }})</span>
               {% elif rcode == 'duplicate_url' %}
-                <span class="badge badge-neutral" data-i18n="result.reason_duplicate_url">Same page cited twice — listed once above</span>
+                <span class="badge badge-neutral" data-i18n="result.reason_duplicate_url">Same page cited twice — assessed once, under its other entry</span>
               {% elif rcode == 'tertiary' %}
                 {% if source.is_unverified %}
                 <span class="badge badge-unverified" data-i18n="result.reason_unreviewed">Not yet reviewed — not counted</span>

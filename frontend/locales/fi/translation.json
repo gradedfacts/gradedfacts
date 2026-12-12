@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "Uutistoimiston sähkeen toisinto ({{param}}) — uutistoimisto ei ole riippumaton, ei lasketa",
     "reason_agency_conflict": "Uutistoimisto ({{param}}) mainittu sekä väitteen puolesta että vastaan — ei lasketa",
     "reason_already_counted": "Sama instituutio tai uutistoimisto on jo laskettu tällä puolella ({{param}})",
-    "reason_duplicate_url": "Sama sivu mainittu kahdesti — lueteltu kerran yllä",
+    "reason_duplicate_url": "Sama sivu mainittu kahdesti — arvioitu kerran, toisen merkinnän kohdalla",
     "reason_not_counted": "Ei lasketa",
     "counted_in": "Laskettu: {{legs}}",
     "group_note": "{{count}} artikkelia — lasketaan kerran mallia kohden",

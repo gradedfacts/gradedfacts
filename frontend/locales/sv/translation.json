@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "Återgivning av ett byråtelegram ({{param}}) — byrån är inte oberoende, räknas inte",
     "reason_agency_conflict": "Nyhetsbyrå ({{param}}) citerad både för och emot påståendet — räknas inte",
     "reason_already_counted": "Samma institution eller byrå räknas redan på denna sida ({{param}})",
-    "reason_duplicate_url": "Samma sida citerad två gånger — listad en gång ovan",
+    "reason_duplicate_url": "Samma sida citerad två gånger — bedömd en gång, under den andra posten",
     "reason_not_counted": "Räknas inte",
     "counted_in": "Räknad av: {{legs}}",
     "group_note": "{{count}} artiklar — räknas en gång per modell",

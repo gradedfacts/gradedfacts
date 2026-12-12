@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "Hírügynökségi anyag átvétele ({{param}}) — az ügynökség nem független, nem számít",
     "reason_agency_conflict": "Hírügynökség ({{param}}) az állítás mellett és ellen is idézve — nem számít",
     "reason_already_counted": "Ugyanaz az intézmény vagy ügynökség ezen az oldalon már számít ({{param}})",
-    "reason_duplicate_url": "Ugyanaz az oldal kétszer idézve — fent egyszer szerepel",
+    "reason_duplicate_url": "Ugyanaz az oldal kétszer idézve — egyszer értékelve, a másik bejegyzésnél",
     "reason_not_counted": "Nem számít",
     "counted_in": "Beszámítva: {{legs}}",
     "group_note": "{{count}} cikk — modellenként egyszer számít",

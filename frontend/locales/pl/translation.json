@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "Przedruk depeszy agencyjnej ({{param}}) — agencja nie jest niezależna, nie liczy się",
     "reason_agency_conflict": "Agencja prasowa ({{param}}) przywołana za i przeciw twierdzeniu — nie liczy się",
     "reason_already_counted": "Ta sama instytucja lub agencja jest już liczona po tej stronie ({{param}})",
-    "reason_duplicate_url": "Ta sama strona przywołana dwukrotnie — wymieniona raz powyżej",
+    "reason_duplicate_url": "Ta sama strona przywołana dwukrotnie — oceniona raz, przy drugim wpisie",
     "reason_not_counted": "Nie liczy się",
     "counted_in": "Liczone przez: {{legs}}",
     "group_note": "Artykuły: {{count}} — liczone raz na model",

@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "통신사 기사 전재({{param}}) — 통신사가 독립적이지 않아 반영되지 않습니다",
     "reason_agency_conflict": "통신사({{param}})가 주장의 찬성과 반대 양쪽에 인용됨 — 반영되지 않습니다",
     "reason_already_counted": "같은 기관이나 통신사가 이 쪽에서 이미 반영되었습니다({{param}})",
-    "reason_duplicate_url": "같은 페이지가 두 번 인용됨 — 위에 한 번만 표시",
+    "reason_duplicate_url": "같은 페이지가 두 번 인용됨 — 다른 항목에서 한 번만 평가",
     "reason_not_counted": "반영되지 않음",
     "counted_in": "반영한 모델: {{legs}}",
     "group_note": "기사 {{count}}건 — 모델별로 한 번만 반영",

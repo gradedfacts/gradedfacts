@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "Reprise d'une dépêche d'agence ({{param}}) — l'agence n'est pas indépendante, non comptée",
     "reason_agency_conflict": "Agence de presse ({{param}}) citée pour et contre l'affirmation — non comptée",
     "reason_already_counted": "Même institution ou agence déjà comptée de ce côté ({{param}})",
-    "reason_duplicate_url": "Même page citée deux fois — listée une fois ci-dessus",
+    "reason_duplicate_url": "Même page citée deux fois — évaluée une seule fois, sous son autre entrée",
     "reason_not_counted": "Non comptée",
     "counted_in": "Comptée par : {{legs}}",
     "group_note": "{{count}} articles — comptés une fois par modèle",

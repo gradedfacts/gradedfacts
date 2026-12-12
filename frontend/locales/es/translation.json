@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "Reproducción de un despacho de agencia ({{param}}) — la agencia no es independiente, no se cuenta",
     "reason_agency_conflict": "Agencia de noticias ({{param}}) citada a favor y en contra de la afirmación — no se cuenta",
     "reason_already_counted": "La misma institución o agencia ya se cuenta en este lado ({{param}})",
-    "reason_duplicate_url": "La misma página citada dos veces — listada una vez arriba",
+    "reason_duplicate_url": "La misma página citada dos veces — evaluada una sola vez, en su otra entrada",
     "reason_not_counted": "No se cuenta",
     "counted_in": "Contada por: {{legs}}",
     "group_note": "{{count}} artículos — se cuentan una vez por modelo",

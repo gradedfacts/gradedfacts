@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "通信社配信記事の転載（{{param}}）— 通信社が独立していないため数えません",
     "reason_agency_conflict": "通信社（{{param}}）が主張の支持と反証の両方に引用されています — 数えません",
     "reason_already_counted": "同じ機関または通信社はこの側ですでに数えられています（{{param}}）",
-    "reason_duplicate_url": "同じページが2回引用されています — 上に1回だけ表示",
+    "reason_duplicate_url": "同じページが2回引用されています — もう一方の項目で1回だけ評価",
     "reason_not_counted": "数えません",
     "counted_in": "数えたモデル: {{legs}}",
     "group_note": "{{count}} 件の記事 — モデルごとに1回として数えます",

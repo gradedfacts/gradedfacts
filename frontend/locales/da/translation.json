@@ -85,7 +85,7 @@
     "reason_agency_not_countable": "Gengivelse af et bureautelegram ({{param}}) — bureauet er ikke uafhængigt, tælles ikke",
     "reason_agency_conflict": "Nyhedsbureau ({{param}}) citeret både for og imod påstanden — tælles ikke",
     "reason_already_counted": "Samme institution eller bureau tælles allerede på denne side ({{param}})",
-    "reason_duplicate_url": "Samme side citeret to gange — vist én gang ovenfor",
+    "reason_duplicate_url": "Samme side citeret to gange — vurderet én gang, under den anden post",
     "reason_not_counted": "Tælles ikke",
     "counted_in": "Talt hos: {{legs}}",
     "group_note": "{{count}} artikler — tælles én gang pr. model",
