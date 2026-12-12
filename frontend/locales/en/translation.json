@@ -85,9 +85,11 @@
     "reason_agency_not_countable": "Reprint of a news agency report ({{param}}) — the agency is not independent, not counted",
     "reason_agency_conflict": "News agency ({{param}}) cited both for and against the claim — not counted",
     "reason_already_counted": "Same institution or agency already counted on this side ({{param}})",
-    "reason_duplicate_url": "Same page cited twice — counted once",
+    "reason_duplicate_url": "Same page cited twice — listed once above",
     "reason_not_counted": "Not counted",
-    "counted_in": "Counted in: {{legs}}"
+    "counted_in": "Counted in: {{legs}}",
+    "group_note": "{{count}} articles — counted once per model",
+    "registry_updated": "Registry updated since this analysis — now:"
   },
   "tier": {
     "primary": "Primary",

@@ -31,7 +31,7 @@
     <p class="board-rationale">{{ judgment.rationale | render_model_badges(lang) | safe }}</p>
 
     {% if sources %}
-    <p class="board-tiles-label" data-i18n="result.evidence_pieces" data-i18n-options='{"count": {{ sources | length }}}'>Evidence counted in the rating ({{ sources | length }})</p>
+    <p class="board-tiles-label" data-i18n="result.evidence_pieces" data-i18n-options='{{ {"count": sources | length} | tojson }}'>Evidence counted in the rating ({{ sources | length }})</p>
     <div class="board-tiles" id="tile-grid">
       {% for source in sources %}
         {# Tile class encodes source quality, not claim direction #}
@@ -70,14 +70,14 @@
 
     <!-- Source list -->
     <div class="card">
-      <p class="panel-heading" data-i18n="result.sources" data-i18n-options='{"count": {{ sources | length }}}'>Sources counted in the rating ({{ sources | length }})</p>
+      <p class="panel-heading" data-i18n="result.sources" data-i18n-options='{{ {"count": sources | length} | tojson }}'>Sources counted in the rating ({{ sources | length }})</p>
       {% if sources %}
       <ul class="source-list">
         {% for group in grouped_sources %}
           {% if group.is_multi %}
           <li class="source-group-header-item">
             <span class="source-group-domain">{{ group.domain }}</span>
-            <span class="source-group-note">{{ group.sources | length }} articles — counts as 1 source for rating threshold</span>
+            <span class="source-group-note" data-i18n="result.group_note" data-i18n-options='{{ {"count": group.sources | length} | tojson }}'>{{ group.sources | length }} articles — counted once per model</span>
           </li>
           {% endif %}
           {% for source in group.sources %}
@@ -106,7 +106,10 @@
               {% endif %}
               {% if source.counted_for %}
                 {% set legs = source.counted_for.replace('claude', 'Claude').replace('mistral', 'Mistral').replace(',', ', ') %}
-                <span class="badge badge-counted-in" data-i18n="result.counted_in" data-i18n-options='{"legs": "{{ legs }}"}'>Counted in: {{ legs }}</span>
+                <span class="badge badge-counted-in" data-i18n="result.counted_in" data-i18n-options='{{ {"legs": legs} | tojson }}'>Counted in: {{ legs }}</span>
+              {% endif %}
+              {% if source.registry_now_tier %}
+                <span class="badge badge-registry-updated"><span data-i18n="result.registry_updated">Registry updated since this analysis — now:</span> <span data-i18n="tier.{{ source.registry_now_tier }}">{{ source.registry_now_tier | capitalize }}</span>, <span data-i18n="result.{{ source.registry_now_label }}">{{ source.registry_now_label.replace('_', ' ') | capitalize }}</span></span>
               {% endif %}
             </div>
 
@@ -141,7 +144,7 @@
 
       {% if not_counted_sources %}
       <details class="not-counted-sources">
-        <summary class="not-counted-summary" data-i18n="result.not_counted_heading" data-i18n-options='{"count": {{ not_counted_sources | length }}}'>Further sources found — not counted ({{ not_counted_sources | length }})</summary>
+        <summary class="not-counted-summary" data-i18n="result.not_counted_heading" data-i18n-options='{{ {"count": not_counted_sources | length} | tojson }}'>Further sources found — not counted ({{ not_counted_sources | length }})</summary>
         <p class="not-counted-note" data-i18n="result.not_counted_note">Listed for transparency only. Tertiary sources (aggregators, Wikipedia, sources not yet reviewed), not-independent sources and sources below 60% relevance do not enter the rating. Exception: at most one official source may count, and only alongside at least two independent sources. Sources rated neutral share this one place with official sources.</p>
         <ul class="source-list not-counted-list">
           {% for source in not_counted_sources %}
@@ -160,15 +163,21 @@
               {% elif rcode == 'extra_place_taken' %}
                 <span class="badge badge-neutral" data-i18n="result.reason_extra_place_taken">Official or neutral source — the one extra place is already taken</span>
               {% elif rcode == 'agency_not_countable' %}
-                <span class="badge badge-not-indep" data-i18n="result.reason_agency_not_countable" data-i18n-options='{"param": "{{ rparam }}"}'>Reprint of a news agency report ({{ rparam }}) — the agency is not independent, not counted</span>
+                <span class="badge badge-not-indep" data-i18n="result.reason_agency_not_countable" data-i18n-options='{{ {"param": rparam} | tojson }}'>Reprint of a news agency report ({{ rparam }}) — the agency is not independent, not counted</span>
               {% elif rcode == 'agency_conflict' %}
-                <span class="badge badge-neutral" data-i18n="result.reason_agency_conflict" data-i18n-options='{"param": "{{ rparam }}"}'>News agency ({{ rparam }}) cited both for and against the claim — not counted</span>
+                <span class="badge badge-neutral" data-i18n="result.reason_agency_conflict" data-i18n-options='{{ {"param": rparam} | tojson }}'>News agency ({{ rparam }}) cited both for and against the claim — not counted</span>
               {% elif rcode == 'institution_conflict' %}
                 <span class="badge badge-neutral" data-i18n="result.reason_institution_conflict">Same institution cited on both sides — not counted</span>
               {% elif rcode == 'already_counted' %}
-                <span class="badge badge-neutral" data-i18n="result.reason_already_counted" data-i18n-options='{"param": "{{ rparam }}"}'>Same institution or agency already counted on this side ({{ rparam }})</span>
+                <span class="badge badge-neutral" data-i18n="result.reason_already_counted" data-i18n-options='{{ {"param": rparam} | tojson }}'>Same institution or agency already counted on this side ({{ rparam }})</span>
               {% elif rcode == 'duplicate_url' %}
-                <span class="badge badge-neutral" data-i18n="result.reason_duplicate_url">Same page cited twice — counted once</span>
+                <span class="badge badge-neutral" data-i18n="result.reason_duplicate_url">Same page cited twice — listed once above</span>
+              {% elif rcode == 'tertiary' %}
+                {% if source.is_unverified %}
+                <span class="badge badge-unverified" data-i18n="result.reason_unreviewed">Not yet reviewed — not counted</span>
+                {% else %}
+                <span class="badge badge-tertiary" data-i18n="result.reason_tertiary">Tertiary — not counted</span>
+                {% endif %}
               {% elif rcode == 'low_relevance' %}
                 <span class="badge badge-neutral" data-i18n="result.reason_low_relevance">Relevance below 60% — not counted</span>
               {% elif rcode == 'not_independent' %}
@@ -187,6 +196,9 @@
                 <span class="badge badge-neutral" data-i18n="result.reason_extra_slot">Neutral — counts only as the one extra source alongside at least two independent ones</span>
               {% else %}
                 <span class="badge badge-not-indep" data-i18n="result.reason_not_independent">Not independent — not counted</span>
+              {% endif %}
+              {% if source.registry_now_tier %}
+                <span class="badge badge-registry-updated"><span data-i18n="result.registry_updated">Registry updated since this analysis — now:</span> <span data-i18n="tier.{{ source.registry_now_tier }}">{{ source.registry_now_tier | capitalize }}</span>, <span data-i18n="result.{{ source.registry_now_label }}">{{ source.registry_now_label.replace('_', ' ') | capitalize }}</span></span>
               {% endif %}
             </div>
             {% if source.excerpt %}
@@ -211,7 +223,7 @@
       <p class="symmetry-stats">
         <span
           data-i18n="trust.symmetry_stats"
-          data-i18n-options='{"left": {{ symmetry_counts.left }}, "right": {{ symmetry_counts.right }}, "none": {{ symmetry_counts.none }}}'
+          data-i18n-options='{{ {"left": symmetry_counts.left, "right": symmetry_counts.right, "none": symmetry_counts.none} | tojson }}'
         >{{ symmetry_counts.left }} linksorientiert · {{ symmetry_counts.right }} rechtsorientiert · {{ symmetry_counts.none }} neutral (letzte 30 Tage)</span>
         — <span data-i18n="symmetry.explanation">Symmetrie bedeutet gleiche Verfahrensstandards, nicht gleiche Resultate.</span>
       </p>
@@ -221,7 +233,7 @@
 
   <!-- ── Revision trail ────────────────────────────────────────────────── -->
   <div class="card" style="margin-top: 1.25rem">
-    <p class="panel-heading" data-i18n="result.history" data-i18n-options='{"count": {{ judgments | length }}}'>Judgment history ({{ judgments | length }})</p>
+    <p class="panel-heading" data-i18n="result.history" data-i18n-options='{{ {"count": judgments | length} | tojson }}'>Judgment history ({{ judgments | length }})</p>
 
     {%- set same_judgments = judgments | selectattr('rating.value', 'equalto', judgment.rating.value) | list %}
     {%- set diff_judgments = judgments | rejectattr('rating.value', 'equalto', judgment.rating.value) | list %}

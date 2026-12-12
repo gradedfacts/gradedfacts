@@ -85,9 +85,11 @@
     "reason_agency_not_countable": "Preluarea unei știri de agenție ({{param}}) — agenția nu este independentă, nu se numără",
     "reason_agency_conflict": "Agenție de presă ({{param}}) citată atât pentru, cât și împotriva afirmației — nu se numără",
     "reason_already_counted": "Aceeași instituție sau agenție se numără deja pe această parte ({{param}})",
-    "reason_duplicate_url": "Aceeași pagină citată de două ori — numărată o dată",
+    "reason_duplicate_url": "Aceeași pagină citată de două ori — listată o dată mai sus",
     "reason_not_counted": "Nu se numără",
-    "counted_in": "Numărată de: {{legs}}"
+    "counted_in": "Numărată de: {{legs}}",
+    "group_note": "{{count}} articole — numărate o dată per model",
+    "registry_updated": "Registru actualizat de la această analiză — acum:"
   },
   "tier": {
     "primary": "Primar",

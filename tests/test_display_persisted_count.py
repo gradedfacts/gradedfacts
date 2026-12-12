@@ -56,6 +56,6 @@ def test_template_has_a_badge_for_every_reason_code():
         "low_relevance", "tertiary", "not_independent", "agency_not_countable", "agency_conflict",
         "institution_conflict", "already_counted", "extra_place_taken", "extra_needs_two_independent",
         "not_counted"}
-    for code in codes - {"tertiary"}:          # tertiary keeps the existing tier-based badge
+    for code in codes:
         assert f"rcode == '{code}'" in html, code
     assert "rcode == 'duplicate_url'" in html

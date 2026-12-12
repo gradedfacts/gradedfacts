@@ -85,9 +85,11 @@
     "reason_agency_not_countable": "Převzatá agenturní zpráva ({{param}}) — agentura není nezávislá, nezapočítáno",
     "reason_agency_conflict": "Tisková agentura ({{param}}) uvedena pro i proti tvrzení — nezapočítáno",
     "reason_already_counted": "Stejná instituce nebo agentura se na této straně již počítá ({{param}})",
-    "reason_duplicate_url": "Stejná stránka uvedena dvakrát — započítána jednou",
+    "reason_duplicate_url": "Stejná stránka uvedena dvakrát — výše uvedena jednou",
     "reason_not_counted": "Nezapočítáno",
-    "counted_in": "Započítáno u: {{legs}}"
+    "counted_in": "Započítáno u: {{legs}}",
+    "group_note": "Články: {{count}} — započítány jednou za model",
+    "registry_updated": "Registr od této analýzy aktualizován — nyní:"
   },
   "tier": {
     "primary": "Primární",

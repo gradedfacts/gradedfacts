@@ -85,9 +85,11 @@
     "reason_agency_not_countable": "إعادة نشر خبر وكالة ({{param}}) — الوكالة غير مستقلة، لا يُحتسب",
     "reason_agency_conflict": "وكالة أنباء ({{param}}) استُشهد بها تأييدًا للادعاء ومعارضةً له — لا يُحتسب",
     "reason_already_counted": "المؤسسة أو الوكالة نفسها محتسبة بالفعل في هذا الجانب ({{param}})",
-    "reason_duplicate_url": "الصفحة نفسها ذُكرت مرتين — احتُسبت مرة واحدة",
+    "reason_duplicate_url": "الصفحة نفسها ذُكرت مرتين — مدرجة مرة واحدة أعلاه",
     "reason_not_counted": "لا يُحتسب",
-    "counted_in": "احتُسب لدى: {{legs}}"
+    "counted_in": "احتُسب لدى: {{legs}}",
+    "group_note": "{{count}} مقالات — تُحتسب مرة واحدة لكل نموذج",
+    "registry_updated": "تم تحديث السجل منذ هذا التحليل — الآن:"
   },
   "tier": {
     "primary": "أساسي",

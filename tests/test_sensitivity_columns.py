@@ -149,8 +149,9 @@ class TestSingleEngineWritePath:
             f"claude_rating {j.claude_rating!r} != rating.value {j.rating.value!r}"
         )
 
-    def test_supports_claim_not_present_defaults_to_true(self):
-        """When supports_claim is absent from the model output, default True is written."""
+    def test_supports_claim_not_present_is_stored_as_contradicting(self):
+        """When supports_claim is absent, False is written — the same side the count uses
+        (engine._status_key, review 2026-12-12; previously True)."""
         sources = [
             {
                 "url": f"https://nosupports-{i}.org/page",
@@ -166,8 +167,8 @@ class TestSingleEngineWritePath:
         stored = captured.get("sources", [])
         assert len(stored) >= 3
         for src in stored:
-            assert src.supports_claim is True, (
-                f"Default supports_claim should be True, got {src.supports_claim!r}"
+            assert src.supports_claim is False, (
+                f"Default supports_claim should be False, got {src.supports_claim!r}"
             )
 
 

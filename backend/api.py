@@ -179,11 +179,31 @@ def _apply_live_registry(source) -> object:
         return source
 
     live_indep = independence_bool(entry["is_independent"])
+    from backend.sources.registries import effective_tier
+
+    if getattr(source, "cited_by", None):
+        # Judgment with a persisted count (migration 0004): show the classification the
+        # rating used. If the registry changed since, add the current one (review 2026-12-12).
+        ns = types.SimpleNamespace()
+        for attr in _SOURCE_PASSTHROUGH:
+            setattr(ns, attr, getattr(source, attr, None))
+        stored_tier = source.tier if isinstance(source.tier, SourceTier) else SourceTier(source.tier)
+        stored_label = source.independence_label or ("independent" if source.is_independent else "not_independent")
+        ns.tier = stored_tier
+        ns.is_independent = source.is_independent
+        ns.independence_label = stored_label
+        ns.affiliation_note = source.affiliation_note or (entry.get("affiliation_note") if not source.is_independent else None)
+        ns.is_unverified = False
+        live_tier = SourceTier(effective_tier(entry))
+        live_label = independence_label(entry["is_independent"])
+        if (live_tier, live_label) != (stored_tier, stored_label):
+            ns.registry_now_tier = live_tier.value
+            ns.registry_now_label = live_label
+        return ns
 
     ns = types.SimpleNamespace()
     for attr in _SOURCE_PASSTHROUGH:
         setattr(ns, attr, getattr(source, attr, None))
-    from backend.sources.registries import effective_tier
     ns.tier = SourceTier(effective_tier(entry))   # neutral is never shown/sorted as primary
     ns.is_independent = live_indep
     ns.independence_label = independence_label(entry["is_independent"])
@@ -245,11 +265,14 @@ def _split_counted_sources(sources: list) -> tuple[list, list]:
 
     Judgments written after migration 0004 carry what the rating counted (cited_by /
     counted_for / count_reason, Marc 2026-12-12): for those the stored count is shown and
-    nothing is re-derived. The re-derivation below is only the fallback for older judgments.
+    nothing is re-derived; rows without cited_by are left out. The re-derivation below is
+    only the fallback for older judgments.
     """
     if any(getattr(s, "cited_by", None) for s in sources):
+        # Rows without cited_by in such a judgment (judgment_id NULL legacy rows) belong to
+        # no count of this judgment and are left out (Marc 2026-12-12, decision a).
         counted = [s for s in sources if getattr(s, "counted_for", None)]
-        rest = [s for s in sources if not getattr(s, "counted_for", None)]
+        rest = [s for s in sources if getattr(s, "cited_by", None) and not getattr(s, "counted_for", None)]
         return counted, rest
     from backend.analysis.engine import STATE_PRESSURE_FIELD
     from backend.sources.evaluator import institution_slot

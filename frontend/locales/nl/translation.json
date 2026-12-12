@@ -85,9 +85,11 @@
     "reason_agency_not_countable": "Overgenomen persbureaubericht ({{param}}) — het persbureau is niet onafhankelijk, niet meegeteld",
     "reason_agency_conflict": "Persbureau ({{param}}) zowel vóór als tegen de bewering aangehaald — niet meegeteld",
     "reason_already_counted": "Dezelfde instelling of hetzelfde persbureau telt aan deze kant al mee ({{param}})",
-    "reason_duplicate_url": "Dezelfde pagina twee keer aangehaald — één keer meegeteld",
+    "reason_duplicate_url": "Dezelfde pagina twee keer aangehaald — hierboven één keer vermeld",
     "reason_not_counted": "Niet meegeteld",
-    "counted_in": "Meegeteld bij: {{legs}}"
+    "counted_in": "Meegeteld bij: {{legs}}",
+    "group_note": "{{count}} artikelen — één keer per model meegeteld",
+    "registry_updated": "Register bijgewerkt sinds deze analyse — nu:"
   },
   "tier": {
     "primary": "Primair",

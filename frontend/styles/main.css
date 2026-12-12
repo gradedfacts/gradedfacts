@@ -365,6 +365,10 @@ a:hover { text-decoration: underline; }
 .badge-tertiary   { background: #f3f4f6; color: #374151; }
 .badge-indep      { background: var(--verified-bg);  color: #15803d; }
 .badge-counted-in { background: transparent; color: var(--text-3); border: 1px solid currentColor; }
+
+.badge-registry-updated { background: transparent; color: var(--text-3); border: 1px solid currentColor;
+  border-style: dashed;
+}
 .badge-not-indep  { background: var(--debunked-bg);  color: #991b1b; }
 .badge-unverified { background: #fef3c7; color: #92400e; }
 

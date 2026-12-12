@@ -55,7 +55,7 @@ from backend.analysis.engine import (
     _verify_temporal_cap,
     _zurich_date,
 
-    source_count_fields,
+    annotate_source_rows,
 )
 from sqlalchemy import func, select as _sa_select, update
 
@@ -762,15 +762,13 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                 affiliation_note=src.get("affiliation_note"),
                 relevance_score=max(0.0, min(1.0, float(src.get("relevance_score") or 0.5))),
                 excerpt=src.get("excerpt"),
-                supports_claim=src.get("supports_claim", True),
+                supports_claim=bool(src.get("supports_claim", False)),
             )
             for src in m_sources
             if src.get("url") or src.get("title")
         ]
-        _seen_keys: set = set()
-        for _row, _src in zip(evaluated_sources, [s for s in m_sources if s.get("url") or s.get("title")]):
-            for _k, _v in source_count_fields(_src, {"mistral": m_status}, _seen_keys).items():
-                setattr(_row, _k, _v)
+        annotate_source_rows(list(zip(evaluated_sources, [s for s in m_sources if s.get("url") or s.get("title")])),
+                             {"mistral": m_status})
         m_rating = _rating_from_data(mistral_data, m_derived, claim_id)
         m_rating, _cap = apply_threshold_caps(m_rating, m_verifying, m_debunking)
         if _cap:
@@ -849,7 +847,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             affiliation_note=src.get("affiliation_note"),
             relevance_score=max(0.0, min(1.0, float(src.get("relevance_score") or 0.5))),
             excerpt=src.get("excerpt"),
-            supports_claim=src.get("supports_claim", True),
+            supports_claim=bool(src.get("supports_claim", False)),
         )
         for src in claude_sources
         if src.get("url") or src.get("title")
@@ -938,14 +936,16 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                 claim_id, mistral_rating,
             )
             mistral_rating = EpistemicRating.SPECULATIVE
-        # Persist Mistral's sources alongside Claude's, deduped by URL.
-        _seen_urls: set[str] = {es.url for es in evaluated_sources}
+        # Persist Mistral's sources alongside Claude's, deduped by URL and side (review
+        # 2026-12-12): the same page cited on the other side is a different source.
+        _seen_urls: set[tuple] = {(es.url, bool(es.supports_claim)) for es in evaluated_sources}
         _mistral_extra: list[EvaluatedSource] = []
         for _src in mistral_sources_eval:
             _url = _src.get("url") or _src.get("title") or ""
-            if not _url or _url in _seen_urls:
+            _mkey = (_url, bool(_src.get("supports_claim", False)))
+            if not _url or _mkey in _seen_urls:
                 continue
-            _seen_urls.add(_url)
+            _seen_urls.add(_mkey)
             _mistral_extra_srcs.append(_src)
             _mistral_extra.append(EvaluatedSource(
                 claim_id=claim_id,
@@ -957,7 +957,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
                 affiliation_note=_src.get("affiliation_note"),
                 relevance_score=max(0.0, min(1.0, float(_src.get("relevance_score") or 0.5))),
                 excerpt=_src.get("excerpt"),
-                supports_claim=_src.get("supports_claim", True),
+                supports_claim=bool(_src.get("supports_claim", False)),
             ))
         evaluated_sources.extend(_mistral_extra)
         logger.warning(
@@ -978,11 +978,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     _statuses = {"claude": claude_status}
     if mistral_status is not None:
         _statuses["mistral"] = mistral_status
-    _seen_keys: set = set()
     _row_srcs = [s for s in claude_sources if s.get("url") or s.get("title")] + _mistral_extra_srcs
-    for _row, _src in zip(evaluated_sources, _row_srcs):
-        for _k, _v in source_count_fields(_src, _statuses, _seen_keys).items():
-            setattr(_row, _k, _v)
+    annotate_source_rows(list(zip(evaluated_sources, _row_srcs)), _statuses)
     session.add_all(evaluated_sources)
 
     # ── Consensus resolution ─────────────────────────────────────────────────

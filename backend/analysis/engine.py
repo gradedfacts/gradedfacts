@@ -255,21 +255,16 @@ COUNTED = "counted"
 
 def _status_key(src: dict) -> tuple:
     """Key of a source in SourceCount.status: (URL, side) — the same side convention as
-    count_sources (missing supports_claim = contradicting)."""
-    return (str(src.get("url") or ""), bool(src.get("supports_claim", False)))
+    count_sources (missing supports_claim = contradicting). A source without URL is keyed by its
+    title, the same value the stored row uses as url."""
+    return (str(src.get("url") or src.get("title") or ""), bool(src.get("supports_claim", False)))
 
 
-def source_count_fields(src: dict, statuses: dict, seen: set) -> dict:
-    """Columns cited_by / counted_for / count_reason for ONE stored EvaluatedSource row.
-
-    statuses: model leg ("claude" / "mistral") → SourceCount.status of that leg (or None).
-    seen: keys already written for this judgment; a second row with the same URL and side
-    (the same source cited twice) is stored as not counted ("duplicate_url")."""
+def _count_fields(src: dict, statuses: dict, duplicate: bool) -> dict:
     key = _status_key(src)
     cited = [leg for leg, st in statuses.items() if st and key in st]
-    if key in seen:
+    if duplicate:
         return {"cited_by": ",".join(cited) or None, "counted_for": None, "count_reason": "duplicate_url"}
-    seen.add(key)
     counted = [leg for leg in cited if statuses[leg][key][0] == COUNTED]
     reason = None
     if cited and not counted:
@@ -277,6 +272,36 @@ def source_count_fields(src: dict, statuses: dict, seen: set) -> dict:
         reason = f"{code}|{param}" if param else code
     return {"cited_by": ",".join(cited) or None, "counted_for": ",".join(counted) or None,
             "count_reason": (reason or None) and reason[:200]}
+
+
+def source_count_fields(src: dict, statuses: dict, seen: set) -> dict:
+    """Columns cited_by / counted_for / count_reason for ONE stored EvaluatedSource row.
+
+    statuses: model leg ("claude" / "mistral") → SourceCount.status of that leg (or None).
+    seen: keys already written for this judgment; a second row with the same key is stored
+    as not counted ("duplicate_url"). Prefer annotate_source_rows, which gives the status to
+    the copy that count_sources actually kept."""
+    key = _status_key(src)
+    dup = key in seen
+    seen.add(key)
+    return _count_fields(src, statuses, dup)
+
+
+def annotate_source_rows(pairs: list, statuses: dict) -> None:
+    """Set cited_by / counted_for / count_reason on stored rows. pairs: (row, source dict).
+
+    The same URL on the same side is one source (_merge_duplicate_urls). Its status goes to
+    the copy the merge kept (same choice, _duplicate_pick_key); the other copies are stored
+    as "duplicate_url" (review 2026-12-12). Sources without URL are never merged."""
+    groups: dict[tuple, list[int]] = {}
+    for i, (_row, src) in enumerate(pairs):
+        if src.get("url"):
+            groups.setdefault(_status_key(src), []).append(i)
+    kept = {k: min(idx, key=lambda i: _duplicate_pick_key(pairs[i][1])) for k, idx in groups.items()}
+    for i, (row, src) in enumerate(pairs):
+        dup = bool(src.get("url")) and kept[_status_key(src)] != i
+        for k, v in _count_fields(src, statuses, dup).items():
+            setattr(row, k, v)
 
 
 def _count_rank(src: dict) -> tuple:
@@ -398,6 +423,16 @@ def _can_count(src: dict) -> bool:
     return independence_bool(raw) or is_soft_state_source(src)
 
 
+def _own_reason(src: dict) -> tuple:
+    """Reason code of a page whose institution/agency place is held by a page that does not
+    count itself: the page's own reason instead of "already counted" (review 2026-12-12)."""
+    if src.get("tier") not in ("primary", "secondary"):
+        return ("tertiary", None)
+    if not _can_count(src):
+        return ("not_independent", None)
+    return ("not_counted", None)
+
+
 MAX_REPRINTS_EXHAUSTIVE = 16   # 2^16 = 65,536 combinations, still fast
 
 
@@ -441,6 +476,12 @@ def _best_reprint_set(avail: list[tuple]) -> list[tuple]:
     return [items[i] for i in best]
 
 
+def _duplicate_pick_key(s: dict) -> tuple:
+    """Which copy of a duplicated URL is kept (_merge_duplicate_urls, annotate_source_rows)."""
+    return (float(s.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE, not _can_count(s), _count_rank(s)[:2],
+            -float(s.get("relevance_score", 0.0)), json.dumps(s, sort_keys=True, default=str))
+
+
 def _merge_duplicate_urls(sources_data: list[dict]) -> list[dict]:
     """The same URL cited more than once on the same side is ONE source (review 7). Kept copy:
     first a copy at/above the relevance threshold, then a copy that can count, then the
@@ -465,9 +506,7 @@ def _merge_duplicate_urls(sources_data: list[dict]) -> list[dict]:
         # the relevance threshold first, then a copy that can count (_can_count), then best
         # counting class/tier (_count_rank),
         # then highest relevance, then full content.
-        best = dict(min(copies, key=lambda s: (float(s.get("relevance_score", 0.0)) < MIN_RELEVANCE_SCORE,
-                                               not _can_count(s), _count_rank(s)[:2], -float(s.get("relevance_score", 0.0)),
-                                               json.dumps(s, sort_keys=True, default=str))))
+        best = dict(min(copies, key=_duplicate_pick_key))
         for field in ("title", "excerpt"):
             parts = sorted({str(s.get(field) or "") for s in copies} - {""})
             best[field] = " | ".join(parts)
@@ -610,7 +649,11 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
                 continue
             key = slot or str(src.get("url") or id(src))
         if key in own[side]:
-            reason[id(src)] = ("already_counted", key[len("agency:"):] if key.startswith("agency:") else key)
+            if _can_count(own[side][key]):
+                reason[id(src)] = ("already_counted", key[len("agency:"):] if key.startswith("agency:") else key)
+            else:
+                # The page holding the place does not count itself: own reason (review 2026-12-12).
+                reason[id(src)] = _own_reason(src)
             continue
         own[side][key] = src
 
@@ -641,19 +684,6 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         selected.extend((t[0], t[3]) for t in chosen)
 
     selected_ids = {id(s) for s, _ in selected}
-    for src in ordered:
-        is_indep_raw = src.get("is_independent", True)
-        logger.warning(
-            "claim %s%s [source eval] url=%r domain=%r tier=%s→%s is_independent=%r(%s) "
-            "relevance=%.2f supports=%s agency=%s %s",
-            claim_id, leg, src.get("url", ""), slot_of[id(src)],
-            src.get("tier", "tertiary"), _tier(src).value, is_indep_raw,
-            "indep" if independence_bool(is_indep_raw) else "NOT-indep",
-            float(src.get("relevance_score", 0.0)), src.get("supports_claim", False),
-            reprint_of[id(src)],
-            "COUNTED" if id(src) in selected_ids else "SKIPPED(%s)" % ":".join(
-                str(x) for x in reason.get(id(src), ("?",)) if x),
-        )
     for _agency, _n_skipped in sorted(agency_skip_count.items()):
         logger.warning("[AGENCY-DEDUP] agency=%s collapsed=%d", _agency, _n_skipped + 1)
 
@@ -717,6 +747,18 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         if id(src) not in selected_ids:
             status.setdefault(_status_key(src), reason.get(id(src), ("not_counted", None)))
 
+    for src in ordered:
+        is_indep_raw = src.get("is_independent", True)
+        logger.warning(
+            "claim %s%s [source eval] url=%r domain=%r tier=%s→%s is_independent=%r(%s) "
+            "relevance=%.2f supports=%s agency=%s %s",
+            claim_id, leg, src.get("url", ""), slot_of[id(src)],
+            src.get("tier", "tertiary"), _tier(src).value, is_indep_raw,
+            "indep" if independence_bool(is_indep_raw) else "NOT-indep",
+            float(src.get("relevance_score", 0.0)), src.get("supports_claim", False),
+            reprint_of[id(src)],
+            ":".join(str(x) for x in status.get(_status_key(src), ("?",)) if x).upper(),
+        )
     return SourceCount(
         verifying_tiers, debunking_tiers, has_independent_qualifying, independent_secondary_verifying,
         ThresholdCount(**side_counts[True]), ThresholdCount(**side_counts[False]),
@@ -2005,7 +2047,7 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
             affiliation_note=src.get("affiliation_note"),
             relevance_score=max(0.0, min(1.0, float(src.get("relevance_score") or 0.5))),
             excerpt=src.get("excerpt"),
-            supports_claim=src.get("supports_claim", True),
+            supports_claim=bool(src.get("supports_claim", False)),
         )
         for src in sources_data
         if src.get("url") or src.get("title")
@@ -2021,10 +2063,8 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
 
     # THE counting rule — one shared function for both pipelines (count_sources above).
     _c = count_sources(sources_data, claim_id=claim_id, leg=" (engine)")
-    _seen_keys: set = set()
-    for _row, _src in zip(evaluated_sources, [s for s in sources_data if s.get("url") or s.get("title")]):
-        for _k, _v in source_count_fields(_src, {"claude": _c.status}, _seen_keys).items():
-            setattr(_row, _k, _v)
+    annotate_source_rows(list(zip(evaluated_sources, [s for s in sources_data if s.get("url") or s.get("title")])),
+                         {"claude": _c.status})
     verifying_tiers, debunking_tiers = _c.verifying_tiers, _c.debunking_tiers
     has_independent_qualifying = _c.has_independent_qualifying
     independent_secondary_verifying_count = _c.independent_secondary_verifying

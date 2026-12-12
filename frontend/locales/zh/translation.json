@@ -85,9 +85,11 @@
     "reason_agency_not_countable": "转载通讯社稿件（{{param}}）——该通讯社不独立，不计入",
     "reason_agency_conflict": "通讯社（{{param}}）既被引用来支持又被引用来反驳该说法——不计入",
     "reason_already_counted": "同一机构或通讯社在这一方已计入（{{param}}）",
-    "reason_duplicate_url": "同一页面被引用两次——只计入一次",
+    "reason_duplicate_url": "同一页面被引用两次——上方只列出一次",
     "reason_not_counted": "不计入",
-    "counted_in": "计入方：{{legs}}"
+    "counted_in": "计入方：{{legs}}",
+    "group_note": "{{count}} 篇文章——每个模型只计入一次",
+    "registry_updated": "此分析后注册表已更新——现为："
   },
   "tier": {
     "primary": "主要",

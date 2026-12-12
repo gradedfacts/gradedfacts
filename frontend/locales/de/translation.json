@@ -85,9 +85,11 @@
     "reason_agency_not_countable": "Abdruck einer Agenturmeldung ({{param}}) — die Agentur ist nicht unabhängig, nicht gezählt",
     "reason_agency_conflict": "Nachrichtenagentur ({{param}}) für und gegen die Behauptung angeführt — nicht gezählt",
     "reason_already_counted": "Dieselbe Institution oder Agentur zählt auf dieser Seite bereits ({{param}})",
-    "reason_duplicate_url": "Dieselbe Seite doppelt angeführt — einmal gezählt",
+    "reason_duplicate_url": "Dieselbe Seite doppelt angeführt — oben einmal aufgeführt",
     "reason_not_counted": "Nicht gezählt",
-    "counted_in": "Gezählt bei: {{legs}}"
+    "counted_in": "Gezählt bei: {{legs}}",
+    "group_note": "{{count}} Artikel — pro Modell einmal gezählt",
+    "registry_updated": "Register seit dieser Analyse aktualisiert — jetzt:"
   },
   "tier": {
     "primary": "Primär",

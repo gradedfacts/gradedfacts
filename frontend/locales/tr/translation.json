@@ -85,9 +85,11 @@
     "reason_agency_not_countable": "Ajans haberinin yeniden yayımı ({{param}}) — ajans bağımsız değil, sayılmaz",
     "reason_agency_conflict": "Haber ajansı ({{param}}) iddianın hem lehine hem aleyhine gösterildi — sayılmaz",
     "reason_already_counted": "Aynı kurum veya ajans bu tarafta zaten sayıldı ({{param}})",
-    "reason_duplicate_url": "Aynı sayfa iki kez gösterildi — bir kez sayıldı",
+    "reason_duplicate_url": "Aynı sayfa iki kez gösterildi — yukarıda bir kez listelendi",
     "reason_not_counted": "Sayılmaz",
-    "counted_in": "Sayan: {{legs}}"
+    "counted_in": "Sayan: {{legs}}",
+    "group_note": "{{count}} makale — model başına bir kez sayılır",
+    "registry_updated": "Kayıt bu analizden sonra güncellendi — şimdi:"
   },
   "tier": {
     "primary": "Birincil",
