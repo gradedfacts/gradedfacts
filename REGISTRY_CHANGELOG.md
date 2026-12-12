@@ -65,7 +65,7 @@ cases individually (§3.4: individual justification per reclassified entry).
 
 | Field | Value |
 |---|---|
-| Commit | pending (filled in by follow-up commit) |
+| Commit | 536d2a9 |
 
 ---
 
