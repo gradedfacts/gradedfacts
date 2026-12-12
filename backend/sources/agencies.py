@@ -49,9 +49,11 @@ _AGENCIES: dict[str, tuple[str, ...]] = {
 # or as a bare slash byline (review 2026-12-12).
 _PAREN_ONLY: frozenset[str] = frozenset({"Anadolu"})
 
-# URLs are not bylines: "https://tass.ru/…", "…/efe/123.html", "example.com/dpa/" (review
-# 2026-12-12). They are removed before matching.
-_URL_RE = re.compile(r"(?i)(?:https?://|www\.)\S+")
+# URLs are not bylines: "https://tass.ru/…", "…/efe/123.html", "example.com/dpa/",
+# "lavanguardia.com/vida/efe" (review 2026-12-12). They are removed before matching; a URL
+# ends at a parenthesis so that "(https://x.de)(dpa)" keeps its byline.
+_URL_RE = re.compile(r"(?i)(?:https?://|www\.)[^\s()]+"            # scheme or www.: up to space/paren
+                     r"|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/[^\s()]*")   # bare domain with a path
 
 # The agencies' OWN websites (Marc 2026-12-01): a page there is the agency's own reporting,
 # never a "reprint" — it takes the agency's institution place and its agency place.
@@ -93,9 +95,10 @@ def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
                                      laut der Nachrichtenagentur dpa
                                      berichtet die Nachrichtenagentur AP
       (3) Slash byline, left side  — "dpa/" at start or after space/pipe/paren
-      (4) Slash byline, right side — "/AFP" before end/space/pipe/paren (not after a digit)
+      (4) Slash byline, right side — "/AFP" before end/space/pipe/paren/,;:/final "." (not after a digit)
       (5) Dateline                 — "MOSCOW, December 12. /TASS/."  "Kyiv /Ukrinform/"
-    Variants in _PAREN_ONLY are used only in (1), in (4) directly before ")" and in (5).
+    Variants in _PAREN_ONLY are used only in (1) directly before ")" or "/", in (4) directly
+    before ")" and in (5).
     """
     def _alts(vs) -> str:
         # Longest variant first so "Associated Press" matches before "AP".
@@ -105,17 +108,20 @@ def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
     free = [v for v in variants if v not in _PAREN_ONLY]
     paren_only = [v for v in variants if v in _PAREN_ONLY]
     parts = [
-        # (1) Parenthetical: opening paren is sufficient; catches (dpa) and (dpa/AFP)
-        r"\(\s*(?:" + alts + r")" + _END,
         # (5) Dateline: whitespace or start, then /AGENCY/
         r"(?:^|(?<=\s))/\s*(?:" + alts + r")\s*/",
     ]
     if paren_only:
+        # (1) for _PAREN_ONLY variants: only directly before ")" or "/" — "(Anadolu)",
+        #     "(Anadolu/dpa)", not "(Anadolu Efes)" or "(Anadolu University)"
+        parts.append(r"\(\s*(?:" + _alts(paren_only) + r")\s*(?=[)/])")
         # (4) for _PAREN_ONLY variants: only as the last name inside parentheses, "(dpa/Anadolu)"
         parts.append(r"(?<!\d)/\s*(?:" + _alts(paren_only) + r")\s*(?=\))")
     if free:
         fa = _alts(free)
         parts += [
+            # (1) Parenthetical: opening paren is sufficient; catches (dpa) and (dpa/AFP)
+            r"\(\s*(?:" + fa + r")" + _END,
             # (2a) "Quelle: dpa"  /  "Source: Reuters"
             r"(?:quelle|source)\s*:\s*(?:" + fa + r")" + _END,
             # (2b) "laut dpa"  /  "laut der Nachrichtenagentur AFP"
@@ -126,9 +132,13 @@ def _build_attribution_re(variants: tuple[str, ...]) -> re.Pattern[str]:
             r"berichtet(?:\s+die)?\s+nachrichtenagentur\s+(?:" + fa + r")" + _END,
             # (3) Slash byline, left side: agency at start or preceded by space/pipe/paren
             r"(?:(?:^|(?<=[\s|(]))(?:" + fa + r")\s*/)",
-            # (4) Slash byline, right side: "/AFP" followed by space, ")", "|" or the end; not
-            #     after a digit ("2020/AP"); "AP Photo" is a photo credit
-            r"(?:(?<!\d)/\s*(?:" + fa + r")(?=\s|\)|$|\|)(?!\s+Photo\b))",
+            # (4) Slash byline, right side, written together ("dpa/TASS"): "/AFP" followed by
+            #     space, ")", "|", ",", ";", ":", a sentence-ending "." (not "AFP.com") or the
+            #     end; not after a digit ("2020/AP"); "AP Photo" is a photo credit
+            r"(?:(?<![\d\s])/\s*(?:" + fa + r")(?=[\s)|,;:]|\.(?!\w)|$)(?!\s+Photo\b))",
+            # (4b) Spaced slash ("dpa / AFP"): only before space, ")", "|" or the end, so that
+            #      "path /AFP, text" is not a byline
+            r"(?:(?<=\s)/\s*(?:" + fa + r")(?=\s|\)|$|\|)(?!\s+Photo\b))",
         ]
     return re.compile(r"(?i)" + "|".join(parts))
 

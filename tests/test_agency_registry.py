@@ -188,3 +188,32 @@ def test_dpa_reprint_with_a_tass_url_still_counts():
 def test_bylines_after_the_url_fix(text, expected):
     from backend.sources.agencies import detect_wire_agencies
     assert detect_wire_agencies("", text) == expected, text
+
+
+
+# ── Review 2026-12-12 (fourth round) ──
+
+@pytest.mark.parametrize("text,expected", [
+    ("Quelle: dpa/TASS.", ("TASS", "dpa")), ("Foto: dpa/TASS, Archiv", ("TASS", "dpa")),
+    ("dpa/AFP: Berlin", ("AFP", "dpa")), ("Quelle: dpa/AFP.", ("AFP", "dpa")), ("Quelle: AFP/EFE;", ("AFP", "EFE")),
+    ("Text(https://x.de)(dpa) - y", ("dpa",)),
+    ("(Anadolu) x", ("Anadolu",)), ("(Anadolu/dpa) x", ("Anadolu", "dpa")),
+    ("Quelle: dpa/AFP.com", ("dpa",)), ("(dpa / TASS)", ("TASS", "dpa")),
+])
+def test_punctuated_bylines_keep_every_agency(text, expected):
+    from backend.sources.agencies import detect_wire_agencies
+    assert detect_wire_agencies("", text) == expected, text
+
+
+def test_dpa_tass_reprint_with_a_full_stop_never_counts():
+    c = eng.count_sources([_reprint("https://www.zeit.de/a", "dpa") | {"excerpt": "Moskau - x. Quelle: dpa/TASS."}])
+    assert c.verifying == ThresholdCount()
+
+
+@pytest.mark.parametrize("text", [
+    "Shane Larkin (Anadolu Efes) scored 30", "(Anadolu University)", "(Anadolu Efes/Fenerbahce)",
+    "siehe example.com/news/efe", "lavanguardia.com/vida/efe",
+])
+def test_other_anadolus_and_bare_domain_paths_are_not_bylines(text):
+    from backend.sources.agencies import detect_wire_agencies
+    assert detect_wire_agencies("", text) == (), text

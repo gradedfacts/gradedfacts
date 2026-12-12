@@ -145,3 +145,10 @@ def test_new_keys_in_every_locale():
         assert d["registry_updated"], loc.name
         assert d["reason_duplicate_url"], loc.name
         assert d["registry_not_listed"], loc.name
+
+
+def test_mistral_sources_without_url_are_not_merged():
+    from backend.analysis.consensus import pick_mistral_extras
+    a = {"title": "Report", "tier": "tertiary", "supports_claim": True}
+    b = {"title": "Report", "tier": "tertiary", "supports_claim": True, "excerpt": "other"}
+    assert pick_mistral_extras([a, b], set()) == [a, b]

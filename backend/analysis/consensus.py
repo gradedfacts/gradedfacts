@@ -472,16 +472,26 @@ class ProcessedSources(NamedTuple):
 def pick_mistral_extras(sources: list[dict], seen: set) -> list[dict]:
     """Mistral sources to store next to Claude's: one per (url, side) not already stored
     (seen), and of several copies the one count_sources keeps (_duplicate_pick_key), so the
-    stored row is the copy the status belongs to (review 2026-12-12). First-seen order."""
+    stored row is the copy the status belongs to (review 2026-12-12). Sources without URL are
+    kept one by one, like count_sources does. First-seen order."""
     groups: dict[tuple, list[dict]] = {}
+    order: list = []                      # group keys, or single URL-less sources, first-seen
     for src in sources:
-        url = src.get("url") or src.get("title") or ""
-        key = (url, bool(src.get("supports_claim", False)))
-        if not url or key in seen:
+        name = src.get("url") or src.get("title") or ""
+        key = (name, bool(src.get("supports_claim", False)))
+        if not name or key in seen:
             continue
-        groups.setdefault(key, []).append(src)
+        if not src.get("url"):
+            order.append(src)             # URL-less sources are never merged (count_sources)
+            continue
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(src)
+    picked = [min(groups[o], key=_duplicate_pick_key) if isinstance(o, tuple) else o for o in order]
     seen.update(groups)
-    return [min(copies, key=_duplicate_pick_key) for copies in groups.values()]
+    seen.update((s.get("title"), bool(s.get("supports_claim", False))) for s in picked if not s.get("url"))
+    return picked
 
 
 def _process_sources(
