@@ -68,7 +68,7 @@ Basis: Claude Code review of a319b77..d8e8231, findings 4, 5, 9, 10, 14 (Marc de
 
 | Field | Value |
 |---|---|
-| Commit | 2874a5a; edited in place by f5295b7 and PENDING_HASH |
+| Commit | 2874a5a; edited in place by f5295b7 and b31b5e9 |
 
 ---
 
