@@ -69,7 +69,7 @@ of tier or independence.
 
 | Field | Value |
 |---|---|
-| Commit | pending (filled in by follow-up commit) |
+| Commit | b8bbc66 |
 
 ---
 

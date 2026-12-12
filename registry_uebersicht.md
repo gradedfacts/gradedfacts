@@ -1,13 +1,13 @@
 # Registry-Übersicht / Registry overview
 
-Generated from `backend/sources/registries/registry.json` (working tree on top of `a06ab72`, Registry Batch E+F) — **888 entries**. Do not edit by hand; regenerate from registry.json.
+Generated from `backend/sources/registries/registry.json` (commit `b8bbc66`, Review follow-ups: byline false positives, impact_replay export, registry fields, tools/registry_overview.py) — **908 entries**. Do not edit by hand; regenerate with `tools/registry_overview.py`.
 
 Columns: domain · independence (I = independent, NI = not independent, neutral) · institution_type · name. For NI entries the `affiliation_note` is shown below the row.
 
-**Blacklisted domains:** none of the registry entries is blacklisted — checked at generation time with the real `is_*_url()` predicates and enforced by `tests/test_evaluator.py::TestBlacklistsNeverOverlapRegistry`. The blacklists themselves are listed separately in the appendix, each marked BLACKLISTED; they are not registry entries.
+**Blacklisted domains:** none of the registry entries is blacklisted — checked at generation time with the real `is_*_url()` predicates (all 5 blacklists) and enforced by `tests/test_evaluator.py::TestBlacklistsNeverOverlapRegistry`. The blacklists themselves are listed separately in the appendix, each marked BLACKLISTED; they are not registry entries.
 
 
-## Primary (322) — I 127 · NI 194 · neutral 1
+## Primary (322) — I 106 · NI 215 · neutral 1
 
 | domain | I/NI/neutral | institution_type | name |
 |---|---|---|---|
@@ -24,15 +24,17 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of Turkey. Not editorially independent. Institutional independence subject to documented political pressure. Primary source for its own rulings and publications, not automatically for contested factual claims. | | |
 | `archives.gov` | I | — | U.S. National Archives and Records Administration (NARA) |
 | `arolsen-archives.org` | I | — | Arolsen Archives — International Center on Nazi Persecution |
-| `assemblee-nationale.fr` | I | — | Assemblée nationale |
-| `assembly.go.kr` | I | — | National Assembly of the Republic of Korea (대한민국 국회) |
+| `assemblee-nationale.fr` | NI | parliament | Assemblée nationale |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
+| `assembly.go.kr` | NI | parliament | National Assembly of the Republic of Korea (대한민국 국회) |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `asz.hu` | NI | audit_office | Állami Számvevőszék (State Audit Office of Hungary) |
-| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure. | | |
+| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review. | | |
 | `auswaertiges-amt.de` | NI | government | Auswärtiges Amt (German Federal Foreign Office) |
 | | ↳ *note:* Official government institution of Germany. Not editorially independent. | | |
 | `avcr.cz` | I | — | AV ČR — Akademie věd České republiky (Czech Academy of Sciences) |
 | `baks.bund.de` | NI | — | Bundesakademie für Sicherheitspolitik (BAKS) |
-| | ↳ *note:* BAKS (Bundesakademie für Sicherheitspolitik) is a federal government training academy under the German Federal Ministry of Defence. Its publications and analyses reflect official German government security policy positions and are not editorially independent. | | |
+| | ↳ *note:* BAKS (Bundesakademie für Sicherheitspolitik) is a federal government training academy under the German Federal Ministry of Defence. Its publications and analyses reflect official German government security policy positions and are not editorially independent. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `bancaditalia.it` | NI | central_bank | Banca d'Italia (Bank of Italy) |
 | | ↳ *note:* Official government institution of Italy. Not editorially independent. | | |
 | `bank.gov.ua` | NI | central_bank | Національний банк України (National Bank of Ukraine) |
@@ -89,7 +91,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of Germany. | | |
 | `bundesregierung.de` | NI | — | Bundesregierung (German Federal Government) |
 | | ↳ *note:* bundesregierung.de is the official website of the German Federal Government (Bundesregierung), operated by the Federal Press Office (Bundespresseamt). Content is produced directly by the Federal Government and its departments and reflects current government policy, press releases, and official statements. Reliable as an authoritative primary source for official German federal government positions, policy announcements, and decisions; not independent of the executive, as content is editorial communications of the governing coalition. | | |
-| `bundestag.de` | I | — | Deutscher Bundestag |
+| `bundestag.de` | NI | parliament | Deutscher Bundestag |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `bundesumweltministerium.de` | NI | government | Bundesumweltministerium (BMUV) |
 | | ↳ *note:* Official government institution of Germany. Not editorially independent. | | |
 | `bundesverfassungsgericht.de` | I | — | Bundesverfassungsgericht (Federal Constitutional Court) |
@@ -108,14 +111,15 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of Romania. Not editorially independent. | | |
 | `ccu.gov.ua` | NI | court | Конституційний Суд України (Constitutional Court of Ukraine) |
 | | ↳ *note:* Official government institution of Ukraine. Party to an ongoing armed conflict; statements on conflict events require independent corroboration. Primary source for its own rulings and publications, not automatically for contested factual claims. | | |
-| `cdep.ro` | I | — | Camera Deputaților — Romanian Chamber of Deputies |
+| `cdep.ro` | NI | parliament | Camera Deputaților — Romanian Chamber of Deputies |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `census.gov` | I | — | US Census Bureau |
 | `ch-info.swiss` | NI | government | Switzerland Info Portal (ch-info.swiss) |
 | | ↳ *note:* Official government institution of Switzerland. | | |
 | `ch.ch` | NI | government | Swiss Federal Portal (ch.ch) |
 | | ↳ *note:* Official government institution of Switzerland. | | |
 | `cia.gov` | NI | government | Central Intelligence Agency (CIA) |
-| | ↳ *note:* Official government institution of the United States. | | |
+| | ↳ *note:* Official government institution of the United States. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `cikrf.ru` | NI | election_authority | Центральная избирательная комиссия РФ (Central Election Commission of Russia) |
 | | ↳ *note:* Official government institution of Russia. State-controlled; party to an ongoing armed conflict; data reliability independently disputed. | | |
 | `climate.gov` | NI | government | NOAA Climate.gov |
@@ -127,8 +131,10 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `cnr.it` | I | — | CNR — Consiglio Nazionale delle Ricerche |
 | `cnrs.fr` | I | — | CNRS — Centre National de la Recherche Scientifique |
 | `coe.int` | I | — | Council of Europe |
-| `congreso.es` | I | — | Congreso de los Diputados — Spanish Congress of Deputies |
-| `congress.gov` | I | — | Congress.gov — US Congressional Records |
+| `congreso.es` | NI | parliament | Congreso de los Diputados — Spanish Congress of Deputies |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
+| `congress.gov` | NI | parliament | Congress.gov — US Congressional Records |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `conseil-constitutionnel.fr` | I | — | Conseil constitutionnel |
 | `consilium.europa.eu` | NI | — | Council of the European Union (consilium.europa.eu) |
 | | ↳ *note:* The Council of the European Union (Council of the EU) is one of the two main legislative bodies of the EU, representing the governments of EU member states. It is a directly political institution: its content represents the negotiated positions of member-state governments and the EU executive machinery. Not independent of EU policy direction — its conclusions, regulations, and directives are the product of member-state government negotiations. Reliable as an authoritative primary source for official EU Council decisions, adopted legislation, Council conclusions, and treaty amendments; not independent of the executive and legislative interests of EU member-state governments. | | |
@@ -144,8 +150,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of Japan. Not editorially independent. | | |
 | `csic.es` | I | — | CSIC — Consejo Superior de Investigaciones Científicas |
 | `cso.ie` | I | — | Central Statistics Office Ireland (CSO) |
-| `csr-in-deutschland.de` | NI | government | CSR in Deutschland (BMAS) |
-| | ↳ *note:* Official government institution of Germany. Not editorially independent. | | |
+| `csr-in-deutschland.de` | NI | other | CSR in Deutschland (BMAS) |
+| | ↳ *note:* Official government institution of Germany. Not editorially independent. Promotional or interest-representation body, not an information authority: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `ctbto.org` | I | — | CTBTO — Comprehensive Nuclear-Test-Ban Treaty Organization |
 | `curia.europa.eu` | I | — | Court of Justice of the EU (CJEU / EuGH) and General Court (EuG) |
 | `cvk.gov.ua` | NI | election_authority | Центральна виборча комісія (Central Election Commission of Ukraine) |
@@ -175,7 +181,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* The European Commission is the EU's political executive body. Commissioners are nominated by member state governments and subject to a political program (agenda) voted by the European Parliament. Press releases, policy proposals, and communications represent the current Commission's political priorities and are not independent analysis. Reliable as the primary source for the authentic text of EU regulations, directives, and decisions; not reliable for independent assessment of those measures. | | |
 | `ecb.europa.eu` | I | — | European Central Bank (ECB) |
 | `echr.coe.int` | I | — | European Court of Human Rights (ECHR / EGMR) |
-| `eduskunta.fi` | I | — | Eduskunta — Finnish Parliament |
+| `eduskunta.fi` | NI | parliament | Eduskunta — Finnish Parliament |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `eeas.europa.eu` | NI | — | European External Action Service (EEAS) |
 | | ↳ *note:* The EEAS is the EU's diplomatic service. It operates under the direct political authority of the High Representative of the Union for Foreign Affairs and Security Policy, who simultaneously serves as a Vice-President of the European Commission. EEAS publications represent official EU foreign policy positions, not independent analysis of international events. | | |
 | `eerstekamer.nl` | NI | parliament | Eerste Kamer (Dutch Senate) |
@@ -188,12 +195,13 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* US federal environmental agency; primary source for EPA actions, regulatory documents, enforcement and datasets. Not independent for claims concerning US government policy, EPA decisions, or politically contested regulation. | | |
 | `europa.eu` | NI | government | European Union Official Portal |
 | | ↳ *note:* Official institution of the European Union. | | |
-| `europarl.europa.eu` | I | — | European Parliament |
+| `europarl.europa.eu` | NI | parliament | European Parliament |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `eurostat.ec.europa.eu` | NI | — | Eurostat — Statistical Office of the European Union |
 | | ↳ *note:* Eurostat is a Directorate-General of the European Commission and thus structurally part of the EU executive. While it follows the European Statistics Code of Practice and professional statistical standards, it operates under the authority of the European Commission and its statistical outputs can, in principle, be influenced by EU institutional priorities. Comparable to a national statistical office embedded within a government ministry rather than an arm's-length agency. Reliable as an authoritative record of official EU-wide statistics; not fully independent of EU policy direction. | | |
 | `fao.org` | I | — | FAO — Food and Agriculture Organization of the United Nations |
 | `fbi.gov` | NI | government | Federal Bureau of Investigation (FBI) |
-| | ↳ *note:* Official government institution of the United States. | | |
+| | ↳ *note:* Official government institution of the United States. Hard state source: listed in the compromised-institution registry (documented political pressure) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `fct.pt` | I | — | FCT — Fundação para a Ciência e a Tecnologia |
 | `federalregister.gov` | I | — | Federal Register |
 | `federalreserve.gov` | I | — | Federal Reserve |
@@ -202,10 +210,9 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `frankfurt.de` | NI | government | City of Frankfurt am Main |
 | | ↳ *note:* Official government institution of Germany. | | |
 | `fred.stlouisfed.org` | I | — | Federal Reserve Economic Data (FRED) |
-| `ft.dk` | I | — | Folketing — Danish Parliament |
+| `ft.dk` | NI | parliament | Folketing — Danish Parliament |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `gao.gov` | I | — | Government Accountability Office |
-| `geschichtewiki.wien.gv.at` | NI | government | Wien Geschichte Wiki (Stadt Wien) |
-| | ↳ *note:* Official government institution of Austria. Not editorially independent. | | |
 | `ghi-dc.org` | I | — | German Historical Institute Washington DC (GHI) |
 | `glarus-sued.ch` | NI | government | Gemeinde Glarus Süd |
 | | ↳ *note:* Official government institution of Switzerland. Not editorially independent. | | |
@@ -234,13 +241,14 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `govt.nz` | NI | government | New Zealand Government Portal (govt.nz) |
 | | ↳ *note:* Official government institution of New Zealand. | | |
 | `gwu.edu` | I | — | George Washington University / National Security Archive |
-| `hellenicparliament.gr` | I | — | Hellenic Parliament (Βουλή των Ελλήνων) |
+| `hellenicparliament.gr` | NI | parliament | Hellenic Parliament (Βουλή των Ελλήνων) |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `hogeraad.nl` | NI | court | Hoge Raad der Nederlanden (Supreme Court of the Netherlands) |
 | | ↳ *note:* Official government institution of Netherlands. Not editorially independent. | | |
 | `house.gov` | NI | parliament | U.S. House of Representatives |
 | | ↳ *note:* Official government institution of the United States. | | |
-| `houseofswitzerland.org` | NI | government | House of Switzerland (Presence Switzerland / EDA) |
-| | ↳ *note:* Official government institution of Switzerland. | | |
+| `houseofswitzerland.org` | NI | other | House of Switzerland (Presence Switzerland / EDA) |
+| | ↳ *note:* Official government institution of Switzerland. Promotional or interest-representation body, not an information authority: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `iaea.org` | I | — | IAEA — International Atomic Energy Agency |
 | `ibge.gov.br` | I | — | IBGE — Instituto Brasileiro de Geografia e Estatística |
 | `icc-cpi.int` | I | — | International Criminal Court (ICC) |
@@ -262,7 +270,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `jfklibrary.org` | neutral | academic | John F. Kennedy Presidential Library |
 | `jsps.go.jp` | I | — | JSPS — Japan Society for the Promotion of Science (日本学術振興会) |
 | `justice.gov` | NI | government | U.S. Department of Justice |
-| | ↳ *note:* Official government institution of the United States. | | |
+| | ↳ *note:* Official government institution of the United States. Hard state source: listed in the compromised-institution registry (documented political pressure) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `kantei.go.jp` | NI | government | 首相官邸 (Prime Minister's Office of Japan) |
 | | ↳ *note:* Official government institution of Japan. Not editorially independent. | | |
 | `kiesraad.nl` | NI | election_authority | Kiesraad (Dutch Electoral Council) |
@@ -277,12 +285,12 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `korkeinoikeus.fi` | NI | court | Korkein oikeus (Supreme Court of Finland) |
 | | ↳ *note:* Official government institution of Finland. Not editorially independent. | | |
 | `kormany.hu` | NI | government | Kormány.hu — Hungarian Government Portal |
-| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure. | | |
+| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review. | | |
 | `kostat.go.kr` | I | statistics_agency | Statistics Korea (통계청) |
 | `kremlin.ru` | NI | government | Kremlin — Russian Presidential Administration |
 | | ↳ *note:* Official Russian presidential administration. State-controlled; party to an ongoing armed conflict; primary source only for official Russian statements, not for contested facts. | | |
 | `ksh.hu` | NI | statistics_agency | Központi Statisztikai Hivatal (Hungarian Central Statistical Office) |
-| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure. | | |
+| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review. | | |
 | `ksrf.ru` | NI | court | Конституционный Суд РФ (Constitutional Court of Russia) |
 | | ↳ *note:* Official government institution of Russia. State-controlled; party to an ongoing armed conflict; data reliability independently disputed. Primary source for its own rulings and publications, not automatically for contested factual claims. | | |
 | `kva.se` | I | — | KVA — Kungliga Vetenskapsakademien (Royal Swedish Academy of Sciences) |
@@ -296,7 +304,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of Germany. Not editorially independent. | | |
 | `mit.edu` | I | — | MIT — Massachusetts Institute of Technology |
 | `mnb.hu` | NI | central_bank | Magyar Nemzeti Bank (Hungarian National Bank) |
-| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure. | | |
+| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review. | | |
 | `mta.hu` | I | — | MTA — Magyar Tudományos Akadémia (Hungarian Academy of Sciences) |
 | `nas.gov.ua` | I | — | National Academy of Sciences of Ukraine (NAN Ukrainy) |
 | `nasa.gov` | NI | government | NASA — National Aeronautics and Space Administration |
@@ -347,26 +355,33 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `osce.org` | I | — | OSCE — Organization for Security and Co-operation in Europe |
 | `pacer.gov` | I | — | PACER — Public Access to Court Electronic Records |
 | `pan.pl` | I | — | PAN — Polska Akademia Nauk |
-| `parlament.ch` | I | — | Swiss Parliament (Parlament.ch) |
+| `parlament.ch` | NI | parliament | Swiss Parliament (Parlament.ch) |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `parlament.gv.at` | NI | parliament | Österreichisches Parlament |
 | | ↳ *note:* Official government institution of Austria. Not editorially independent. | | |
-| `parlament.hu` | I | — | Országgyűlés — Hungarian National Assembly |
-| `parlamento.it` | I | — | Parlamento Italiano |
-| `parlamento.pt` | I | — | Assembleia da República — Portuguese Parliament |
-| `parliament.uk` | I | — | UK Parliament |
+| `parlament.hu` | NI | parliament | Országgyűlés — Hungarian National Assembly |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
+| `parlamento.it` | NI | parliament | Parlamento Italiano |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
+| `parlamento.pt` | NI | parliament | Assembleia da República — Portuguese Parliament |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
+| `parliament.uk` | NI | parliament | UK Parliament |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `pbc.gov.cn` | NI | central_bank | 中国人民银行 (People's Bank of China) |
 | | ↳ *note:* Official government institution of China. State-controlled; data reliability independently disputed. | | |
 | `pkw.gov.pl` | NI | election_authority | Państwowa Komisja Wyborcza (Polish National Electoral Commission) |
 | | ↳ *note:* Official government institution of Poland. Not editorially independent. | | |
 | `portal.ksh.hu` | NI | — | Hungarian Central Statistical Office (KSH — Központi Statisztikai Hivatal) |
-| | ↳ *note:* The Hungarian Central Statistical Office (KSH) has faced documented concerns about restricted institutional independence under the Orbán government. While KSH continues to produce official statistics that largely conform to Eurostat methodological standards, political influence on institutional appointments and methodological choices has been documented by independent researchers and EU bodies. Its data should be cross-referenced with Eurostat harmonised figures where available, particularly on politically sensitive indicators such as migration, poverty, and fiscal data. | | |
+| | ↳ *note:* The Hungarian Central Statistical Office (KSH) has faced documented concerns about restricted institutional independence under the Orbán government. While KSH continues to produce official statistics that largely conform to Eurostat methodological standards, political influence on institutional appointments and methodological choices has been documented by independent researchers and EU bodies. Its data should be cross-referenced with Eurostat harmonised figures where available, particularly on politically sensitive indicators such as migration, poverty, and fiscal data. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review. | | |
 | `portugal.gov.pt` | NI | government | República Portuguesa — Portuguese Government Portal |
 | | ↳ *note:* Official government institution of Portugal. Not editorially independent. | | |
 | `press.un.org` | NI | — | UN Press (United Nations Department of Global Communications) |
 | | ↳ *note:* UN Press is the official communications service of the United Nations Secretariat, operated by the Department of Global Communications. It publishes official UN press releases, summaries of Security Council and General Assembly meetings, resolutions as adopted, and statements by the Secretary-General and senior UN officials. As part of the UN Secretariat, it is structurally subordinate to the Secretary-General and is not editorially independent of the UN's political leadership. It is nonetheless the authoritative primary source for official UN resolutions, meeting records, and institutional statements — content that should be read as representing the formal position of the UN system rather than as independent analysis. | | |
-| `psp.cz` | I | — | PSP — Poslanecká sněmovna (Czech Chamber of Deputies) |
+| `psp.cz` | NI | parliament | PSP — Poslanecká sněmovna (Czech Chamber of Deputies) |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `publications.europa.eu` | I | — | EU Publications Office |
-| `rada.gov.ua` | I | — | Verkhovna Rada — Ukrainian Parliament |
+| `rada.gov.ua` | NI | parliament | Verkhovna Rada — Ukrainian Parliament |
+| | ↳ *note:* Parliament (legislature) of Ukraine. Party to an ongoing armed conflict; statements on conflict events require independent corroboration. Hard state source: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `rechnungshof.gv.at` | NI | audit_office | Rechnungshof (Austrian Court of Audit) |
 | | ↳ *note:* Official government institution of Austria. Not editorially independent. | | |
 | `rechtspraak.nl` | I | — | Rechtspraak — Dutch Courts (De Rechtspraak) |
@@ -382,7 +397,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of Netherlands. Not editorially independent. | | |
 | `riksbank.se` | NI | central_bank | Sveriges Riksbank (Swedish Central Bank) |
 | | ↳ *note:* Official government institution of Sweden. Not editorially independent. | | |
-| `riksdagen.se` | I | — | Riksdagen — Swedish Parliament |
+| `riksdagen.se` | NI | parliament | Riksdagen — Swedish Parliament |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `riksrevisionen.se` | NI | audit_office | Riksrevisionen (Swedish National Audit Office) |
 | | ↳ *note:* Official government institution of Sweden. Not editorially independent. | | |
 | `riss.ru` | NI | think_tank | Russian Institute for Strategic Studies (RISS / РИСИ) |
@@ -403,7 +419,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `sec.gov` | I | — | SEC EDGAR |
 | `seco.admin.ch` | NI | — | SECO — Staatssekretariat für Wirtschaft (Swiss State Secretariat for Economic Affairs) |
 | | ↳ *note:* SECO (Staatssekretariat für Wirtschaft) is Switzerland's State Secretariat for Economic Affairs, a federal government agency within the Federal Department of Economic Affairs, Education and Research (EAER/WBF). It is responsible for Swiss economic policy, labour market regulation, export promotion, trade policy, and bilateral economic agreements. As a federal government agency, SECO is not independent of the Federal Council's political direction; its statistics, reports, and official communications represent official Swiss government positions on economic matters. Its data on Swiss export controls, sanctions implementation, and economic indicators are authoritative primary sources for Swiss federal economic policy. | | |
-| `sejm.gov.pl` | I | — | Sejm Rzeczypospolitej Polskiej — Polish Sejm |
+| `sejm.gov.pl` | NI | parliament | Sejm Rzeczypospolitej Polskiej — Polish Sejm |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `senado.es` | NI | parliament | Senado de España (Spanish Senate) |
 | | ↳ *note:* Official government institution of Spain. Not editorially independent. | | |
 | `senat.cz` | NI | parliament | Senát Parlamentu České republiky (Czech Senate) |
@@ -416,7 +433,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of the United States. | | |
 | `senato.it` | NI | parliament | Senato della Repubblica (Italian Senate) |
 | | ↳ *note:* Official government institution of Italy. Not editorially independent. | | |
-| `shugiin.go.jp` | I | — | House of Representatives Japan (衆議院) |
+| `shugiin.go.jp` | NI | parliament | House of Representatives Japan (衆議院) |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `snb.ch` | I | — | SNB — Schweizerische Nationalbank (Swiss National Bank) |
 | `soumu.go.jp` | NI | election_authority | 総務省 (Ministry of Internal Affairs and Communications of Japan — Elections) |
 | | ↳ *note:* Official government institution of Japan. Not editorially independent. | | |
@@ -445,7 +463,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `stm.dk` | NI | government | Statsministeriet (Danish Prime Minister's Office) |
 | | ↳ *note:* Official government institution of Denmark. Not editorially independent. | | |
 | `stratcomcoe.org` | NI | — | NATO Strategic Communications Centre of Excellence (StratCom CoE) |
-| | ↳ *note:* NATO-accredited Centre of Excellence, governed by a steering committee of NATO member-state representatives. Effectively functions as a NATO body: outputs reflect alliance-consensus positions and are not independent of the political interests of NATO member states. Same classification basis as nato.int. | | |
+| | ↳ *note:* NATO-accredited Centre of Excellence, governed by a steering committee of NATO member-state representatives. Effectively functions as a NATO body: outputs reflect alliance-consensus positions and are not independent of the political interests of NATO member states. Same classification basis as nato.int. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `suomenpankki.fi` | NI | central_bank | Suomen Pankki / Finlands Bank (Bank of Finland) |
 | | ↳ *note:* Official government institution of Finland. Not editorially independent. | | |
 | `supremecourt.gov` | I | — | US Supreme Court |
@@ -472,7 +490,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of Turkey. Not editorially independent. Institutional independence subject to documented political pressure. | | |
 | `turkstat.gov.tr` | NI | — | TÜİK — Türkiye İstatistik Kurumu (Turkish Statistical Institute) |
 | | ↳ *note:* TÜİK (Turkish Statistical Institute) is Turkey's national statistical agency, operating under the Presidency of the Republic of Turkey. Under the Erdoğan government, TÜİK's institutional independence has been severely compromised: methodology changes to the consumer price index (CPI) in 2016 resulted in official inflation figures dramatically diverging from independent estimates (e.g. from the ENAG research group), generating widespread academic and market criticism. The appointment of politically affiliated individuals to key positions and documented instances of methodology revision producing politically convenient outputs mean TÜİK data — particularly on inflation, unemployment, and economic growth — cannot be treated as independent primary statistics. Cross-referencing with IMF Article IV assessments, independent Turkish economists, and international market data is recommended. | | |
-| `tweedekamer.nl` | I | — | Tweede Kamer — Dutch House of Representatives |
+| `tweedekamer.nl` | NI | parliament | Tweede Kamer — Dutch House of Representatives |
+| | ↳ *note:* Parliament (legislature). Its site carries both procedural records (adopted acts, votes, membership) and the positions of the governing majority, which the registry cannot separate by page; therefore not independent (official ≠ independent, REGISTRY_GOVERNANCE §3.6). Soft state source: counts at most once toward a rating threshold, and only alongside ≥2 independent sources. | | |
 | `uae.gov.ae` | NI | — | UAE Government Portal |
 | | ↳ *note:* uae.gov.ae is the official portal of the Government of the United Arab Emirates, operated by the UAE federal government under the authority of the Cabinet and the Federal National Council. The UAE is an absolute monarchy (federal constitutional monarchy) in which political authority is concentrated in the ruling families of the seven emirates, with no democratic accountability and no separation of editorial control between the government and its public communications. Official statistics, policy announcements, and government data published on this portal are primary official records of the UAE government but are not independent of the political direction of the ruling authorities. No opposition political activity or independent media criticism of the ruling families is permitted in the UAE. | | |
 | `ucsb.edu` | I | academic | American Presidency Project (UC Santa Barbara) |
@@ -499,16 +518,18 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `val.se` | NI | election_authority | Valmyndigheten (Swedish Election Authority) |
 | | ↳ *note:* Official government institution of Sweden. Not editorially independent. | | |
 | `valasztas.hu` | NI | election_authority | Nemzeti Választási Iroda (Hungarian National Election Office) |
-| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Institutional independence subject to documented political pressure. | | |
+| | ↳ *note:* Official government institution of Hungary. Not editorially independent. Government change: Péter Magyar was sworn in as Prime Minister on 9 May 2026, ending the Orbán government (Al Jazeera / Euronews, 2026-05-09). The pre-2026 'documented political pressure' classification was lifted on 2026-11-30 (Marc decision, REGISTRY_GOVERNANCE §3.6); soft state source pending an institution-by-institution review. | | |
 | `valtioneuvosto.fi` | NI | government | Valtioneuvosto (Finnish Government) |
 | | ↳ *note:* Official government institution of Finland. Not editorially independent. | | |
 | `vaticanstate.va` | NI | government | Vatican State (Holy See) |
-| | ↳ *note:* Official government institution of the Holy See (Vatican City State). | | |
+| | ↳ *note:* Official government institution of the Holy See (Vatican City State). Hard state source: absolute monarchy — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `vda.lrv.lt` | I | — | Statistics Lithuania — Official Statistics Portal (Oficialiosios statistikos portalas) |
 | `verfassungsschutz.de` | NI | — | Bundesamt für Verfassungsschutz (BfV) |
-| | ↳ *note:* The Bundesamt für Verfassungsschutz (BfV) is Germany's domestic intelligence agency, operating under the authority of the Federal Ministry of the Interior and Community (BMI). It is a federal government agency with no institutional independence from the executive; its threat assessments, surveillance classifications, and annual Verfassungsschutzbericht (report on the protection of the constitution) reflect the priorities and judgments of the supervising ministry and the federal government. BfV assessments of extremist organisations, surveillance targets, and security threats carry significant legal and political weight in Germany and are authoritative primary records of the government's official positions — but they are not independent evaluations and may reflect political considerations in classification decisions. | | |
+| | ↳ *note:* The Bundesamt für Verfassungsschutz (BfV) is Germany's domestic intelligence agency, operating under the authority of the Federal Ministry of the Interior and Community (BMI). It is a federal government agency with no institutional independence from the executive; its threat assessments, surveillance classifications, and annual Verfassungsschutzbericht (report on the protection of the constitution) reflect the priorities and judgments of the supervising ministry and the federal government. BfV assessments of extremist organisations, surveillance targets, and security threats carry significant legal and political weight in Germany and are authoritative primary records of the government's official positions — but they are not independent evaluations and may reflect political considerations in classification decisions. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `vfgh.gv.at` | NI | court | Verfassungsgerichtshof (Austrian Constitutional Court) |
 | | ↳ *note:* Official government institution of Austria. Not editorially independent. | | |
+| `vorarlberg.at` | NI | government | Land Vorarlberg (Amt der Vorarlberger Landesregierung) |
+| | ↳ *note:* Official government institution of Austria (state government of Vorarlberg). Not editorially independent. | | |
 | `vtv.fi` | NI | audit_office | Valtiontalouden tarkastusvirasto (National Audit Office of Finland) |
 | | ↳ *note:* Official government institution of Finland. Not editorially independent. | | |
 | `wfp.org` | I | — | WFP — World Food Programme |
@@ -516,8 +537,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Official government institution of the United States. | | |
 | `who.int` | NI | government | World Health Organization (WHO) |
 | | ↳ *note:* UN specialized agency; member states exercise political direction over mandates and health policy. | | |
-| `wko.at` | NI | government | Wirtschaftskammer Österreich (WKO) |
-| | ↳ *note:* Austrian chamber of commerce — statutory interest representation, not a government authority. | | |
+| `wko.at` | NI | other | Wirtschaftskammer Österreich (WKO) |
+| | ↳ *note:* Austrian chamber of commerce — statutory interest representation, not a government authority. Promotional or interest-representation body, not an information authority: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `worldbank.org` | NI | government | World Bank |
 | | ↳ *note:* International financial institution; major shareholder governments exercise political influence over policy and lending decisions. | | |
 | `yadvashem.org` | I | — | Yad Vashem — World Holocaust Remembrance Center |
@@ -526,13 +547,13 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `ysk.gov.tr` | NI | election_authority | Yüksek Seçim Kurulu (Supreme Electoral Council of Turkey) |
 | | ↳ *note:* Official government institution of Turkey. Not editorially independent. Institutional independence subject to documented political pressure. | | |
 | `zms.bundeswehr.de` | NI | government | Zentrum für Militärgeschichte und Sozialwissenschaften der Bundeswehr (ZMSBw) |
-| | ↳ *note:* Official government institution of Germany. Not editorially independent. | | |
+| | ↳ *note:* Official government institution of Germany. Not editorially independent. Hard state source (intelligence / strategic communication: influence operations are part of the mandate) — never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 
-## Secondary (376) — I 281 · NI 47 · neutral 48
+## Secondary (391) — I 285 · NI 58 · neutral 48
 
 | domain | I/NI/neutral | institution_type | name |
 |---|---|---|---|
-| `aa.com.tr` | NI | government | Anadolu Agency |
+| `aa.com.tr` | NI | media | Anadolu Agency |
 | | ↳ *note:* Turkish state news agency; usable as an agency/secondary source but not independent on Turkish government interests or geopolitical conflict situations (analogous to RT/TRT/CGTN). | | |
 | `aargauerzeitung.ch` | I | media | Aargauer Zeitung |
 | `abc7ny.com` | I | media | ABC7 New York |
@@ -545,7 +566,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Dutch Advisory Council on Migration; government-appointed advisory body, not editorially independent. | | |
 | `aeaweb.org` | I | academic | American Economic Association (AEA) |
 | `aerztederwelt.org` | I | ngo | Ärzte der Welt (Doctors of the World Germany) |
-| `afp.com` | I | — | Agence France-Presse (AFP) |
+| `afp.com` | I | media | Agence France-Presse (AFP) |
 | `agora-energiewende.de` | I | — | Agora Energiewende |
 | `aip.org` | I | academic | American Institute of Physics |
 | `ajpmonline.org` | I | academic | American Journal of Public Health (AJPH) |
@@ -564,6 +585,10 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `amnesty.de` | I | — | Amnesty International Deutschland |
 | `amnesty.nl` | I | ngo | Amnesty International Netherlands |
 | `amnesty.org` | I | — | Amnesty International |
+| `anadoluajansi.com.tr` | NI | media | Anadolu Ajansı (Turkish site) |
+| | ↳ *note:* Further domain of Anadolu Agency, listed with aa.com.tr in the compromised-institution registry (independence_registry.py); same classification as aa.com.tr. | | |
+| `ansa.it` | I | media | ANSA - Agenzia Nazionale Stampa Associata |
+| `apa.at` | I | media | APA - Austria Presse Agentur |
 | `apnews.com` | I | — | Associated Press |
 | `ard.de` | I | — | ARD |
 | `armywarcollege.edu` | NI | academic | U.S. Army War College |
@@ -643,12 +668,15 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `dpa-factchecking.com` | I | media | dpa Faktenfinder |
 | `dr.dk` | I | — | DR — Danmarks Radio |
 | `duke.edu` | I | academic | Duke University |
-| `dw.com` | I | — | Deutsche Welle (DW) |
+| `dw.com` | NI | media | Deutsche Welle (DW) |
+| | ↳ *note:* Deutsche Welle is a public-law broadcasting institution of the Federal Republic (gemeinnützige Anstalt des öffentlichen Rechts, Deutsche-Welle-Gesetz §1) funded by an annual federal grant set in the federal budget law (DWG §45; federal budget, culture and media commissioner), i.e. essentially 100% direct state funding. The DWG grants self-administration, no state supervision of content (§61, legal supervision only §62) and forbids third-party influence on programmes (§9(5)); DW is an IFCN signatory. Reclassified 2026-12-12 from independent to not independent: REGISTRY_GOVERNANCE §2.4 criterion 2 (more than 50% state funding) is met; the statutory distance from the state is documented here but does not remove the structural financial dependency (same basis as france24.com, rfi.fr). Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12. | | |
 | `earth.org` | neutral | media | earth.org |
 | `easyvote.ch` | I | ngo | easyvote (Dachverband Schweizer Jugendparlamente) |
 | `economiesuisse.ch` | NI | ngo | economiesuisse |
 | | ↳ *note:* Swiss business federation; major employer association and business lobby. | | |
 | `economist.com` | I | — | The Economist |
+| `efe.com` | NI | media | Agencia EFE |
+| | ↳ *note:* State-owned news agency: 100% of the share capital is held by SEPI (attached to the Ministry of Finance). The government proposes the president; the board members hold roles in ministries, the Prime Minister's office or SEPI. Public-service compensation was about 64.9% of 2025 net turnover (EUR 58.1m of EUR 89.56m). Meets REGISTRY_GOVERNANCE §2.4 criteria 1 (government oversight) and 2 (more than 50% state funding). A binding newsroom statute exists, and State Media Monitor (MJRC, 2026-09-29, label ISFM) found no sustained state-directed editorial line; the classification rests on the institutional structure, not on content. Not-independent non-state source: never counts toward a rating threshold (§3.6). Checked by Marc 2026-12-12. | | |
 | `ekonomifakta.se` | neutral | academic | Ekonomifakta |
 | `elmundo.es` | I | — | El Mundo |
 | `elpais.com` | I | — | El País |
@@ -712,6 +740,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `hertie-school.org` | I | — | Hertie School Berlin |
 | `hirado.hu` | NI | media | Hirado.hu (MTVA) |
 | | ↳ *note:* Hungarian state media (MTVA); editorially controlled by the Hungarian government. | | |
+| `hlz.hessen.de` | I | government | Hessische Landeszentrale für politische Bildung (HLZ) |
 | `hromadske.ua` | I | — | Hromadske — Громадське телебачення |
 | `hrw.org` | I | — | Human Rights Watch (HRW) |
 | `hs.fi` | I | — | Helsingin Sanomat |
@@ -784,6 +813,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `ncbi.nlm.nih.gov` | I | — | PubMed / NCBI — National Center for Biotechnology Information (NIH) |
 | `ndr.de` | I | media | NDR |
 | `nejm.org` | I | academic | New England Journal of Medicine (NEJM) |
+| `news18.com` | NI | media | News18 (Network18 Media & Investments) |
+| | ↳ *note:* Network18 is majority-owned (56.89%) by Reliance Industries (Mukesh Ambani) since 2014. Documented editorial interference after the takeover: the CNN-IBN editor-in-chief resigned citing management interference, and coverage of Reliance critics was curtailed. Verified 2026-11-30 (Wikipedia: Network18 Group). | | |
 | `news24.com` | I | media | News24 |
 | `newsweek.com` | I | media | Newsweek |
 | `newyorker.com` | I | media | The New Yorker |
@@ -835,6 +866,9 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `rfi.fr` | NI | media | Radio France Internationale (RFI) |
 | | ↳ *note:* RFI is part of France Médias Monde, a public company under French state control that also owns France 24 (see france24.com: 100% of the budget through state appropriations). Its editorial charter provides formal independence protections, but structural independence from the French state cannot be assumed; French foreign-policy coverage should be cross-referenced with independent sources. | | |
 | `rhg.com` | neutral | think_tank | Rhodium Group |
+| `ria.ru` | NI | media | RIA Novosti (Rossiya Segodnya) |
+| | ↳ *note:* RIA Novosti is a service of Rossiya Segodnya, a Federal State Unitary Enterprise wholly owned by the Russian Federation (founder rights: Ministry of Digital Development); the President appoints and dismisses the Director General (Decree No. 894, 2013-12-09); financed almost entirely by federal subsidies (State Media Monitor, MJRC, 2026-09-06, updated 2026-09-14, label State-Controlled). Russia is a party to an ongoing armed conflict. Also listed in the compromised-institution registry. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12. | | |
+| `rnz.co.nz` | I | media | RNZ (Radio New Zealand) |
 | `rollcall.com` | I | media | Roll Call |
 | `rollingstone.de` | I | media | Rolling Stone (DE) |
 | `rosalux.de` | NI | — | Rosa-Luxemburg-Stiftung |
@@ -887,6 +921,10 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `tagesspiegel.de` | I | media | Der Tagesspiegel |
 | `tamu.edu` | I | academic | Texas A&M University |
 | `tandfonline.com` | I | — | Taylor & Francis (Tandfonline) |
+| `tass.com` | NI | media | TASS - Russian News Agency (English site) |
+| | ↳ *note:* English-language site of TASS: og:site_name 'TASS', title 'TASS Russian News Agency', footer '© TASS, Russian news agency', header link 'RU' to tass.ru (tass.com, read 2026-12-12); same institution as tass.ru. State-controlled; see tass.ru. Not-independent non-state source: never counts toward a rating threshold (§3.6). | | |
+| `tass.ru` | NI | media | TASS - Russian News Agency |
+| | ↳ *note:* Federal State Unitary Enterprise founded by the Government of the Russian Federation, wholly state-owned. The Government appoints and dismisses the Director General; funding comes mainly from federal budget subsidies whose main line expressly funds coverage of state policy (State Media Monitor, MJRC, 2026-09-08, label State-Controlled). Russia is a party to an ongoing armed conflict. Also listed in the compromised-institution registry (independence_registry.py). Not-independent non-state source: never counts toward a rating threshold (§3.6). Checked by Marc 2026-12-12. | | |
 | `taxfoundation.org` | neutral | think_tank | Tax Foundation |
 | `taxnotes.com` | neutral | media | Tax Notes |
 | `taxpolicycenter.org` | neutral | think_tank | Tax Policy Center (Urban Institute / Brookings) |
@@ -897,6 +935,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `telex.hu` | I | — | Telex |
 | `terrorism-info.org.il` | NI | think_tank | Meir Amit Intelligence and Terrorism Information Center |
 | | ↳ *note:* Staffed largely by former Israeli intelligence and military officials; outputs reflect the Israeli security establishment's perspective on conflict actors rather than independent nonpartisan research. | | |
+| `the-independent.com` | I | media | The Independent (US edition) |
 | `theatlantic.com` | I | media | The Atlantic |
 | `thebridge.in` | I | media | The Bridge |
 | `theconversation.com` | I | media | The Conversation |
@@ -915,8 +954,10 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `uchicago.edu` | I | academic | University of Chicago |
 | `uclawsf.edu` | I | academic | UC Law San Francisco |
 | `ucpress.edu` | I | academic | University of California Press |
+| `ukrinform.net` | NI | media | Ukrinform (English site) |
+| | ↳ *note:* English edition of Ukrinform (ukrinform.net 'Information on Agency', read 2026-12-12: 'the only national news agency of Ukraine'); see ukrinform.ua. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12. | | |
 | `ukrinform.ua` | NI | — | Ukrinform — Ukrainian National News Agency |
-| | ↳ *note:* Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources. | | |
+| | ↳ *note:* Ukrinform is the official Ukrainian state news agency, founded in 1918 and operating under the authority of the Ukrainian state. It is fully state-owned and funded, and its editorial line represents official Ukrainian government positions. Under wartime conditions since February 2022, Ukrinform functions as a primary vehicle for official Ukrainian government communications, including wartime operational updates, casualty claims, and territorial situation reports. While it provides primary official Ukrainian government information, it is not editorially independent of the Ukrainian executive, and its reporting on the war — particularly on military operations, casualty counts, and territorial control — should be cross-referenced with independent sources. State organisation founded by the State Committee for Television and Radio Broadcasting; predominantly state-funded; no appointment or oversight body independent of the government (State Media Monitor, MJRC, 2026-09-11, label State-Controlled). Ukraine is a party to an ongoing armed conflict. | | |
 | `uni-graz.at` | I | academic | Universität Graz |
 | `uni-koeln.de` | I | academic | Universität zu Köln |
 | `uni-konstanz.de` | I | — | University of Konstanz |
@@ -925,6 +966,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `usnews.com` | I | media | U.S. News & World Report |
 | `valdaiclub.com` | NI | think_tank | Valdai Discussion Club |
 | | ↳ *note:* Forum and publication functioning as a mouthpiece for the Russian foreign-policy elite; outputs consistently reflect official Russian state positioning on conflict topics rather than independent nonpartisan analysis. | | |
+| `vaterland.li` | NI | media | Liechtensteiner Vaterland (Vaduzer Medienhaus AG) |
+| | ↳ *note:* Historically the official newspaper of the Patriotic Union (VU) party; the publisher Vaduzer Medienhaus AG has remained close to the VU (stated intent of political neutrality since 2023). Party-affiliated publication. Verified 2026-11-30 (Wikipedia: Liechtensteiner Vaterland). | | |
 | `vcu.edu` | I | academic | Virginia Commonwealth University |
 | `vdeminstitute.org` | I | — | V-Dem Institute (Varieties of Democracy — University of Gothenburg) |
 | `verfassungsblog.de` | I | academic | Verfassungsblog |
@@ -949,6 +992,10 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `worldsoccer.com` | I | media | World Soccer |
 | `wsj.com` | I | — | The Wall Street Journal |
 | `wyborcza.pl` | I | — | Gazeta Wyborcza |
+| `xinhua.net` | NI | media | Xinhua News Agency (xinhua.net) |
+| | ↳ *note:* Further domain of Xinhua, listed with xinhuanet.com in the compromised-institution registry (independence_registry.py); see xinhuanet.com. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12. | | |
+| `xinhuanet.com` | NI | media | Xinhua News Agency |
+| | ↳ *note:* Ministerial-level public institution directly under the State Council of the People's Republic of China; its president is appointed through the central cadre system. Its 2026 budget describes it as the mouthpiece of the CCP Central Committee and the state's centralised news release organ (State Media Monitor, MJRC, 2026-08-13, updated 2026-08-27, label Captured Public/State-Managed). Also listed in the compromised-institution registry. Not-independent non-state source: never counts toward a rating threshold (§3.6). Decision Marc 2026-12-12. | | |
 | `yle.fi` | I | — | Yle — Yleisradio (Finnish Broadcasting Company) |
 | `zdf.de` | I | media | ZDF (Zweites Deutsches Fernsehen) |
 | `zdfheute.de` | I | media | ZDFheute |
@@ -956,7 +1003,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `zentralplus.ch` | I | media | zentralplus |
 | `zois-berlin.de` | neutral | academic | ZOiS Berlin |
 
-## Tertiary (190) — I 1 · NI 53 · neutral 136
+## Tertiary (195) — I 5 · NI 53 · neutral 137
 
 | domain | I/NI/neutral | institution_type | name |
 |---|---|---|---|
@@ -980,6 +1027,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `anthropic.com` | NI | company | Anthropic |
 | | ↳ *note:* Corporate source; not editorially independent. | | |
 | `anwalt.org` | neutral | other | anwalt.org |
+| `ap.org` | I | media | Associated Press (corporate site) |
 | `artificialintelligenceact.eu` | neutral | aggregator | Artificial Intelligence Act (artificialintelligenceact.eu) |
 | `austria-forum.org` | neutral | aggregator | Austria-Forum |
 | `axis-intelligence.com` | neutral | media | Axis Intelligence |
@@ -1017,6 +1065,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `dasfinanzen.de` | neutral | media | Das Finanzen |
 | `dewiki.de` | neutral | aggregator | dewiki.de (Wikipedia mirror) |
 | `documentcloud.org` | neutral | aggregator | DocumentCloud |
+| `dpa.com` | I | media | dpa Deutsche Presse-Agentur |
+| `dpa.de` | I | media | dpa Deutsche Presse-Agentur (German site) |
 | `ebco-beoc.org` | neutral | ngo | European Bureau for Conscientious Objection (EBCO) |
 | `ebsco.com` | neutral | aggregator | EBSCO |
 | `eclear.com` | NI | company | eClear |
@@ -1047,6 +1097,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `futurism.com` | neutral | media | futurism.com |
 | `garfors.com` | neutral | media | Garfors (travel blog) |
 | `georank.org` | neutral | aggregator | Georank |
+| `geschichtewiki.wien.gv.at` | neutral | government | Wien Geschichte Wiki (Stadt Wien) |
 | `go.com` | neutral | media | ABC/Disney Go.com |
 | `grewi.de` | neutral | media | Grenzwissenschaft-aktuell |
 | `healthdigest.com` | NI | company | Health Digest |
@@ -1077,6 +1128,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | | ↳ *note:* Corporate source; not editorially independent. | | |
 | `kernenergie.ch` | NI | ngo | Nuklearforum Schweiz (kernenergie.ch) |
 | | ↳ *note:* Swiss nuclear energy industry association; advocacy for nuclear power. | | |
+| `keystone-sda.ch` | I | media | Keystone-SDA |
 | `laenderdaten.info` | neutral | aggregator | Laenderdaten.info |
 | `lbbw.de` | NI | company | LBBW (Landesbank Baden-Württemberg) |
 | | ↳ *note:* Corporate source; not editorially independent. | | |
@@ -1095,8 +1147,8 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `morningstar.com` | neutral | media | Morningstar |
 | `morningstar.de` | neutral | media | Morningstar Deutschland |
 | `motor1.com` | neutral | media | Motor1 |
-| `myswitzerland.com` | NI | government | Schweiz Tourismus (Switzerland Tourism) |
-| | ↳ *note:* Switzerland Tourism, a public-law corporation (HR Zürich CH-020.8.900.013-0) responsible for national tourism marketing; promotional content, not editorially independent. | | |
+| `myswitzerland.com` | NI | other | Schweiz Tourismus (Switzerland Tourism) |
+| | ↳ *note:* Switzerland Tourism, a public-law corporation (HR Zürich CH-020.8.900.013-0) responsible for national tourism marketing; promotional content, not editorially independent. Promotional or interest-representation body, not an information authority: never counts toward a rating threshold (REGISTRY_GOVERNANCE §3.6). | | |
 | `nationalww2museum.org` | neutral | other | The National WWII Museum |
 | `nau.ch` | neutral | media | nau.ch |
 | `neho.ch` | NI | company | Neho (CH) |
@@ -1229,6 +1281,9 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `x.com` | BLACKLISTED | _SOCIAL_MEDIA_BLACKLIST |
 | `youtu.be` | BLACKLISTED | _SOCIAL_MEDIA_BLACKLIST |
 | `youtube.com` | BLACKLISTED | _SOCIAL_MEDIA_BLACKLIST |
+| `friedrich-merz.de` | BLACKLISTED | _PARTY_POLITICIAN_BLACKLIST |
+| `michael-donth.de` | BLACKLISTED | _PARTY_POLITICIAN_BLACKLIST |
+| `sp-ps.ch` | BLACKLISTED | _PARTY_POLITICIAN_BLACKLIST |
 | `beyondtmrw.org` | BLACKLISTED | _USER_CONTENT_BLACKLIST |
 | `blogspan.net` | BLACKLISTED | _USER_CONTENT_BLACKLIST |
 | `dillum.ch` | BLACKLISTED | _USER_CONTENT_BLACKLIST |
@@ -1239,9 +1294,7 @@ Columns: domain · independence (I = independent, NI = not independent, neutral)
 | `quora.com` | BLACKLISTED | _USER_CONTENT_BLACKLIST |
 | `vocal.media` | BLACKLISTED | _USER_CONTENT_BLACKLIST |
 | `wordpress.com` | BLACKLISTED | _USER_CONTENT_BLACKLIST |
-| `friedrich-merz.de` | BLACKLISTED | _PARTY_POLITICIAN_BLACKLIST |
-| `michael-donth.de` | BLACKLISTED | _PARTY_POLITICIAN_BLACKLIST |
-| `sp-ps.ch` | BLACKLISTED | _PARTY_POLITICIAN_BLACKLIST |
 | `iog.hu` | BLACKLISTED | _DEFUNCT_DOMAIN_BLACKLIST |
+| `aninews.in` | BLACKLISTED | _DOCUMENTED_DISINFORMATION_BLACKLIST |
 
 Plus: any host containing `mastodon.` is treated as social media (`is_social_media_url`).
