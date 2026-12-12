@@ -1839,3 +1839,42 @@ class TestConsensusHardQualityGateUnion:
         assert j.mistral_rating == EpistemicRating.SPECULATIVE.value
         assert j.consensus_rating == EpistemicRating.VERIFIED
         assert j.rating == EpistemicRating.VERIFIED
+
+
+
+class TestPersistedCount:
+    """Stored rows carry what each model's rating counted (Marc 2026-12-12)."""
+
+    def test_rows_carry_cited_by_counted_for_and_reason(self):
+        import backend.analysis.engine as eng
+        eng.reset_agency_caches()
+        claude_j = {
+            "rating": "verified", "rationale": "x",
+            "sources": [
+                {"url": "https://www.reuters.com/a", "title": "", "tier": "secondary", "is_independent": True,
+                 "relevance_score": 0.9, "supports_claim": True, "excerpt": ""},
+                {"url": "https://www.bbc.com/b", "title": "", "tier": "secondary", "is_independent": True,
+                 "relevance_score": 0.3, "supports_claim": True, "excerpt": ""},
+                {"url": "https://www.zeit.de/c", "title": "", "tier": "secondary", "is_independent": True,
+                 "relevance_score": 0.9, "supports_claim": True, "excerpt": "Moskau (TASS) - x"},
+            ],
+        }
+        mistral_j = {
+            "rating": "verified", "rationale": "y",
+            "sources": [
+                {"url": "https://www.reuters.com/a", "title": "", "tier": "secondary", "is_independent": True,
+                 "relevance_score": 0.9, "supports_claim": True, "excerpt": ""},
+                {"url": "https://www.dw.com/d", "title": "", "tier": "secondary", "is_independent": True,
+                 "relevance_score": 0.9, "supports_claim": True, "excerpt": ""},
+            ],
+        }
+        _, rows = _run_consensus(claude_j, mistral_j)
+        by = {r.url: r for r in rows}
+        assert by["https://www.reuters.com/a"].cited_by == "claude,mistral"
+        assert by["https://www.reuters.com/a"].counted_for == "claude,mistral"
+        assert by["https://www.bbc.com/b"].counted_for is None
+        assert by["https://www.bbc.com/b"].count_reason.startswith("low_relevance")
+        assert by["https://www.zeit.de/c"].count_reason == "agency_not_countable|TASS"
+        assert by["https://www.dw.com/d"].cited_by == "mistral"
+        assert by["https://www.dw.com/d"].counted_for is None
+        assert by["https://www.dw.com/d"].count_reason == "not_independent"

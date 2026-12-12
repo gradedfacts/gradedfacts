@@ -64,6 +64,13 @@ class EvaluatedSource(Base):
     # Null for rows written before this column was added — excluded from the
     # offline registry-sensitivity recomputation set.
     supports_claim: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    # What the rating counted (Marc 2026-12-12; NULL for rows written before migration 0004):
+    # cited_by     — model leg(s) that cited this source: "claude", "mistral", "claude,mistral"
+    # counted_for  — leg(s) whose threshold count included it; NULL = counted in none
+    # count_reason — reason code why it did not count, optionally "code|parameter"
+    cited_by: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    counted_for: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    count_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
     anonymous: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     # Required when anonymous is True; no anonymous source accepted without justification
     anonymity_justification: Mapped[str | None] = mapped_column(Text, nullable=True)

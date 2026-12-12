@@ -54,6 +54,8 @@ from backend.analysis.engine import (
     _verify_rating_consistency,
     _verify_temporal_cap,
     _zurich_date,
+
+    source_count_fields,
 )
 from sqlalchemy import func, select as _sa_select, update
 
@@ -493,6 +495,7 @@ class ProcessedSources(NamedTuple):
     # count — input of the polarity tiebreak (each leg weighed by its own direction).
     verifying_quality: tuple[int, int] = (0, 0)
     debunking_quality: tuple[int, int] = (0, 0)
+    status: "dict | None" = None   # engine.SourceCount.status (persisted per source)
 
 
 def _process_sources(
@@ -559,7 +562,7 @@ def _process_sources(
     return ProcessedSources(sources_data, derived, has_independent_qualifying,
                             independent_secondary_verifying_count, verifying_tiers,
                             verifying_count, debunking_count,
-                            tuple(side_quality[True]), tuple(side_quality[False]))
+                            tuple(side_quality[True]), tuple(side_quality[False]), _c.status)
 
 
 def _log_threshold_cap(claim_id: str, leg: str, cap: str, verifying: ThresholdCount,
@@ -776,7 +779,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         assert mistral_data is not None  # guaranteed by the both-None gate above
         logger.warning("[SINGLE-MODEL] Claude unavailable for claim %s; Mistral decides alone.", claim_id)
         (m_sources, m_derived, m_has_qualifying, m_indep_secondary, m_verifying_tiers,
-         m_verifying, m_debunking, _, _) = _process_sources(mistral_data.get("sources") or [], claim_id=claim_id, leg=" (Mistral)")
+         m_verifying, m_debunking, _, _, m_status) = _process_sources(mistral_data.get("sources") or [], claim_id=claim_id, leg=" (Mistral)")
         _pending_judgment_id = str(uuid.uuid4())
         evaluated_sources = [
             EvaluatedSource(
@@ -794,6 +797,10 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             for src in m_sources
             if src.get("url") or src.get("title")
         ]
+        _seen_keys: set = set()
+        for _row, _src in zip(evaluated_sources, [s for s in m_sources if s.get("url") or s.get("title")]):
+            for _k, _v in source_count_fields(_src, {"mistral": m_status}, _seen_keys).items():
+                setattr(_row, _k, _v)
         m_rating = _rating_from_data(mistral_data, m_derived, claim_id)
         m_rating, _cap = apply_threshold_caps(m_rating, m_verifying, m_debunking)
         if _cap:
@@ -847,7 +854,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     # (claude_data is guaranteed non-None beyond this point)
     (claude_sources, claude_derived, claude_has_qualifying, claude_indep_secondary_verifying,
      claude_verifying_tiers, claude_verifying, claude_debunking,
-     claude_verifying_quality, claude_debunking_quality) = _process_sources(claude_data.get("sources") or [], claim_id=claim_id, leg=" (Claude)")
+     claude_verifying_quality, claude_debunking_quality, claude_status) = _process_sources(claude_data.get("sources") or [], claim_id=claim_id, leg=" (Claude)")
 
     # Pre-generate the consensus judgment ID so all source rows (both Claude's and
     # Mistral's) can reference it before the Judgment object is created.
@@ -913,6 +920,8 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
     mistral_verifying = ThresholdCount()
     mistral_verifying_quality: tuple[int, int] = (0, 0)
     mistral_debunking_quality: tuple[int, int] = (0, 0)
+    mistral_status: dict | None = None
+    _mistral_extra_srcs: list[dict] = []
     if mistral_data is not None:
         mistral_rationale = mistral_data.get("rationale", "")
         raw_mistral_rating = mistral_data.get("rating")
@@ -930,7 +939,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         # threshold cap, all with correct domain-dedup and independence rules applied.
         (mistral_sources_eval, _, mistral_has_qualifying, mistral_indep_secondary,
          mistral_verifying_tiers, mistral_verifying, mistral_debunking,
-         mistral_verifying_quality, mistral_debunking_quality) = _process_sources(
+         mistral_verifying_quality, mistral_debunking_quality, mistral_status) = _process_sources(
             mistral_data.get("sources", []), claim_id=claim_id, leg=" (Mistral)",
         )
         mistral_source_quality = _source_quality_score(mistral_sources_eval)
@@ -966,6 +975,7 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
             if not _url or _url in _seen_urls:
                 continue
             _seen_urls.add(_url)
+            _mistral_extra_srcs.append(_src)
             _mistral_extra.append(EvaluatedSource(
                 claim_id=claim_id,
                 judgment_id=_pending_judgment_id,
@@ -993,6 +1003,15 @@ def analyze_claim_with_consensus(claim_id: str, session, user_language: str | No
         "[consensus.py — Claude + Mistral combined, before consensus resolution]",
         claim_id, len(evaluated_sources),
     )
+    # What each model's rating counted, per stored source (Marc 2026-12-12).
+    _statuses = {"claude": claude_status}
+    if mistral_status is not None:
+        _statuses["mistral"] = mistral_status
+    _seen_keys: set = set()
+    _row_srcs = [s for s in claude_sources if s.get("url") or s.get("title")] + _mistral_extra_srcs
+    for _row, _src in zip(evaluated_sources, _row_srcs):
+        for _k, _v in source_count_fields(_src, _statuses, _seen_keys).items():
+            setattr(_row, _k, _v)
     session.add_all(evaluated_sources)
 
     # ── Consensus resolution ─────────────────────────────────────────────────

@@ -18,6 +18,7 @@ except ImportError:
 from backend.analysis.rating import (
     EpistemicRating, EvidenceSummary, MIN_VERIFIED_SOURCES, SourceTier, ThresholdCount,
     RULE_VERSION, apply_threshold_caps, counted_sources, derive_rating, threshold_met,
+    MAX_SOFT_STATE_SOURCES, MIN_INDEPENDENT_FOR_SOFT,
 )
 from backend.config import settings
 from backend.db.models import Claim, EvaluatedSource, Judgment
@@ -244,6 +245,38 @@ class SourceCount(_typing.NamedTuple):
     verifying_quality: tuple      # (independent primary, independent secondary), neutral excluded
     debunking_quality: tuple
     conflicted_slots: frozenset   # institutions (slot) and agencies ("agency:<name>") cited both for and against
+    # Per source (key: _status_key): ("counted", None) or (reason code, parameter) — persisted
+    # on EvaluatedSource so the result page shows what the rating counted (Marc 2026-12-12).
+    status: "dict | None" = None
+
+
+COUNTED = "counted"
+
+
+def _status_key(src: dict) -> tuple:
+    """Key of a source in SourceCount.status: (URL, side) — the same side convention as
+    count_sources (missing supports_claim = contradicting)."""
+    return (str(src.get("url") or ""), bool(src.get("supports_claim", False)))
+
+
+def source_count_fields(src: dict, statuses: dict, seen: set) -> dict:
+    """Columns cited_by / counted_for / count_reason for ONE stored EvaluatedSource row.
+
+    statuses: model leg ("claude" / "mistral") → SourceCount.status of that leg (or None).
+    seen: keys already written for this judgment; a second row with the same URL and side
+    (the same source cited twice) is stored as not counted ("duplicate_url")."""
+    key = _status_key(src)
+    cited = [leg for leg, st in statuses.items() if st and key in st]
+    if key in seen:
+        return {"cited_by": ",".join(cited) or None, "counted_for": None, "count_reason": "duplicate_url"}
+    seen.add(key)
+    counted = [leg for leg in cited if statuses[leg][key][0] == COUNTED]
+    reason = None
+    if cited and not counted:
+        code, param = statuses[cited[0]][key]
+        reason = f"{code}|{param}" if param else code
+    return {"cited_by": ",".join(cited) or None, "counted_for": ",".join(counted) or None,
+            "count_reason": (reason or None) and reason[:200]}
 
 
 def _count_rank(src: dict) -> tuple:
@@ -549,36 +582,35 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         side = bool(src.get("supports_claim", False))
         slot = slot_of[id(src)]
         if not _relevant(src):
-            reason[id(src)] = f"relevance {float(src.get('relevance_score', 0.0)):.2f} < {MIN_RELEVANCE_SCORE}"
+            reason[id(src)] = ("low_relevance", f"{float(src.get('relevance_score', 0.0)):.2f}")
             continue
         if _tertiary_skipped(src):
-            reason[id(src)] = (f"tertiary; domain '{slot}' has a primary/secondary source"
-                               " (agency: or a countable reprint)")
+            reason[id(src)] = ("tertiary", None)   # institution/agency has a P/S page or countable reprint
             continue
         agencies = reprint_of[id(src)]
         if agencies:
             label = "/".join(agencies)
             if set(agencies) & conflicted_agencies:
-                reason[id(src)] = f"agency '{label}' cited on both sides"
+                reason[id(src)] = ("agency_conflict", label)
                 continue
             counted_as = _reprint_counted_as(src, agencies)
             if counted_as is None:
-                reason[id(src)] = f"reprint of agency '{label}', which cannot count"
+                reason[id(src)] = ("agency_not_countable", label)
                 continue
             reprints[side].append((src, agencies, slot or str(src.get("url") or id(src)), counted_as))
             continue
         if slot and slot in homes:
             if homes[slot] in conflicted_agencies:
-                reason[id(src)] = f"agency '{homes[slot]}' cited on both sides"
+                reason[id(src)] = ("agency_conflict", homes[slot])
                 continue
             key = "agency:" + homes[slot]          # all own websites of an agency = one agency
         else:
             if slot and slot in conflicted:
-                reason[id(src)] = f"institution '{slot}' cited on both sides"
+                reason[id(src)] = ("institution_conflict", slot)
                 continue
             key = slot or str(src.get("url") or id(src))
         if key in own[side]:
-            reason[id(src)] = f"'{key}' already counted"
+            reason[id(src)] = ("already_counted", key[len("agency:"):] if key.startswith("agency:") else key)
             continue
         own[side][key] = src
 
@@ -591,9 +623,9 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         avail = []
         for src, agencies, outlet, counted_as in reprints[side]:
             if outlet in used_outlets:
-                reason[id(src)] = f"outlet '{outlet}' already counted on this side"
+                reason[id(src)] = ("already_counted", outlet)
             elif set(agencies) & used_agencies:
-                reason[id(src)] = f"agency '{'/'.join(agencies)}' already counted"
+                reason[id(src)] = ("already_counted", "/".join(agencies))
                 for a in agencies:
                     agency_skip_count[a] = agency_skip_count.get(a, 0) + 1
             else:
@@ -602,7 +634,7 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
         chosen_ids = {id(t[0]) for t in chosen}
         for src, agencies, outlet, _c in avail:
             if id(src) not in chosen_ids:
-                reason[id(src)] = f"agency '{'/'.join(agencies)}' / outlet '{outlet}' already counted"
+                reason[id(src)] = ("already_counted", "/".join(agencies))
                 for a in agencies:
                     agency_skip_count[a] = agency_skip_count.get(a, 0) + 1
         selected.extend((s, s) for s in own[side].values())
@@ -619,7 +651,8 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
             "indep" if independence_bool(is_indep_raw) else "NOT-indep",
             float(src.get("relevance_score", 0.0)), src.get("supports_claim", False),
             reprint_of[id(src)],
-            "COUNTED" if id(src) in selected_ids else f"SKIPPED({reason.get(id(src), '?')})",
+            "COUNTED" if id(src) in selected_ids else "SKIPPED(%s)" % ":".join(
+                str(x) for x in reason.get(id(src), ("?",)) if x),
         )
     for _agency, _n_skipped in sorted(agency_skip_count.items()):
         logger.warning("[AGENCY-DEDUP] agency=%s collapsed=%d", _agency, _n_skipped + 1)
@@ -656,10 +689,38 @@ def count_sources(sources_data: list[dict], *, claim_id: str = "-", leg: str = "
             independent_secondary_verifying += 1
         (verifying_tiers if supports else debunking_tiers).append(effective_tier)
 
+    # Per-source outcome, persisted for the result page (Marc 2026-12-12). Mirrors the
+    # accounting above and rating.counted_sources: independent P/S sources count; soft state
+    # and neutral sources share MAX_SOFT_STATE_SOURCES extra place(s), only alongside
+    # ≥ MIN_INDEPENDENT_FOR_SOFT independent ones; everything else has a reason code.
+    status: dict[tuple, tuple] = {}
+    extra_left = {True: MAX_SOFT_STATE_SOURCES, False: MAX_SOFT_STATE_SOURCES}
+    for orig, src in sorted(selected, key=lambda t: _count_rank(t[1])):
+        side = bool(src.get("supports_claim", False))
+        raw = src.get("is_independent", True)
+        if src.get("tier") not in ("primary", "secondary"):
+            outcome = ("tertiary", None)
+        elif raw == "neutral" or is_soft_state_source(src):
+            if side_counts[side]["independent"] < MIN_INDEPENDENT_FOR_SOFT:
+                outcome = ("extra_needs_two_independent", None)
+            elif extra_left[side] > 0:
+                extra_left[side] -= 1
+                outcome = (COUNTED, None)
+            else:
+                outcome = ("extra_place_taken", None)
+        elif independence_bool(raw):
+            outcome = (COUNTED, None)
+        else:
+            outcome = ("not_independent", None)
+        status[_status_key(orig)] = outcome
+    for src in ordered:
+        if id(src) not in selected_ids:
+            status.setdefault(_status_key(src), reason.get(id(src), ("not_counted", None)))
+
     return SourceCount(
         verifying_tiers, debunking_tiers, has_independent_qualifying, independent_secondary_verifying,
         ThresholdCount(**side_counts[True]), ThresholdCount(**side_counts[False]),
-        tuple(side_quality[True]), tuple(side_quality[False]), conflicted,
+        tuple(side_quality[True]), tuple(side_quality[False]), conflicted, status,
     )
 
 # ── Prompt (cached on first use, TTL 5 min) ───────────────────────────────────
@@ -1960,6 +2021,10 @@ def analyze_claim(claim_id: str, session, analyst: str = "claude-sonnet-4-6", us
 
     # THE counting rule — one shared function for both pipelines (count_sources above).
     _c = count_sources(sources_data, claim_id=claim_id, leg=" (engine)")
+    _seen_keys: set = set()
+    for _row, _src in zip(evaluated_sources, [s for s in sources_data if s.get("url") or s.get("title")]):
+        for _k, _v in source_count_fields(_src, {"claude": _c.status}, _seen_keys).items():
+            setattr(_row, _k, _v)
     verifying_tiers, debunking_tiers = _c.verifying_tiers, _c.debunking_tiers
     has_independent_qualifying = _c.has_independent_qualifying
     independent_secondary_verifying_count = _c.independent_secondary_verifying

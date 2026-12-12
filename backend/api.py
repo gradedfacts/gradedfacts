@@ -159,6 +159,7 @@ _SOURCE_PASSTHROUGH = (
     "id", "claim_id", "url", "relevance_score", "excerpt",
     "full_text_snapshot", "anonymous", "anonymity_justification", "fetched_at",
     "supports_claim", "judgment_id",   # needed by _split_counted_sources (side of the source)
+    "cited_by", "counted_for", "count_reason",   # persisted count (Marc 2026-12-12)
 )
 
 
@@ -370,6 +371,9 @@ _EVALUATED_SOURCE_ADDCOLS = [
     ("independence_label", "VARCHAR(20)"),
     ("judgment_id", "VARCHAR(36)"),
     ("supports_claim",    "BOOLEAN"),
+    ("cited_by",          "VARCHAR(20)"),
+    ("counted_for",       "VARCHAR(20)"),
+    ("count_reason",      "VARCHAR(200)"),
 ]
 
 
