@@ -79,7 +79,7 @@ already registered. Not registered: news.cn (only tertiary evidence that it is X
 
 | Field | Value |
 |---|---|
-| Commit | pending (filled in by follow-up commit) |
+| Commit | a319b77 |
 
 ---
 
