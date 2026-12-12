@@ -61,7 +61,7 @@ cases individually (§3.4: individual justification per reclassified entry).
 | Domain | Change | Rationale |
 |---|---|---|
 | dw.com | secondary / independent → secondary / not independent | Public-law broadcasting institution of the Federal Republic (Deutsche-Welle-Gesetz §1), financed by an annual federal grant fixed in the federal budget law (DWG §45) — essentially 100% direct state funding: §2.4 criterion 2. Statutory distance from the state (DWG §§9(5), 61, 62; IFCN signatory) is documented in the note but does not remove the structural dependency; same basis as france24.com and rfi.fr. Source: DWG on gesetze-im-internet.de, last amended by Art. 15 G v. 6.5.2024. Decision Marc 2026-12-12. Non-state not-independent: never counts (§3.6). |
-| afp.com | secondary / independent → unchanged (note updated) | Autonomous body under the 1957 AFP statute law. State funding below 50%: about EUR 143m state (EUR 125m public-interest-mission compensation + state subscriptions) vs. EUR 207m commercial revenue in the 2025 finance bill, about 41% (French Senate, rapport général no. 144, 2024-11-21; share computed); Marc's check: about 33%. No §2.4 criterion met. Note expanded with these facts. |
+| afp.com | secondary / independent → unchanged (note updated) | Autonomous body under the 1957 AFP statute law. State share of turnover (public-interest-mission compensation + state subscriptions): 36.4% in 2024, 37.5% in 2025 (checked by Marc 2026-12-12); 2025 finance bill: about EUR 143m state funding, of which EUR 125m compensation (French Senate, rapport général no. 144, 2024-11-21). Below 50%; no §2.4 criterion met. Note expanded with these facts (shares corrected 2026-12-12 in a follow-up commit). |
 
 | Field | Value |
 |---|---|
